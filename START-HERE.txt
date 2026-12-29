@@ -1,0 +1,37 @@
+VibeSync | Complete source
+
+Run on a Mac
+Extract this archive in Downloads. In Terminal run
+
+    cd ~/Downloads/VibeSync-Complete-Source
+    python3 -m http.server 8081 --bind 127.0.0.1 --directory public
+
+Open http://127.0.0.1:8081 in Chrome. Try Adventure to check the analysis.
+Press Control+C in Terminal to stop the server.
+
+Where to make changes
+  public/           Shared app, PWA, local model, sample media and music
+  mobile/           Native bridge and store listing draft
+  android/          Android Studio project
+  ios/              Xcode project
+  scripts/          Build, packaging and regression tools
+  published-web/    Separate copy of the published website, including the cache fix
+  notices/          Bundled dependency notices
+
+The shared app includes mobile export changes. For the exact website files
+from the published version, serve published-web instead of public on a
+different port (e.g. 8082) to keep the two browser caches separate.
+Both include the fixes for repeat visits and offline analysis.
+
+Mobile and offline builds
+Install Node.js 22+ and run npm ci in this folder.
+Run npm run mobile:sync to populate both native projects.
+Run npm run mobile:android for Android Studio or npm run mobile:ios for Xcode.
+Run node scripts/offline.mjs to create offline/VibeSync.html.
+
+README.md covers architecture and testing. MOBILE.md covers native setup,
+signing and distribution. Dependencies, generated builds, developer credentials
+and signing keys are excluded. The package lock pins the npm dependencies.
+
+Application revision db0823a
+Published website revision 77949c2

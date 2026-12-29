@@ -1,0 +1,9 @@
+{
+  "appId": "app.vibesync.studio",
+  "appName": "VibeSync",
+  "webDir": "www",
+  "loggingBehavior": "none",
+  "android": {"minWebViewVersion": 108, "allowMixedContent": false},
+  "ios": {"contentInset": "never", "allowsLinkPreview": false},
+  "plugins": {"SystemBars":{"insetsHandling":"css"}}
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><link rel="manifest" href="manifest.webmanifest" /><link
+    rel="icon"
+    href="icon192.png"
+  /><link rel="apple-touch-icon" href="icon180.png" /><meta
+    name="theme-color"
+    content="#7039e6"
+  /><meta name="apple-mobile-web-app-capable" content="yes" />
+  <script src="install.js" defer></script>
+  <title>VibeSync • Find your soundtrack</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <button class="brand" onclick="home()">
+      <b><i data-lucide="audio-lines"></i></b>VibeSync
+    </button>
+    <nav>
+      <button onclick="go(0)"><i data-lucide="sparkles"></i>Discover</button
+      ><button onclick="go(1)"><i data-lucide="heart"></i>Saved</button
+      ><button onclick="go(2)"><i data-lucide="history"></i>History</button>
+    </nav>
+    <div class="tools">
+      <button class="soft" id="installApp" onclick="installHelp()">
+        Install app
+      </button>
+      <button
+        class="theme"
+        aria-label="Toggle theme"
+        onclick="localStorage.dark = document.body.classList.toggle('dark')"
+      >
+        <i data-lucide="moon"></i>
+      </button>
+    </div>
+  </header>
+  <dialog id="installInfo"></dialog>
+  <input
+    id="files"
+    type="file"
+    hidden
+    multiple
+    accept="image/jpeg,image/png,image/webp,image/heic,image/heif,video/mp4,video/webm,video/quicktime"
+  />
+  <main id="app"></main>
+  <dialog id="modal"></dialog>
+  <script src="lucide.min.js"></script>
+  <script src="ort.wasm.min.js"></script>
+  <script src="catalog.js"></script>
+  <script src="vision.js"></script>
+  <script src="app.js"></script>
+  <script src="editor.js"></script>
+</html>

@@ -1,0 +1,107 @@
+// Only loaded in the packaged Android and iOS clients.
+ort.env.wasm.wasmPaths = {
+  mjs: new URL("ort-wasm-simd-threaded.js", document.baseURI).href,
+  wasm: new URL("ort-wasm-simd-threaded.wasm", document.baseURI).href,
+};
+const studio = window.Capacitor.Plugins.StudioExport;
+const nativeApp = window.Capacitor.Plugins.App;
+const nativeShare = window.Capacitor.Plugins.Share;
+const androidDevice = window.Capacitor.getPlatform() === "android";
+const publicLink =
+  "https://vibesync-studio-72ka.caringperiwinkle8.chatgpt.site/";
+document.body.classList.add("packaged");
+if (androidDevice)
+  nativeApp.addListener("backButton", () => {
+    if (installInfo.open) installInfo.close();
+    else if (modal.open) modal.close();
+    else if (page !== 0) go(0);
+    else if (current || batch.length) home();
+    else nativeApp.minimizeApp();
+  });
+function installHelp() {
+  installInfo.innerHTML = `<button style="float:right" onclick="installInfo.close()">Close</button>
+ <h2>VibeSync · 1.0</h2><p>Your photos, videos and song matching stay on this device. Listening links open other services and send the song search terms.</p>
+ <p>Clear favourites and recent matches from Saved and History. Choose Remove media to release your selection.</p>
+ <p>Save keeps a copy in ${androidDevice ? "Movies/VibeSync" : "Photos"}. Share opens the system app chooser. Temporary exports older than a day are removed at the next app launch.</p>
+ <button class=soft id=sendApp>Share web app</button><small id=appMessage></small>`;
+  sendApp.onclick = async () => {
+    try {
+      await nativeShare.share({ url: publicLink, title: "VibeSync" });
+    } catch {
+      appMessage.textContent = "Sharing closed.";
+    }
+  };
+  installInfo.showModal();
+}
+function chunkData(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Unable to read the edit."));
+    reader.onload = () => resolve(reader.result.split(",")[1]);
+    reader.readAsDataURL(blob);
+  });
+}
+window.deviceDelivery = async function (file, panel) {
+  const status = panel.querySelector("#shareStatus");
+  const button = panel.querySelector("#downloadMix");
+  const choices = panel.querySelectorAll("button");
+  const lock = (value) => {
+    for (const b of choices) b.disabled = value;
+  };
+  button.hidden = true;
+  lock(true);
+  try {
+    status.textContent = "Preparing your video…";
+    await studio.begin({ size: file.size, mp4: file.type === "video/mp4" });
+    const bytes = 256 * 1024;
+    for (let i = 0; i < file.size; i += bytes) {
+      if (!panel.isConnected) return;
+      await studio.append({ data: await chunkData(file.slice(i, i + bytes)) });
+    }
+    status.textContent = "Finishing your video…";
+    const { uri } = await studio.finish();
+    if (!panel.isConnected) return;
+    const isMP4 = uri.endsWith(".mp4");
+    status.textContent = isMP4
+      ? "MP4 ready to save or share."
+      : "WebM ready. Some social apps require MP4.";
+    lock(false);
+    button.hidden = false;
+    button.className = "soft";
+    button.textContent = androidDevice ? "Save to Movies" : "Save to Photos";
+    button.href = "#";
+    let busy = false;
+    button.onclick = async (event) => {
+      event.preventDefault();
+      if (busy) return;
+      busy = true;
+      try {
+        await studio.save();
+        button.hidden = true;
+        status.textContent = androidDevice
+          ? "Saved to Movies/VibeSync."
+          : "Saved to Photos.";
+      } catch (e) {
+        status.textContent = e.message || "Try Share instead.";
+      } finally {
+        busy = false;
+      }
+    };
+    panel.shareVideo = async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        await nativeShare.share({ files: [uri], dialogTitle: "Share video" });
+        status.textContent = "Check the destination app to confirm posting.";
+      } catch {
+        status.textContent =
+          "Sharing closed. You can save the video or try again.";
+      } finally {
+        busy = false;
+      }
+    };
+  } catch (e) {
+    status.textContent =
+      e.message || "Unable to prepare video. Try a shorter edit.";
+  }
+};

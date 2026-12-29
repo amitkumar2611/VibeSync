@@ -1,0 +1,15 @@
+node_modules
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+*.p8
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+www/
+offline/
+.DS_Store
