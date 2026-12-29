@@ -98,7 +98,10 @@ async function run() {
       assert.equal(state.saved, true);
       assert(state.total > 1000);
       assert.equal(state.written, state.total);
-      assert.match(state.calls[0].url, /^https:/);
+      assert.equal(
+        state.calls[0].url,
+        "https://amitkumar2611.github.io/VibeSync/",
+      );
       assert.equal(state.calls.length, 4);
       for (const call of state.calls.slice(1))
         assert.deepEqual(call.files, ["file:///cache/exports/test.mp4"]);

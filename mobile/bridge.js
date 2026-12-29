@@ -7,8 +7,7 @@ const studio = window.Capacitor.Plugins.StudioExport;
 const nativeApp = window.Capacitor.Plugins.App;
 const nativeShare = window.Capacitor.Plugins.Share;
 const androidDevice = window.Capacitor.getPlatform() === "android";
-const publicLink =
-  "https://vibesync-studio-72ka.caringperiwinkle8.chatgpt.site/";
+const publicLink = "https://amitkumar2611.github.io/VibeSync/";
 document.body.classList.add("packaged");
 if (androidDevice)
   nativeApp.addListener("backButton", () => {

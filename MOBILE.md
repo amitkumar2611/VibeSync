@@ -5,7 +5,7 @@
 | Goal | Use |
 |---|---|
 | Try VibeSync on Android 10+ | VibeSync-Android-Test.apk. Use a current Android System WebView or Chrome (108+ required). |
-| Try the app immediately on iPhone, iPad or computer | [Install the web app](https://vibesync-studio-72ka.caringperiwinkle8.chatgpt.site/) from Safari or Chrome. |
+| Try the app immediately on iPhone, iPad or computer | [Install the web app](https://amitkumar2611.github.io/VibeSync/) from Safari or Chrome. |
 | Run the native iPhone or iPad app | Build the Xcode project on a Mac. Requires iOS or iPadOS 16.4+. |
 | Prepare Google Play internal testing | VibeSync-Android-Unsigned.aab plus your upload key, or build a signed bundle from source. |
 

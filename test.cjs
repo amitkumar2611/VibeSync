@@ -14,7 +14,7 @@ const { chromium } = require("playwright"),
     p.on("pageerror", (e) => errors.push(e.message));
     p.on("console", (m) => console.log(m.text().slice(0, 180)));
     p.setDefaultTimeout(8000);
-    await p.goto("http://localhost:8181");
+    await p.goto(process.env.VIBESYNC_URL || "http://localhost:8181");
     await p.evaluate(async () => {
       await navigator.serviceWorker.ready;
     });

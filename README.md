@@ -64,4 +64,7 @@ ONNX Model Zoo validated/vision/classification/mobilenet/model/mobilenetv2-7.onn
 - City 1477959858617-67f85cf4f1df
 
 ## Installable edition
-Open https://vibesync-studio-72ka.caringperiwinkle8.chatgpt.site in Safari on iOS or Chrome on Android. Use Share → Add to Home Screen on iOS or the Chrome Install app menu on Android. Desktop Chrome and Edge support installation. Reopen online after installation and allow offline caching to complete. Browser storage can be cleared or evicted. Listening links and posting still need internet. For local changes, update the asset list and bump the cache version in public/sw.js before redeploying.
+
+Open [VibeSync](https://amitkumar2611.github.io/VibeSync/) in Safari on iOS or Chrome on Android. Use Share → Add to Home Screen on iOS or the Chrome Install app menu on Android. Desktop Chrome and Edge support installation. Reopen online after installation and allow offline caching to complete. Browser storage can be cleared or evicted. Listening links and posting still need internet. For local changes, update the asset list and bump the cache version in public/sw.js before redeploying.
+
+The GitHub Pages workflow deploys the current public/ assets and notices/ when those files or the workflow change on main. Android and iOS source remain in the repository; Pages hosts only the web app. Run `VIBESYNC_URL=https://amitkumar2611.github.io/VibeSync/ npm test` to run the browser regressions against the deployed site; the repeat-navigation migration fixture still runs locally.
