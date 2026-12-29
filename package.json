@@ -1,10 +1,16 @@
 {
   "name": "vibesync",
-  "version": "1.0.0",
+  "version": "2.0.0-beta.1",
   "description": "Local visual analysis and multilingual song discovery",
   "scripts": {
-    "test": "bash test.sh",
-    "start": "python3 -m http.server 8080 -d public",
+    "test": "node scripts/test.mjs",
+    "test:reel": "node --test scripts/test-reel.cjs",
+    "test:studio": "node scripts/test-studio.cjs",
+    "build:vendor": "node scripts/vendor.mjs",
+    "offline": "node scripts/offline.mjs",
+    "package": "node scripts/package.mjs",
+    "verify": "npm run test:reel && npm test && npm run test:studio && npm run test:mobile",
+    "start": "node scripts/serve.mjs",
     "mobile:sync": "node scripts/mobile.mjs && cap sync",
     "mobile:android": "npm run mobile:sync && cap open android",
     "mobile:ios": "npm run mobile:sync && cap open ios",
@@ -25,12 +31,19 @@
     "@capacitor/share": "8.0.4",
     "@fontsource-variable/manrope": "^6.0.0",
     "@fontsource/instrument-serif": "^6.0.0",
+    "idb": "8.0.4",
     "lucide": "^0.468.0",
+    "mediabunny": "1.66.8",
     "onnxruntime-web": "^1.20.1",
-    "playwright": "^1.66.1"
+    "playwright": "^1.66.1",
+    "sortablejs": "1.15.7",
+    "web-audio-beat-detector": "8.2.39"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@capacitor/cli": "8.7.2",
+    "esbuild": "0.28.2",
+    "fflate": "0.8.4",
     "prettier": "^3.10.3"
   }
 }

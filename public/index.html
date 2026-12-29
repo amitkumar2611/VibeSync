@@ -9,8 +9,9 @@
     <meta name="theme-color" content="#7039e6" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <script src="install.js" defer></script>
-    <title>VibeSync • Find your soundtrack</title>
+    <title>VibeSync · Every moment deserves a soundtrack</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="studio.css" />
   </head>
   <body>
     <header>
@@ -20,17 +21,16 @@
       <nav>
         <button onclick="go(0)"><i data-lucide="sparkles"></i>Discover</button
         ><button onclick="go(1)"><i data-lucide="heart"></i>Saved</button
-        ><button onclick="go(2)"><i data-lucide="history"></i>History</button>
+        ><button onclick="go(2)"><i data-lucide="history"></i>History</button
+        ><button onclick="go(3)">
+          <i data-lucide="folder-open"></i>Projects
+        </button>
       </nav>
       <div class="tools">
         <button class="soft" id="installApp" onclick="installHelp()">
           Install app
         </button>
-        <button
-          class="theme"
-          aria-label="Toggle theme"
-          onclick="localStorage.dark = document.body.classList.toggle('dark')"
-        >
+        <button class="theme" aria-label="Toggle theme" onclick="toggleTheme()">
           <i data-lucide="moon"></i>
         </button>
       </div>
@@ -47,9 +47,12 @@
     <dialog id="modal"></dialog>
     <script src="lucide.min.js"></script>
     <script src="ort.wasm.min.js"></script>
+    <script src="studio-vendor.js"></script>
+    <script src="reel.js"></script>
     <script src="catalog.js"></script>
     <script src="vision.js"></script>
-    <script src="app.js"></script>
+    <script src="studio.js"></script>
     <script src="editor.js"></script>
+    <script src="app.js"></script>
   </body>
 </html>

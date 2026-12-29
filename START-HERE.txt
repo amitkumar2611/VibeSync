@@ -1,37 +1,42 @@
-VibeSync | Complete source
+VibeSync 2.0.0-beta.1 | Phase 1 Studio
+Every moment deserves a soundtrack.
 
-Run on a Mac
-Extract this archive in Downloads. In Terminal run
+macOS, Windows, or Linux
+Install Node.js 22+ (24 LTS recommended). Open a terminal in this source folder:
 
-    cd ~/Downloads/VibeSync-Complete-Source
-    python3 -m http.server 8081 --bind 127.0.0.1 --directory public
+    npm ci
+    npm start
 
-Open http://127.0.0.1:8081 in Chrome. Try Adventure to check the analysis.
-Press Control+C in Terminal to stop the server.
+Open http://127.0.0.1:8080 and select Create Reel. Choose photos and videos,
+pick a mode and duration, preview, edit, and export. Control+C stops the server.
 
-Where to make changes
-  public/           Shared app, PWA, local model, sample media and music
-  mobile/           Native bridge and store listing draft
-  android/          Android Studio project
-  ios/              Xcode project
-  scripts/          Build, packaging and regression tools
-  published-web/    Separate copy of the published website, including the cache fix
-  notices/          Bundled dependency notices
+Important
+  Personal media and drafts stay on the device; no cloud account is required.
+  Keep the app visible while exporting. Confirm your media/music rights.
+  Projects saves and reopens local drafts; deleting one removes its stored media.
+  Commercial song links do not grant export rights or automatically embed music.
+  This is Phase 1, not the completed Phase 2/3 roadmap or a store-ready release.
 
-The shared app includes mobile export changes. For the exact website files
-from the published version, serve published-web instead of public on a
-different port (e.g. 8082) to keep the two browser caches separate.
-Both include the fixes for repeat visits and offline analysis.
+Tests and packages
+  npm run verify         Unit, browser, studio, and native-bridge simulations
+  npm run offline        Standalone offline/VibeSync.html
+  npm run mobile:sync    Copy current assets into the native projects
+  npm run check:ios      Unsigned simulator compilation on a Mac with Xcode
+  npm run package        Source/web ZIPs and verified available native artifacts
 
-Mobile and offline builds
-Install Node.js 22+ and run npm ci in this folder.
-Run npm run mobile:sync to populate both native projects.
-Run npm run mobile:android for Android Studio or npm run mobile:ios for Xcode.
-Run node scripts/offline.mjs to create offline/VibeSync.html.
+FFmpeg/ffprobe and Playwright browsers are needed for media tests.
+Android APK/AAB generation needs JDK 21, SDK 36/build tools, and owner-accepted
+Android SDK licences. Those Android prerequisites remain pending on the development
+machine; no placeholder APK or AAB is provided. A simulator app is not an iPhone IPA.
 
-README.md covers architecture and testing. MOBILE.md covers native setup,
-signing and distribution. Dependencies, generated builds, developer credentials
-and signing keys are excluded. The package lock pins the npm dependencies.
+Files
+  README.md       Setup, editing, tests, offline operation, and deployment
+  MOBILE.md       Native setup, signing, and real-device test checklist
+  API.md          Browser/native interfaces and local IndexedDB schema
+  STATUS.md       Implemented features, deferred work, and known blockers
+  release/       Generated archives and integrity manifest
+  public/        Current V2 app; published-web/ is an untouched older snapshot
 
-Application revision db0823a
-Published website revision 77949c2
+Public web app: https://amitkumar2611.github.io/VibeSync/
+Web changes pushed to main are deployed through GitHub Pages. Signing keys,
+credentials, dependencies, and local build caches are excluded from the source ZIP.

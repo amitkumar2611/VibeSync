@@ -1,4 +1,4 @@
-const version = "vibesync-v3-05";
+const version = "vibesync-v4-beta-02";
 const assets = [
   "Beach.jpg",
   "City.jpg",
@@ -29,6 +29,10 @@ const assets = [
   "ort-wasm-simd-threaded.wasm",
   "ort.wasm.min.js",
   "style.css",
+  "studio.css",
+  "studio-vendor.js",
+  "reel.js",
+  "studio.js",
   "vision.js",
 ];
 // Some Chromium versions cannot put the streamed model or WASM response

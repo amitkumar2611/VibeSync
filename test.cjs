@@ -1,6 +1,8 @@
 const { chromium } = require("playwright"),
   assert = require("node:assert"),
-  fs = require("node:fs");
+  fs = require("node:fs"),
+  path = require("node:path");
+const artifacts = process.env.VIBESYNC_TEST_DIR || require("node:os").tmpdir();
 (async () => {
   let browser = await chromium.launch({
     executablePath:
@@ -37,7 +39,7 @@ const { chromium } = require("playwright"),
     );
     for (let width of [1440, 768, 375]) {
       await p.setViewportSize({ width, height: 900 });
-      await p.screenshot({ path: "/tmp/" + width + ".png" });
+      await p.screenshot({ path: path.join(artifacts, width + ".png") });
       await p.locator(".example").first().click();
       await p.waitForSelector("article");
       console.log(await p.locator(".grid p").first().innerText());
@@ -72,20 +74,21 @@ const { chromium } = require("playwright"),
     await p.setInputFiles("#files", [
       "public/Beach.jpg",
       "public/City.jpg",
-      "/tmp/test.webm",
+      path.join(artifacts, "test.webm"),
     ]);
     await p.waitForSelector("article");
     for (let i of [1, 3]) {
       await p.locator(".wide button").nth(i).click();
-      await p.locator("button", { hasText: "Sync your audio" }).click();
+      await p.getByRole("button", { name: "Create Reel", exact: true }).click();
       await p.check("#rights");
-      if (i === 1) await p.setInputFiles("#sound", "/tmp/silence.wav");
+      if (i === 1)
+        await p.setInputFiles("#sound", path.join(artifacts, "silence.wav"));
       await p.fill("#seconds", "1");
       let [download] = await Promise.all([
         p.waitForEvent("download"),
         p.click("#renderMix"),
       ]);
-      await download.saveAs("/tmp/out" + i + ".webm");
+      await download.saveAs(path.join(artifacts, "out" + i + ".webm"));
       await p.click("#delivery button:text('WhatsApp Status')");
       assert.match(await p.innerText("#instructions"), /Updates/);
       await p.evaluate(() => {

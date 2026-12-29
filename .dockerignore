@@ -1,1 +1,7 @@
-node_modules
+*
+!Dockerfile
+!nginx.conf
+!public/
+!public/**
+!notices/
+!notices/**

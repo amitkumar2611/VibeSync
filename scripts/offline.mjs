@@ -19,7 +19,6 @@ const media = Object.fromEntries(
   ].map((f) => [f, base64(f)]),
 );
 const init = `
-const prefs=(()=>{try{const s=window.localStorage;s.setItem('storageTest','1');s.removeItem('storageTest');return s}catch{return {removeItem(key){delete this[key]}}}})()
 function bytes(s){
  const b=atob(s), a=new Uint8Array(b.length)
  for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i)
@@ -27,6 +26,7 @@ function bytes(s){
 }
 function localURL(data,type){return URL.createObjectURL(new Blob([bytes(data)],{type}))}
 const bundled=Object.fromEntries(Object.entries(${JSON.stringify(media)}).map(([key,value])=>[key,localURL(value,key.endsWith('jpg')?'image/jpeg':'audio/mpeg')]))
+globalThis.VibeAssets=bundled
 const modelData=()=>bytes("${base64("model.onnx")}")
 const classLabels=${JSON.stringify(read("labels.txt").split("\n"))}
 const offlineWasm=bytes("${base64(moduleName + ".wasm")}")
@@ -46,30 +46,19 @@ const analysis = read("vision.js")
     "classLabels",
   );
 const app = read("app.js")
-  .replaceAll("localStorage", "prefs")
   .replaceAll("src=Peaks.jpg", "src=\"${bundled['Peaks.jpg']}\"")
   .replaceAll("src=Beach.jpg", "src=\"${bundled['Beach.jpg']}\"")
-  .replace("url(${x}.jpg)", 'url(${bundled[x+".jpg"]})')
-  .replace("url = sample ? file :", "url = sample ? bundled[file] :")
-  .replace(
-    "URL.revokeObjectURL(item.url);",
-    "if(!Object.values(bundled).includes(item.url))URL.revokeObjectURL(item.url);",
-  )
-  .replace(
-    'listen.src = "music/" + i + ".mp3";',
-    'listen.src = bundled["music/" + i + ".mp3"];',
-  );
-const editor = read("editor.js").replace(
-  'fetch("music/" + chosen + ".mp3")',
-  'fetch(bundled["music/" + chosen + ".mp3"])',
-);
+  .replace("url(${x}.jpg)", 'url(${bundled[x+".jpg"]})');
 const code = {
   "lucide.min.js": read("lucide.min.js"),
   "ort.wasm.min.js": read("ort.wasm.min.js"),
+  "studio-vendor.js": read("studio-vendor.js"),
+  "reel.js": read("reel.js"),
   "catalog.js": read("catalog.js"),
   "vision.js": init + "\n" + analysis,
+  "studio.js": read("studio.js"),
   "app.js": app,
-  "editor.js": editor,
+  "editor.js": read("editor.js"),
 };
 const html = read("index.html")
   .replace(/<link rel="(?:manifest|apple-touch-icon)" [^>]*>/g, "")
@@ -79,18 +68,22 @@ const html = read("index.html")
     'href="icon192.png"',
     () => 'href="data:image/png;base64,' + base64("icon192.png") + '"',
   )
-  .replace("localStorage.dark", "prefs.dark")
   .replace(
     '<link rel="stylesheet" href="style.css" />',
     () => "<style>" + style + "</style>",
   )
-  .replace(/<script src="([^"]+)"><\/script>/g, (_, name) =>
-    script(code[name]),
-  );
+  .replace(
+    '<link rel="stylesheet" href="studio.css" />',
+    () => "<style>" + read("studio.css") + "</style>",
+  )
+  .replace(/<script src="([^"]+)"><\/script>/g, (_, name) => {
+    if (!code[name]) throw new Error("Unbundled script: " + name);
+    return script(code[name]);
+  });
 if (
   html.includes('src="app.js"') ||
   analysis.includes('fetch("labels.txt")') ||
-  editor.includes('fetch("music/')
+  html.includes('href="studio.css"')
 )
   throw new Error("Incomplete offline build");
 mkdirSync(out, { recursive: true });

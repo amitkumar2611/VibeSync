@@ -12,4 +12,5 @@ node_modules
 !.env.example
 www/
 offline/
+release/
 .DS_Store

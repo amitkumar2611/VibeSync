@@ -1,70 +1,231 @@
-# VibeSync
+# VibeSync 2.0
 
-For Android and iPhone installation, testing and signing, see [MOBILE.md](MOBILE.md).
-## Mac quick start
-Run `python3 -m http.server 8081 --bind 127.0.0.1 --directory public` in the extracted project. Open http://127.0.0.1:8081 in your browser.
+**Every moment deserves a soundtrack.**
 
-## Music and sharing
-Start with one photo or video. VibeSync selects one of five original instrumental tracks generated with Sound. Preview it under Background music. Change the mood, pace or track as needed. Manual pace takes priority and a direct track choice overrides both. Restore automatic match clears those overrides. For slideshows, select the photo whose match should guide the entire edit. Language and genre filter only the separate commercial song list.
+Phase 1 beta: on-device music matching and a mixed-photo/video Reel studio.
+The existing vanilla JavaScript, ONNX Runtime, PWA, and Capacitor architecture is
+preserved. No account, API key, media upload, cloud inference, or backend database
+is required. See [STATUS.md](STATUS.md) for implemented features and remaining work.
 
-Choose your destination, then Sync your audio & share. Confirm your rights. The selected background is already loaded. Optionally replace it with your own audio. Preview and export. Built-in tracks repeat after about 22 seconds. Video sound is replaced. Keep the tab active.
+## Quick Start
 
-Export prefers H.264/AAC MP4 when the browser advertises support. If you get WebM and need MP4 on macOS, install FFmpeg with Homebrew using `brew install ffmpeg`, then run
+Install Node.js 22+ and npm; Node 24 LTS is recommended. From the extracted source
+directory, these commands work in macOS/Linux terminals and Windows PowerShell:
 
-```bash
-ffmpeg -i ~/Downloads/VibeSync.webm -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart ~/Downloads/VibeSync.mp4
+```sh
+npm ci
+npm start
 ```
 
-Destination buttons open the system file share sheet when supported. Choose the app yourself. If unavailable, AirDrop the downloaded MP4 to your phone, then select it in Instagram Create, Facebook Create Reel or WhatsApp Updates → Add status. Copy the caption separately. No credentials are collected and no personal account is posted to automatically. The share test uses a mock receiver.
+Open <http://127.0.0.1:8080>. Stop the server with Control+C. The development server
+binds to loopback by default and must not be used as a public production server.
+An optional root `.env` uses the settings in [.env.example](.env.example).
 
-## Architecture and rollout
-Phase 1 runs entirely in the browser. Static hosting costs scale with model and runtime downloads. No account, inference bill, server media retention or provider secret is required. A curated catalog trades breadth for predictable offline ranking.
-Phase 2 adds local editing, beat detection and export for user-cleared files.
-Phase 3 requires provider agreements and regional validation. Spotify and Apple Music listening links convey no sync rights. MusicBrainz offers metadata only. Shazam identifies recordings. Meta and TikTok catalogs require in-app checks. Budget separately for licensed feeds, regional review, moderation and metered generation. Before adding accounts, require authenticated, rate-limited APIs, encrypted storage and retention enforcement.
+To choose another port without a configuration file:
 
-## Run
-From this directory run `npm start` (Python 3 and npm), then visit http://localhost:8080. All runtime assets are bundled. For deployment use `docker build -t vibesync .` and `docker run --rm -p 8080:8080 vibesync` behind HTTPS. The Python server is for development only.
+```sh
+# macOS or Linux
+PORT=8081 npm start
+```
 
-## Guide
-1. Try a sample, drop files or upload 1–12 photos/videos up to 100 MB each. Browser codecs determine actual support. Use small batches on mobile. Switch items with the numbered controls.
-2. Check the scene estimate and override Mood if needed. Select platform and filters. Ask VibeSync recognizes catalog languages, genres and mood keywords such as “old Bollywood” or “peaceful Telugu”. Filters persist between refinements. Reset clears language and genre.
-3. Heart tracks to influence ranking. Service links open search results and send only the song query. Check the recording, rights and regional availability there. Add commercial audio inside the target platform.
-4. Choose a caption style and optional location, edit, then copy. Hashtags are templates, not trend data.
-5. Select Sync your audio, confirm rights, optionally choose a local audio file, set start, length, volume and fades. Preview and export in a foreground Chrome tab. The export contains the selected muted video or all stills with center cropping and replacement audio. Exports run in real time, up to 60 seconds. Convert to your platform's accepted format if necessary.
-6. Remove media releases object URLs. Reload clears media. Saved and History each have Clear list. Only track IDs, language, genre and theme persist in browser storage. No training, upload API, accounts, analytics or server-side media copies. Files and downloads on your device remain under your control.
+```powershell
+# Windows PowerShell
+$env:PORT = "8081"
+npm start
+```
 
-## Data flow and internal API
+All browser runtime assets are already bundled. `npm run build:vendor` rebuilds
+the pinned studio dependencies and their third-party notices after dependency
+changes. No React/Next.js migration or cloud service is necessary for this phase.
+
+## Create a Reel
+
+1. Choose **Create Reel** and select up to 12 photos/videos, including mixed media.
+   Each file may be up to 100 MB; the combined selection is capped at 300 MB. Use
+   smaller media on phones. Unsupported codecs produce a decode error.
+2. Choose a mode and duration. **Auto create** uses scene cues to order scenery,
+   activity, and warm-light closing images. Cinematic and Memories apply editable
+   motion/transition looks. Video clips never exceed their available footage.
+3. Confirm your editing/export rights. Keep a recommended original instrumental
+   or select local MP3, WAV, AAC, M4A, or another browser-decodable audio file.
+   Music changes preserve the clip edits. Audio files are limited to 30 MB and
+   10 minutes; start/end selection and looping determine the used portion.
+4. Drag clips, use the move buttons, trim/split/duplicate/delete, and add captions.
+   **Advanced** exposes crop positioning, rotation, colour, resolution, and quality.
+   The timeline includes actual media thumbnails and soundtrack amplitudes.
+5. Preview, pause, seek, compare the original, or use full screen and safe-area
+   guides. Adjust music and original video audio independently. Beat Sync uses
+   an estimated BPM/offset, not exact professional beat tracking.
+6. Export in the foreground. MP4 H.264/AAC is preferred when the browser advertises
+   it; WebM remains available where supported. Choose 720p/1080p and 24/30/60 FPS.
+   Actual cadence depends on the device. Exports run in real time, up to 180 seconds,
+   with progress, remaining time, cancellation, and size limits.
+7. Review the playable exported file. Download, save through the native bridge,
+   or open the system share sheet. Copy/edit the post caption separately and
+   confirm your audience in the destination app. No social post is automatic.
+
+The renderer is shared between preview and export. Completed exports are checked
+for audio/video packets, duration, dimensions, and a decodable picture before
+being offered. The native bridge accepts at most 128 MiB; browser exports are
+bounded at 256 MiB. Shorter duration, 720p, or compact quality reduces size.
+
+## Music and Analysis
+
+**Find music** retains the original discovery workflow. The local model groups
+ImageNet outputs and combines them with light, colour, and sampled video movement.
+Open **Analysis evidence** to inspect the basis of a suggestion. Possible scene
+changes are sampling heuristics, not exact shot boundaries.
+
+Family, friends, romance, weddings, and similar occasions are explicit user
+choices. VibeSync does not infer people's identities or relationships. Model
+failures fall back visibly to colour analysis, and later requests retry loading.
+
+Search the actual catalog by title, artist, album, language, or mood. Ranking uses
+mood tags, pace, and saved artists; Fit scores are not probabilities or trending
+claims. Language/genre filters apply to the commercial suggestion list, not the
+five bundled instrumentals. A selected track overrides automatic matching.
+
+Commercial tracks are official service search links, not licensed export audio.
+Add restricted commercial music inside the destination platform according to its
+terms. Bundled music and your own files still require appropriate usage rights.
+
+## Local Drafts and Privacy
+
+Edits and source bytes are saved automatically in local IndexedDB. **Projects**
+reopens drafts after a reload and offers permanent deletion with confirmation.
+The editor reports quota failures and warns before closing unsaved edits.
+
+Deleting a project removes its media, name, text, and thumbnail. A content-free
+deletion marker prevents pending saves from restoring deleted material. Downloaded
+files and Photos/Movies copies remain under your control. Remove media releases
+the current selection but does not delete a saved draft.
+
+This is device-local storage, not application-layer encrypted storage or cloud
+backup. Browser eviction or clearing site data can remove drafts. Use device
+access controls and disk encryption for sensitive content. Media is not uploaded,
+used for training, or sent to analytics. Service links send only their song query.
+
+## Editing Instructions
+
+The studio assistant is a bounded command parser, not a connected LLM. It applies
+real undoable edits for commands such as:
+
+- `Create a 30-second cinematic reel`
+- `Make this nostalgic`
+- `Synchronize with the beats`
+- `Keep the original voice and reduce background music volume`
+- `Add caption "Summer memories"`
+- `Use 16:9`
+- `Undo`
+
+Unsupported requests report that no edits were applied. Voice-over recording,
+transcription, full conversational editing, provider music feeds, and direct
+publishing are later-phase work, not simulated integrations.
+
+## Offline and PWA
+
+The PWA supports installation on HTTPS or localhost. On iPhone use Safari's
+Share/Add to Home Screen; on Android use Chrome's Install app command. Keep the
+first launch online until the model, runtime, samples, and music finish caching.
+
+```sh
+npm run offline
+```
+
+This creates a self-contained `offline/VibeSync.html` with the studio and assets.
+Browser policies for file-origin IndexedDB and sharing vary. PWA or native
+installation is preferred for persistent drafts on phones.
+
+The existing repeat-navigation and redirected-cache fixes are preserved. Update
+the asset list and cache version in [public/sw.js](public/sw.js) when web assets
+change. `published-web/` is an untouched historical snapshot, not the V2 source.
+
+## Test
+
+Install FFmpeg/ffprobe on PATH for media verification: Homebrew's `ffmpeg` on
+macOS, your distribution's package on Linux, or a trusted Windows FFmpeg build.
+Review package-manager changes before approving installation.
+
+```sh
+npx playwright install chromium webkit
+npm run verify
+```
+
+Individual commands are `npm run test:reel`, `npm test`, `npm run test:studio`, and
+`npm run test:mobile`. Web tests use `CHROMIUM` when configured, then system
+`/usr/bin/chromium` when present, otherwise Playwright's Chromium. Test servers
+use isolated ports and fixture directories. Python is not required by these tests.
+
+```sh
+# macOS/Linux: repeat the studio workflow with Safari's engine
+BROWSER=webkit npm run test:studio
+
+# Exercise a published candidate instead of the local web fixture
+VIBESYNC_URL=https://your-host.example/VibeSync/ npm test
+```
+
+For PowerShell set `$env:BROWSER = "webkit"` before the command. The studio suite
+covers the 10-photo/2-video workflow, drafts, deletion races, storage failures,
+model recovery, real exports, cancellation, and accessibility. Native bridge
+simulations and WebKit tests do not replace actual phone testing.
+
+## Package and Deploy
+
+```sh
+npm run mobile:sync
+npm run check:ios
+npm run package
+```
+
+`npm run package` writes integrity-checked source/web ZIPs, offline HTML, and a
+manifest under `release/`. It includes a simulator ZIP only when a built iOS app
+contains the exact current native web assets, and includes APK/AAB files only
+when real matching builds exist. `-- --source-only` skips native artifact checks.
+See [MOBILE.md](MOBILE.md) for SDK setup, signing, and the Android build blocker.
+
+```sh
+docker compose config
+docker compose up --build -d
+```
+
+Compose serves nginx at <http://127.0.0.1:8080>, with a read-only filesystem,
+temporary runtime directories, and a health check. Use HTTPS through a reverse
+proxy for public hosting. The Docker build context includes only web assets,
+license notices, and nginx configuration; no signing material or native build
+outputs are sent to Docker. Container execution requires a running Docker daemon.
+
+The [GitHub Pages site](https://amitkumar2611.github.io/VibeSync/) hosts the
+VibeSync 2.0 Phase 1 beta. The Pages workflow deploys `public/` and `notices/`
+from `main`; it does not host native binaries or upload personal media. The test
+workflow runs regressions on pushes and pull requests. Native-build limitations
+and deferred features remain documented in [STATUS.md](STATUS.md).
+
+## Architecture and References
+
 ```mermaid
 flowchart LR
-  Files --> Canvas --> MobileNetV2 --> Mood
-  Canvas --> ColorAndMotion --> Mood
-  Mood --> Rank
-  LocalCatalog --> Rank
-  Preferences --> Rank
-  Rank --> ServiceSearch
-  Mood --> CaptionTemplates
+  Media[Local photos and videos] --> Analysis[ONNX and visual cues]
+  Analysis --> Music[Explainable local music ranking]
+  Media --> Timeline[Versioned mixed-media timeline]
+  Music --> Timeline
+  Timeline <--> Drafts[Local IndexedDB drafts]
+  Timeline --> Renderer[Canvas and Web Audio renderer]
+  Renderer --> Preview[Interactive preview]
+  Renderer --> Recorder[MediaRecorder]
+  Recorder --> Validation[Container and decoded-frame validation]
+  Validation --> Delivery[Download or native share sheet]
 ```
-```mermaid
-flowchart LR
-  ClearedAudio --> WebAudio --> MediaRecorder
-  ClearedAudio --> OnsetEstimates --> Slideshow --> Canvas
-  Video --> Canvas --> MediaRecorder --> WebM
-```
-No backend API. Static GET requests serve the app, model and runtime. analyze(element) returns a Promise of scene, mood and tone. Five of nine video frames drive grouped ImageNet classification with a 19% group threshold. Nine samples estimate global change. Mood uses hand-written rules, not a calibrated emotion classifier. No identity, face, relationship, speech or noise analysis. rank(mood, language, genre, savedIds, pace) returns matching catalog entries ordered by pace, tag overlap and saved artist bonus. Scores are heuristics, not probabilities. Slide cuts use nearby increases in amplitude, not exact beat tracking.
 
-## Validation and release gates
-Run `npm ci && npm test` with Python 3, FFmpeg and Chromium. Tests use `/usr/bin/chromium` when present, otherwise the Playwright build installed with `npx playwright install chromium`; set `CHROMIUM=/path/to/chromium` to override. Tests cover filter and ranking invariants, samples at three viewport widths, navigation, local batch decoding and WebM audio/video streams. Before release validate on actual mobile devices and evaluate top matches with multilingual raters on consented examples. Review catalog credits and license terms. Large files may exhaust browser memory. No live feeds, album art, commercial preview API, rights lookup, generative music, free-form LLM or cross-device sync is included.
+- [API.md](API.md): browser/native interfaces and the actual IndexedDB schema.
+- [STATUS.md](STATUS.md): implementation status, tests, limitations, and blockers.
+- [MOBILE.md](MOBILE.md): native builds, installation, and device checks.
+- [notices/](notices/): bundled third-party license notices.
 
-## Asset sources
-ONNX Model Zoo validated/vision/classification/mobilenet/model/mobilenetv2-7.onnx and pytorch/hub imagenet_classes.txt. ONNX Runtime Web 1.20.1, Lucide, Manrope and Instrument Serif via npm. See notices/. Sample photos via images.unsplash.com/photo- followed by the IDs below.
-- Sunset 1470252649378-9c29740c9fa8
-- Peaks 1464822759023-fed622ff2c3b
-- Live 1470229722913-7c0e2dbbafd3
-- Beach 1507525428034-b723cf961d3e
-- City 1477959858617-67f85cf4f1df
+Assets retain the original sources: ONNX Model Zoo MobileNetV2-7, pytorch/hub
+ImageNet labels, ONNX Runtime Web 1.20.1, Lucide, Manrope, Instrument Serif,
+and five original instrumentals. Studio dependencies are pinned and bundled by
+[scripts/vendor.mjs](scripts/vendor.mjs), including their notices.
 
-## Installable edition
-
-Open [VibeSync](https://amitkumar2611.github.io/VibeSync/) in Safari on iOS or Chrome on Android. Use Share → Add to Home Screen on iOS or the Chrome Install app menu on Android. Desktop Chrome and Edge support installation. Reopen online after installation and allow offline caching to complete. Browser storage can be cleared or evicted. Listening links and posting still need internet. For local changes, update the asset list and bump the cache version in public/sw.js before redeploying.
-
-The GitHub Pages workflow deploys the current public/ assets and notices/ when those files or the workflow change on main. Android and iOS source remain in the repository; Pages hosts only the web app. Run `VIBESYNC_URL=https://amitkumar2611.github.io/VibeSync/ npm test` to run the browser regressions against the deployed site; the repeat-navigation migration fixture still runs locally.
+Sample Unsplash photo IDs: Sunset `1470252649378-9c29740c9fa8`, Peaks
+`1464822759023-fed622ff2c3b`, Live `1470229722913-7c0e2dbbafd3`, Beach
+`1507525428034-b723cf961d3e`, City `1477959858617-67f85cf4f1df`.

@@ -1,6 +1,6 @@
 ort.env.wasm.numThreads = 1;
 let model;
-async function analyze(el) {
+async function analyze(el, signal) {
   let canvas = document.createElement("canvas"),
     ctx = canvas.getContext("2d", { willReadFrequently: true });
   canvas.width = canvas.height = 224;
@@ -12,28 +12,62 @@ async function analyze(el) {
     last,
     samples = [],
     vivid = 0,
-    frames = video ? 9 : 1;
+    frames = video
+      ? Math.min(17, Math.max(9, Math.ceil(el.duration / 3) | 1))
+      : 1;
+  const frameEvidence = [];
   for (let f = 0; f < frames; f++) {
+    if (signal?.aborted)
+      throw new DOMException("Analysis cancelled", "AbortError");
+    const frameTime = video ? (el.duration * (f + 0.5)) / frames : 0;
     if (video)
       await new Promise((resolve, reject) => {
-        let timer = setTimeout(() => reject(Error("Seek failed")), 8000);
-        el.onseeked = () => {
+        const finish = (error) => {
           clearTimeout(timer);
-          resolve();
+          el.removeEventListener("seeked", ready);
+          el.removeEventListener("error", failed);
+          signal?.removeEventListener("abort", cancelled);
+          if (error) reject(error);
+          else resolve();
         };
-        el.currentTime = (el.duration * (f + 0.5)) / frames;
+        const ready = () => finish();
+        const failed = () => finish(new Error("Video seek failed"));
+        const cancelled = () =>
+          finish(new DOMException("Analysis cancelled", "AbortError"));
+        const timer = setTimeout(
+          () => finish(new Error("Video seek timed out")),
+          8000,
+        );
+        el.addEventListener("seeked", ready, { once: true });
+        el.addEventListener("error", failed, { once: true });
+        signal?.addEventListener("abort", cancelled, { once: true });
+        if (Math.abs(el.currentTime - frameTime) < 0.0001 && el.readyState >= 2)
+          ready();
+        else el.currentTime = frameTime;
       });
     ctx.drawImage(el, 0, 0, 224, 224);
     let pixels = ctx.getImageData(0, 0, 224, 224).data;
     if (f % 2 === 0) samples.push(pixels);
+    let frameVariation = 0;
+    let frameLight = 0;
     for (let i = 0; i < pixels.length; i += 4) {
       vivid +=
         Math.max(pixels[i], pixels[i + 1], pixels[i + 2]) -
         Math.min(pixels[i], pixels[i + 1], pixels[i + 2]);
       lum += (pixels[i] + pixels[i + 1] + pixels[i + 2]) / 3;
+      frameLight += (pixels[i] + pixels[i + 1] + pixels[i + 2]) / 3;
       warm += pixels[i] - pixels[i + 2];
-      if (last) motion += Math.abs(pixels[i + 1] - last[i + 1]);
+      if (last) {
+        const difference = Math.abs(pixels[i + 1] - last[i + 1]);
+        motion += difference;
+        frameVariation += difference;
+      }
     }
+    frameEvidence.push({
+      time: frameTime,
+      variation: frameVariation / size,
+      light: frameLight / size,
+    });
     last = pixels;
   }
   if (video) {
@@ -67,11 +101,30 @@ async function analyze(el) {
         "Cinematic",
       ],
       ["Garden or flowers", /daisy|rose|flower|bee eater|butterfly/, "Dreamy"],
-      ["Celebration", /balloon|wedding gown|candle|groom|wine bottle/, "Party"],
+      [
+        "Celebration objects",
+        /balloon|wedding gown|candle|groom|wine bottle/,
+        "Party",
+      ],
       [
         "Sport",
-        /soccer ball|basketball|racket|baseball|surfboard|volleyball/,
+        /soccer ball|basketball|racket|baseball|surfboard|volleyball|dumbbell|barbell|balance beam|punching bag/,
         "Energetic",
+      ],
+      [
+        "Food or dining",
+        /pizza|cheeseburger|hotdog|hot pot|plate|dining table|restaurant|bakery|espresso|ice cream|bagel|pretzel|carbonara|burrito|trifle/,
+        "Relaxing",
+      ],
+      [
+        "Pets",
+        /retriever|terrier|shepherd|spaniel|poodle|collie|husky|pug$|Chihuahua|malamute|beagle|hound|tabby|Persian cat|Siamese cat|Egyptian cat|hamster|guinea pig/i,
+        "Relaxing",
+      ],
+      [
+        "Road travel",
+        /minivan|jeep|motor scooter|motorcycle|recreational vehicle|station wagon|mountain bike/,
+        "Travel",
       ],
     ].map(([name, re, mood]) => ({ name, re, mood, mass: 0 }));
   let detected;
@@ -82,7 +135,10 @@ async function analyze(el) {
     model ??= Promise.all([
       ort.InferenceSession.create("model.onnx"),
       fetch("labels.txt")
-        .then((r) => r.text())
+        .then((response) => {
+          if (!response.ok) throw new Error("Scene labels are unavailable");
+          return response.text();
+        })
         .then((s) => s.split("\n")),
     ]).catch((e) => {
       model = null;
@@ -91,6 +147,8 @@ async function analyze(el) {
     let [net, labels] = await model,
       x = new Float32Array(size * 3);
     for (const data of samples) {
+      if (signal?.aborted)
+        throw new DOMException("Analysis cancelled", "AbortError");
       for (let c = 0; c < 3; c++)
         for (let i = 0; i < size; i++)
           x[c * size + i] =
@@ -114,6 +172,7 @@ async function analyze(el) {
       detected = top.mood;
     }
   } catch (e) {
+    if (e.name === "AbortError") throw e;
     console.warn(e);
     scene = "Color analysis only";
   }
@@ -147,12 +206,35 @@ async function analyze(el) {
       : ["Travel", "Cinematic"].includes(mood)
         ? "Medium"
         : "Gentle";
+  const sceneChanges = video
+    ? frameEvidence
+        .slice(1)
+        .filter((frame) => frame.variation > 38)
+        .map((frame) => ({
+          time: Number(frame.time.toFixed(2)),
+          strength: Number(frame.variation.toFixed(1)),
+        }))
+    : [];
+  const activity = [...frameEvidence]
+    .filter((frame) => frame.light > 35 && frame.light < 225)
+    .sort((left, right) => right.variation - left.variation)[0];
   return {
     scene,
     mood,
     autoMood: mood,
     pace,
     autoPace: pace,
+    sceneChanges,
+    suggestedStart: video && activity ? Math.max(0, activity.time - 1.5) : 0,
+    evidence: [
+      scene === "Color analysis only"
+        ? "Scene model unavailable; using lighting and colour only"
+        : `${scene === "Uncertain" ? "No confident scene group" : scene} · ${samples.length} classified frame${samples.length === 1 ? "" : "s"}`,
+      `${warm > 10 ? "Warm" : warm < -10 ? "Cool" : "Neutral"} colours · ${lum < 90 ? "low" : lum > 155 ? "bright" : "soft"} light`,
+      video
+        ? `${frames} sampled frames · ${motion.toFixed(1)} average frame variation · ${sceneChanges.length} possible scene changes`
+        : `${pace} music pace suggested from visual cues`,
+    ],
     tone:
       (lum < 90 ? "Low light" : lum > 155 ? "Bright" : "Soft light") +
       " · " +

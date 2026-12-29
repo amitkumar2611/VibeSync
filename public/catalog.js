@@ -42,7 +42,44 @@ const moods =
   );
 const languages = ["All languages", ...new Set(tracks.map((t) => t.lang))];
 const genres = ["All genres", ...new Set(tracks.map((t) => t.genre))];
-function rank(mood, lang, genre, saved, pace) {
+function searchTracks(query) {
+  const words = String(query)
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(
+      (word) =>
+        word &&
+        ![
+          "song",
+          "songs",
+          "music",
+          "please",
+          "by",
+          "the",
+          "a",
+          "some",
+        ].includes(word),
+    );
+  if (!words.length) return [];
+  return tracks.filter((track) => {
+    const metadata = [
+      track.title,
+      track.artist,
+      track.album,
+      track.lang,
+      track.genre,
+      track.tags,
+    ]
+      .join(" ")
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+    return words.every((word) => metadata.includes(word));
+  });
+}
+function rank(mood, lang, genre, saved, pace, query = "") {
   const related = {
     Dreamy: "Peaceful Romantic",
     Travel: "Cinematic Energetic",
@@ -56,11 +93,15 @@ function rank(mood, lang, genre, saved, pace) {
     Classic: "Emotional",
     Relaxing: "Peaceful",
   };
+  const searchIds = query
+    ? new Set(searchTracks(query).map((track) => track.id))
+    : null;
   return tracks
     .filter(
       (t) =>
         (lang === languages[0] || t.lang === lang) &&
-        (genre === genres[0] || t.genre === genre),
+        (genre === genres[0] || t.genre === genre) &&
+        (!searchIds || searchIds.has(t.id)),
     )
     .map((t) => {
       let tags = t.tags.split(" "),
@@ -99,7 +140,9 @@ function rank(mood, lang, genre, saved, pace) {
         "Fast",
         "Gentle",
       ][t.id];
-      let adjacent = tags.find((v) => related[mood].includes(v));
+      let adjacent = tags.find((v) =>
+        (related[mood] || "").split(" ").includes(v),
+      );
       let favorite = saved.some((i) => tracks[i]?.artist === t.artist);
       let score =
         (direct ? 79 - tags.indexOf(mood) * 2 : 57) +
@@ -108,8 +151,8 @@ function rank(mood, lang, genre, saved, pace) {
         (adjacent ? 4 : 0);
       return { ...t, score, direct, adjacent, speed, favorite };
     })
-    .filter((t) => t.direct || t.adjacent)
-    .sort((a, b) => b.score - a.score);
+    .filter((t) => t.direct || t.adjacent || !!searchIds)
+    .sort((a, b) => b.score - a.score || a.id - b.id);
 }
 const beds = [
   [

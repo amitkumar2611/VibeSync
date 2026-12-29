@@ -81,7 +81,7 @@ async function run() {
       await p.waitForSelector("article");
       assert.equal(await p.evaluate(() => current.mood), "Travel");
       assert.equal(await p.evaluate(() => current.scene), "Outdoor adventure");
-      await p.click('button:has-text("Sync your audio")');
+      await p.getByRole("button", { name: "Create Reel", exact: true }).click();
       await p.check("#rights");
       await p.fill("#seconds", "2");
       await p.click("#renderMix");

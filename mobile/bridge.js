@@ -12,15 +12,17 @@ document.body.classList.add("packaged");
 if (androidDevice)
   nativeApp.addListener("backButton", () => {
     if (installInfo.open) installInfo.close();
-    else if (modal.open) modal.close();
-    else if (page !== 0) go(0);
+    else if (modal.open) {
+      if (window.reelEditor?.close) window.reelEditor.close();
+      else modal.close();
+    } else if (page !== 0) go(0);
     else if (current || batch.length) home();
     else nativeApp.minimizeApp();
   });
 function installHelp() {
   installInfo.innerHTML = `<button style="float:right" onclick="installInfo.close()">Close</button>
- <h2>VibeSync · 1.0</h2><p>Your photos, videos and song matching stay on this device. Listening links open other services and send the song search terms.</p>
- <p>Clear favourites and recent matches from Saved and History. Choose Remove media to release your selection.</p>
+ <h2>VibeSync · 2.0 beta</h2><p>Your photos, videos and song matching stay on this device. Listening links open other services and send the song search terms.</p>
+ <p>Clear favourites and recent matches from Saved and History. Delete local drafts and their stored media from Projects. Choose Remove media to release your current selection.</p>
  <p>Save keeps a copy in ${androidDevice ? "Movies/VibeSync" : "Photos"}. Share opens the system app chooser. Temporary exports older than a day are removed at the next app launch.</p>
  <button class=soft id=sendApp>Share web app</button><small id=appMessage></small>`;
   sendApp.onclick = async () => {

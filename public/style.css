@@ -58,7 +58,7 @@ select {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: 0.2s;
+  transition: transform 0.2s;
 }
 button:hover,
 a:hover {
@@ -88,7 +88,7 @@ header {
 }
 .brand {
   font-size: 24px;
-  letter-spacing: -1.2px;
+  letter-spacing: 0;
   font-weight: 850;
   padding: 0;
 }
@@ -136,15 +136,15 @@ main {
   overflow: hidden;
 }
 h1 {
-  font-size: clamp(46px, 5.3vw, 78px);
-  letter-spacing: -0.065em;
+  font-size: 56px;
+  letter-spacing: 0;
   line-height: 1.08;
   margin: 0 0 16px;
   font-weight: 800;
 }
 em {
   font: italic 1.16em/1 S;
-  letter-spacing: -0.035em;
+  letter-spacing: 0;
   background: linear-gradient(110deg, #6632ea, #ad55ec);
   background-clip: text;
   color: transparent;
@@ -218,7 +218,7 @@ dialog {
   border-radius: 20px;
 }
 h2 {
-  letter-spacing: -0.045em;
+  letter-spacing: 0;
   font-size: 25px;
   margin: 17px 0 7px;
 }
@@ -403,7 +403,7 @@ label {
     padding: 74px 14px 30px;
   }
   h1 {
-    font-size: clamp(36px, 8vw, 55px);
+    font-size: 36px;
   }
   p {
     font-size: 15px;
