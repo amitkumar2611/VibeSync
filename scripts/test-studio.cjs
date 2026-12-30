@@ -37,12 +37,22 @@ execFileSync("ffmpeg", [
   "-nostdin",
   "-loglevel",
   "error",
+  "-f",
+  "lavfi",
   "-i",
-  videoFile,
+  "testsrc2=size=320x240:rate=24",
+  "-f",
+  "lavfi",
+  "-i",
+  "sine=frequency=880:sample_rate=48000",
+  "-t",
+  "3",
   "-c:v",
   "libx264",
   "-pix_fmt",
   "yuv420p",
+  "-profile:v",
+  "baseline",
   "-c:a",
   "aac",
   aacVideoFile,
@@ -232,6 +242,7 @@ async function main() {
     if (!process.env.STUDIO_CHECK || process.env.STUDIO_CHECK === "audio") {
       checking("original source audio");
       for (const input of [videoFile, aacVideoFile]) {
+        console.log(`Source-audio fixture: ${path.basename(input)}`);
         const context = await browser.newContext({ serviceWorkers: "block" });
         const page = await context.newPage();
         await page.goto(base);
@@ -241,7 +252,27 @@ async function main() {
           .getByRole("button", { name: "Open studio", exact: true })
           .click();
         await (await chooser).setFiles(input);
-        await page.waitForFunction(() => !!window.reelEditor?.renderer.audio);
+        try {
+          await page.waitForFunction(() => !!window.reelEditor?.renderer.audio);
+        } catch (error) {
+          console.error(
+            "Studio readiness:",
+            await page.evaluate(() => ({
+              note: document.getElementById("note")?.textContent,
+              context: window.reelEditor?.renderer.context.state,
+              media: batch.map((item) => ({
+                video: item.video,
+                duration: item.el.duration,
+                ready: item.el.readyState,
+              })),
+              codecs: {
+                video: typeof VideoDecoder,
+                audio: typeof AudioDecoder,
+              },
+            })),
+          );
+          throw error;
+        }
         for (const [id, value] of [
           ["gainMix", "0"],
           ["originalVolume", "100"],
