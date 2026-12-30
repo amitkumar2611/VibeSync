@@ -2550,8 +2550,32 @@ async function main() {
       );
       await page.fill("#seconds", String(exportSeconds));
       await page.locator("#seconds").press("Tab");
+      if (process.env.STUDIO_EXPORT_FORMAT) {
+        await page.check("#advancedMode");
+        await page.selectOption(
+          "#exportFormat",
+          process.env.STUDIO_EXPORT_FORMAT,
+        );
+      }
+      await page.evaluate(() => {
+        const renderer = reelEditor.renderer;
+        const render = renderer.render.bind(renderer);
+        renderer.render = async (...args) => {
+          if (renderer.recording && renderer.encodedOutput)
+            await new Promise((resolve) => setTimeout(resolve, 40));
+          return render(...args);
+        };
+        const exporting = renderer.export.bind(renderer);
+        renderer.export = async (...args) => {
+          const result = await exporting(...args);
+          window.finalManualMetadata = result.metadata;
+          return result;
+        };
+      });
       const [download] = await Promise.all([
-        page.waitForEvent("download", { timeout: (exportSeconds + 30) * 1000 }),
+        page.waitForEvent("download", {
+          timeout: Math.max(60000, (exportSeconds + 30) * 1000),
+        }),
         page.click("#renderMix"),
       ]).catch(async (error) => {
         console.error(
@@ -2571,12 +2595,16 @@ async function main() {
         `mixed-${width}${path.extname(download.suggestedFilename())}`,
       );
       await download.saveAs(output);
+      const clock = await page.evaluate(() => window.finalManualMetadata);
+      assert.equal(clock.encoding, "timestamped");
+      assert(clock.sync.startDrift <= 0.25 && clock.sync.endDrift <= 0.25);
       const probe = JSON.parse(
         execFileSync(
           "ffprobe",
           [
             "-v",
             "error",
+            "-count_frames",
             "-show_streams",
             "-show_format",
             "-of",
@@ -2591,6 +2619,12 @@ async function main() {
       );
       assert.equal(video.width, 2160);
       assert.equal(video.height, 3840);
+      assert.equal(
+        Number(video.nb_read_frames),
+        Math.ceil(
+          exportSeconds * (await page.evaluate(() => reelEditor.project.fps)),
+        ),
+      );
       assert(probe.streams.some((stream) => stream.codec_type === "audio"));
       assert(
         Number(probe.format.duration) >= exportSeconds - 0.3 &&
@@ -2685,6 +2719,9 @@ async function main() {
         editing: true,
         export: {
           codec: video.codec_name,
+          encoding: clock.encoding,
+          frames: Number(video.nb_read_frames),
+          sync: clock.sync,
           duration: probe.format.duration,
           bytes: fs.statSync(output).size,
         },

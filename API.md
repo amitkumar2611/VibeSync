@@ -95,6 +95,12 @@ eight-second source segments. Inconsistent motion leaves the clip unchanged.
 Automatic audio uses a limiter and a 55 Hz high-pass filter for source sound.
 `metadata.sync` contains measured audio/video start/end drift; drift above 250 ms
 rejects an export. `RENDER_TIMING` permits one automatic retry at 720p.
+Supported resolutions above 1080 use `Renderer.exportClocked`: Mediabunny
+`CanvasSource` receives each explicit frame timestamp, and `AudioBufferSource`
+receives the offline Web Audio mix. `metadata.encoding` is `timestamped` for this
+path. Real codec capability is checked; original sound, fades, cancellation,
+encoded-byte limits and final timing validation remain enforced. No new media
+dependency is introduced. Normal 1080p automatic creation is unchanged.
 `VibeAuto.measureAudio` streams decoded output audio; `sampleMotion` compares
 source-video motion with the encoded file. An unavailable decoder is not reported
 as a completed measurement.

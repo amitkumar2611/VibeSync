@@ -1,4 +1,4 @@
-const version = "vibesync-v6-one-upload-20261230-10";
+const version = "vibesync-v6-one-upload-20261230-11";
 const assets = [
   "Beach.jpg",
   "City.jpg",

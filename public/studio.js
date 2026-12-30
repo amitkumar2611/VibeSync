@@ -698,7 +698,13 @@
       ]);
     }
 
-    scheduleOriginal(project, begin, from) {
+    scheduleOriginal(
+      project,
+      begin,
+      from,
+      context = this.context,
+      destination = this.master,
+    ) {
       if (!(project.audio.original > 0)) return;
       let start = 0;
       for (const clip of project.clips) {
@@ -708,8 +714,8 @@
             ? this.originalAudio.get(this.audioKey(clip))
             : null;
         if (buffer && local < clip.duration) {
-          const source = this.context.createBufferSource();
-          const gain = this.context.createGain();
+          const source = context.createBufferSource();
+          const gain = context.createGain();
           source.buffer = buffer;
           source.playbackRate.value = clip.speed;
           const when = begin + Math.max(0, start - from);
@@ -727,12 +733,12 @@
           gain.gain.linearRampToValueAtTime(0, when + remaining);
           let cleanup;
           if (project.mode === "director") {
-            cleanup = this.context.createBiquadFilter();
+            cleanup = context.createBiquadFilter();
             cleanup.type = "highpass";
             cleanup.frequency.value = 55;
             cleanup.Q.value = 0.5;
-            source.connect(cleanup).connect(gain).connect(this.master);
-          } else source.connect(gain).connect(this.master);
+            source.connect(cleanup).connect(gain).connect(destination);
+          } else source.connect(gain).connect(destination);
           this.originalSources.add(source);
           source.onended = () => {
             source.disconnect();
@@ -1047,6 +1053,7 @@
       this.originalSources.clear();
       this.master.disconnect();
       if (this.recorder?.state === "recording") this.recorder.stop();
+      this.encodedOutput?.cancel().catch(() => {});
       if (reason) this.failure = reason;
       this.finish?.();
       this.finish = null;
@@ -1168,6 +1175,154 @@
       if (this.failure) throw this.failure;
     }
 
+    async clockedCodecs(project, format, budget) {
+      if (!root.VideoEncoder || !root.AudioEncoder || !root.OfflineAudioContext)
+        return null;
+      const videoOptions = {
+        width: this.canvas.width,
+        height: this.canvas.height,
+        bitrate: budget.videoBitrate,
+      };
+      const audioOptions = {
+        numberOfChannels: 2,
+        sampleRate: 48000,
+        bitrate: 128000,
+      };
+      if (
+        format !== "webm" &&
+        (await VibeVendor.canEncodeVideo("avc", videoOptions)) &&
+        (await VibeVendor.canEncodeAudio("aac", audioOptions))
+      )
+        return { video: "avc", audio: "aac", mp4: true };
+      if (
+        format !== "mp4" &&
+        (await VibeVendor.canEncodeVideo("vp9", videoOptions)) &&
+        (await VibeVendor.canEncodeAudio("opus", audioOptions))
+      )
+        return { video: "vp9", audio: "opus", mp4: false };
+      return null;
+    }
+
+    async exportClocked(project, budget, codecs, generation) {
+      const total = model.duration(project);
+      const context = new root.OfflineAudioContext(
+        2,
+        Math.ceil(total * 48000),
+        48000,
+      );
+      const source = context.createBufferSource();
+      const gain = context.createGain();
+      source.buffer = this.audio;
+      source.loop = project.audio.loop !== false;
+      const offset = model.clamp(
+        project.audio.offset || 0,
+        0,
+        this.audio.duration - 0.05,
+      );
+      const end = model.clamp(
+        project.audio.end || this.audio.duration,
+        offset + 0.05,
+        this.audio.duration,
+      );
+      source.loopStart = offset;
+      source.loopEnd = end;
+      const volume = model.clamp(project.audio.volume, 0, 1);
+      const fade = Math.min(0.6, total / 3);
+      gain.gain.setValueAtTime(project.audio.fade ? 0 : volume, 0);
+      if (project.audio.fade) {
+        gain.gain.linearRampToValueAtTime(volume, fade);
+        gain.gain.setValueAtTime(volume, total - fade);
+        gain.gain.linearRampToValueAtTime(0, total);
+      }
+      source.connect(gain).connect(context.destination);
+      source.start(0, offset);
+      source.stop(Math.min(total, source.loop ? total : end - offset));
+      this.scheduleOriginal(project, 0, 0, context, context.destination);
+      const target = new VibeVendor.BufferTarget();
+      const output = new VibeVendor.Output({
+        target,
+        format: codecs.mp4
+          ? new VibeVendor.Mp4OutputFormat({ fastStart: false })
+          : new VibeVendor.WebMOutputFormat(),
+      });
+      let encodedBytes = 0;
+      const onEncodedPacket = (packet) => {
+        encodedBytes += packet.data.byteLength;
+        if (encodedBytes > budget.maximumBytes - 1024 * 1024)
+          this.stop(
+            new Error(
+              "The recording reached the device export limit. Choose a shorter reel or compact quality.",
+            ),
+          );
+      };
+      const video = new VibeVendor.CanvasSource(this.canvas, {
+        codec: codecs.video,
+        bitrate: budget.videoBitrate,
+        onEncodedPacket,
+      });
+      const audio = new VibeVendor.AudioBufferSource({
+        codec: codecs.audio,
+        bitrate: 128000,
+        onEncodedPacket,
+      });
+      output.addVideoTrack(video, { frameRate: project.fps });
+      output.addAudioTrack(audio);
+      this.encodedOutput = output;
+      this.recording = true;
+      this.onState();
+      const check = () => {
+        if (this.closed || generation !== this.playGeneration || this.failure)
+          throw this.failure || new Error("Export cancelled.");
+        if (document.hidden)
+          throw new Error("Keep the app visible while exporting.");
+      };
+      try {
+        const mixed = await context.startRendering();
+        check();
+        await output.start();
+        await audio.add(mixed);
+        audio.close();
+        const frames = Math.ceil(total * project.fps);
+        for (let index = 0; index < frames; index++) {
+          check();
+          const timestamp = index / project.fps;
+          await this.render(project, timestamp, true);
+          check();
+          await video.add(
+            timestamp,
+            Math.min(1 / project.fps, total - timestamp),
+            { keyFrame: index % (project.fps * 2) === 0 },
+          );
+          this.onUpdate(Math.min(total, (index + 1) / project.fps), total);
+        }
+        video.close();
+        await output.finalize();
+        check();
+        if (target.buffer.byteLength > budget.maximumBytes)
+          throw new Error("The recording reached the device export limit.");
+        const file = new File(
+          [target.buffer],
+          codecs.mp4 ? "VibeSync.mp4" : "VibeSync.webm",
+          { type: codecs.mp4 ? "video/mp4" : "video/webm" },
+        );
+        const metadata = await validateOutput(file, total);
+        metadata.encoding = "timestamped";
+        this.time = total;
+        return { file, metadata };
+      } finally {
+        if (output.state !== "finalized") await output.cancel().catch(() => {});
+        if (this.encodedOutput === output) this.encodedOutput = null;
+        this.recording = false;
+        source.disconnect();
+        gain.disconnect();
+        if (!this.closed) {
+          this.resize(project);
+          await this.render(project, Math.min(this.time, total));
+        }
+        this.onState();
+      }
+    }
+
     async export(project, format = "auto") {
       if (!root.MediaRecorder || !this.canvas.captureStream)
         throw new Error("Video export is unavailable in this browser.");
@@ -1201,6 +1356,13 @@
       await this.render(project, 0);
       if (this.closed || generation !== this.playGeneration)
         throw this.failure || new Error("Export cancelled.");
+      if (project.resolution > 1080) {
+        const codecs = await this.clockedCodecs(project, format, budget);
+        if (this.closed || generation !== this.playGeneration)
+          throw this.failure || new Error("Export cancelled.");
+        if (codecs)
+          return this.exportClocked(project, budget, codecs, generation);
+      }
       const types =
         format === "webm"
           ? ["video/webm;codecs=vp9,opus", "video/webm"]

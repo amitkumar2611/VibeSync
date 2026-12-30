@@ -80,7 +80,7 @@ Download and explicitly remove a version to continue. Cancellation/failure keeps
 the selected previous result recoverable. Reloading or closing the page still
 discards unsaved versions.
 
-Rendering is real time: a 15-second Reel takes about 15 seconds and the tab must
+Default HD/Full HD rendering is real time: a 15-second Reel takes about 15 seconds and the tab must
 stay visible; operating systems do not guarantee background MediaRecorder work.
 Single photos normally use a six-second plan. A timing failure gets one HD retry;
 clipping or dark-frame failures get one bounded correction. The same validation
@@ -120,7 +120,12 @@ buttons, and **Open studio** retain the media-matching and editing workflows:
    an estimated BPM/offset, not exact professional beat tracking.
 6. Export in the foreground. MP4 H.264/AAC is preferred when the browser advertises
    it; WebM remains available where supported. Choose 720p, 1080p, or 4K UHD and 24/30/60 FPS.
-   Actual cadence depends on the device. Exports run in real time, up to 180 seconds,
+   Actual support depends on the device. Supported 4K exports use explicit frame
+   timestamps and offline audio mixing so slow rendering does not lose frames or
+   truncate the picture relative to audio. Codec capability is checked; MP4/AAC
+   is preferred, with WebM/Opus available. Devices without these encoding APIs
+   retain the real-time path and must still pass validation. Encoding 4K may take
+   longer than playback. Exports support up to 180 seconds,
    with progress, remaining time, cancellation, and size limits.
 7. Review the playable exported file. Download, save through the native bridge,
    or open the system share sheet. Copy/edit the post caption separately and

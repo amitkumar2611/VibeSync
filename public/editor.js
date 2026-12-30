@@ -905,7 +905,9 @@ async function edit(restored, restoredAudio) {
     find("exportProgress").value = Math.min(100, (time / total) * 100);
     if (renderer.recording)
       notify(
-        `Exporting ${Math.round((time / total) * 100)}% · ${Math.max(0, total - time).toFixed(0)}s remaining`,
+        renderer.encodedOutput
+          ? `Encoding ${Math.round((time / total) * 100)}%`
+          : `Exporting ${Math.round((time / total) * 100)}% · ${Math.max(0, total - time).toFixed(0)}s remaining`,
       );
   };
   renderer.onState = controls;

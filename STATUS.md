@@ -54,6 +54,17 @@ repeated icon redraws replaced existing SVGs during control updates. Rendered
 icons now retain identity, with a regression that refreshes controls between
 pointer-down and pointer-up while requiring the duplicate action to succeed.
 
+The first hosted regression then reproduced the 4K export failure with concrete
+evidence: audio/video end drift of 551 ms on a three-second software-encoded
+recording. The sync guard correctly withheld the file. A follow-up uses the
+existing media library's explicit frame timestamps and offline audio for supported
+4K exports; fresh complete Chromium/native/offline and WebKit runs pass. Slow-render
+tests verify every frame, MP4 and WebM decoding, strict synchronization and
+cancellation. The three-second 4K tests retain all 90 frames; observed end drift
+is about 28 ms in Chromium and 7 ms in WebKit. Hosted qualification is tracked by
+the exact published revision's Regression Tests run; the initial failed run remains
+part of the history. The default workflows and public 1080p upload were successful.
+
 The final deterministic jitter fixture measured average normalized residual motion
 from `0.019252` before correction to `0.007437` in Chromium and `0.006575` in WebKit
 after encoding. Audio/video start/end drift stayed within the 250 ms guard.
