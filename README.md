@@ -286,6 +286,12 @@ tests), `npm test`, `npm run test:studio`, `npm run test:mobile` and
 `/usr/bin/chromium` when present, otherwise Playwright's Chromium. Test servers
 use isolated ports and fixture directories. Python is not required by these tests.
 
+On Linux, MP4/AAC input tests require a browser build that includes those codecs.
+The GitHub runner uses its installed Google Chrome through `CHROMIUM`; stripped
+Chromium/headless-shell builds may expose WebCodecs but reject MP4 imports.
+The tests do not skip those media formats. For a local Linux run, set
+`CHROMIUM="$(command -v google-chrome)" npm run verify`.
+
 ```sh
 # macOS/Linux: repeat the studio workflow with Safari's engine
 BROWSER=webkit npm run test:studio
