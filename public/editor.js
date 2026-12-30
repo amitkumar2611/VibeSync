@@ -41,6 +41,9 @@ function createReel() {
 
 async function renderProjects(container, compact = false) {
   try {
+    await VibeStudio.drafts.expire(
+      Number(getPreference("draftRetention") || 0),
+    );
     const projects = await VibeStudio.drafts.list();
     if (!container.isConnected) return;
     container.innerHTML = projects.length
@@ -80,11 +83,43 @@ async function renderProjects(container, compact = false) {
 }
 
 function showProjects() {
-  nav(3);
+  nav(2);
   app.innerHTML =
     '<div class="wrap wide projects-view"><div class="project-heading"><h1>Projects</h1><button class="primary" onclick="createReel()">' +
     icon("plus") +
-    ' Create Reel</button></div><div id="projectList" class="project-list" aria-live="polite">Loading local drafts…</div></div>';
+    ' Create Reel</button></div><label class="retention-control">Retain local drafts<select id="draftRetention"><option value="30">30 days</option><option value="90">90 days</option><option value="365">1 year</option><option value="0">Until deleted</option></select></label><div id="projectList" class="project-list" aria-live="polite">Loading local drafts…</div></div>';
+  const retention = document.getElementById("draftRetention");
+  retention.value = getPreference("draftRetention") || "0";
+  retention.onchange = async () => {
+    const previous = getPreference("draftRetention") || "0";
+    if (retention.value === "0") {
+      setPreference("draftRetention", retention.value);
+      return;
+    }
+    if (
+      !confirm(
+        "Delete local drafts older than the selected retention period? Their media and thumbnails will be removed permanently.",
+      )
+    ) {
+      retention.value = previous;
+      return;
+    }
+    try {
+      const cutoff = Date.now() - Number(retention.value) * 86400000;
+      const projects = await VibeStudio.drafts.list();
+      for (const project of projects)
+        if (project.updated < cutoff)
+          await VibeStudio.drafts.remove(project.id);
+      setPreference("draftRetention", retention.value);
+      const container = document.getElementById("projectList");
+      if (container) await renderProjects(container);
+    } catch (error) {
+      retention.value = previous;
+      const container = document.getElementById("projectList");
+      if (container)
+        container.textContent = `Could not update retention: ${error.message}`;
+    }
+  };
   renderProjects(document.getElementById("projectList"));
 }
 
@@ -175,15 +210,34 @@ async function edit(restored, restoredAudio) {
     <div class="studio-workspace">
       <aside class="studio-project studio-panel"><h2>Reel</h2><label>Creative mode<select id="creationMode">${optionList(
         [
+          ["director", "VibeSync Director (automatic)"],
           ["auto", "AI Auto Create"],
           ["custom", "Custom Editor"],
           ["cinematic", "Cinematic"],
+          ["photo", "Photo to Video"],
           ["memories", "Memories"],
+          ["template", "Template Studio"],
           ["beat", "Beat Sync"],
         ],
         project.mode,
-      )}</select></label><button id="autoCreate" class="soft full">${icon("wand-sparkles")} Auto create</button>
-        <div class="duration-presets">${[5, 10, 15, 30, 60, 90].map((duration) => `<button data-duration="${duration}">${duration}s</button>`).join("")}</div><label>Length (seconds)<input id="seconds" type="number" min="1" max="180" step="0.1" value="${model.duration(project)}"></label>
+      )}</select></label>
+      <label id="templatePresetLabel">Template<select id="templatePreset">
+        ${optionList(
+          [
+            ["Mountain Escape", "Travel · Mountain Escape"],
+            ["Road Trip", "Travel · Road Trip"],
+            ["Beach Diaries", "Travel · Beach Diaries"],
+            ["Love Story", "Romantic · Love Story"],
+            ["Wedding Highlights", "Wedding · Highlights"],
+            ["Birthday Countdown", "Birthday · Countdown"],
+            ["Family Moments", "Family · Beautiful Memories"],
+            ["Festival Lights", "Festival · Celebration"],
+          ],
+          project.template || "Mountain Escape",
+        )}
+      </select></label>
+      <button id="autoCreate" class="soft full">${icon("wand-sparkles")} Auto create</button>
+        <div class="duration-presets">${[5, 10, 15, 30, 60, 90].map((duration) => `<button data-duration="${duration}">${duration}s</button>`).join("")}</div><label>Length (seconds)<input id="seconds" type="number" min="0.25" max="180" step="0.01" value="${model.duration(project)}"></label>
         <label>Destination<select id="outputPlatform">${optionList(
           [
             "Instagram Reel",
@@ -212,8 +266,11 @@ async function edit(restored, restoredAudio) {
             : "custom",
         )}</select></label><div id="customRatio" class="paired-fields" hidden><label>Width<input id="ratioWidth" type="number" min="1" max="32" value="${Number(project.ratio.split(":")[0])}"></label><label>Height<input id="ratioHeight" type="number" min="1" max="32" value="${Number(project.ratio.split(":")[1])}"></label></div>
         <h2>Soundtrack</h2><label>Original instrumentals<select id="reelBed">${optionList(
-          beds.map((bed, index) => [index, `${bed[0]} · ${bed[1]}`]),
-          project.audio.bed,
+          [
+            ...beds.map((bed, index) => [index, `${bed[0]} · ${bed[1]}`]),
+            ["silent", "No soundtrack"],
+          ],
+          project.audio.silent ? "silent" : project.audio.bed,
         )}</select></label><label class="file-choice">${icon("upload")} Custom audio<input id="sound" type="file" accept="audio/*,.mp3,.wav,.aac,.m4a" disabled></label><small id="soundName"></small><div class="paired-fields"><label>Audio start<input id="offset" type="number" min="0" step="0.1" value="0"></label><label>Audio end<input id="musicEnd" type="number" min="0.1" step="0.1" value="1"></label></div>
         <label>Music volume<input id="gainMix" type="range" min="0" max="100" value="75"></label><label>Original video audio<input id="originalVolume" type="range" min="0" max="100" value="0"></label><div class="check-row"><label><input id="fade" type="checkbox" checked> Fade audio</label><label><input id="loopSound" type="checkbox" checked> Loop music</label></div><div class="beat-row"><small id="beatStatus">Estimating beats…</small><button id="beatAlign" class="soft" disabled>${icon("audio-lines")} Align</button></div>
         <div class="advanced-fields"><h2>Finishing</h2><div class="paired-fields"><label>Opening<select id="introAnimation">${optionList(
@@ -232,6 +289,7 @@ async function edit(restored, restoredAudio) {
           [
             [720, "720p HD"],
             [1080, "1080p Full HD"],
+            [2160, "4K UHD"],
           ],
           project.resolution,
         )}</select></label><label>Frame rate<select id="frameRate">${optionList(
@@ -284,7 +342,7 @@ async function edit(restored, restoredAudio) {
         ],
         "crossfade",
       )}</select></label><label>Transition seconds<input id="transitionSeconds" type="number" min="0" max="1.5" step="0.1"></label><button id="regenerateLook" class="soft full">${icon("refresh-cw")} Another look</button>
-        <div class="advanced-fields"><h2>Transform</h2><label>Zoom<input id="clipZoom" type="range" min="1" max="2.5" step="0.01"></label><label>Horizontal position<input id="clipPanX" type="range" min="-1" max="1" step="0.01"></label><label>Vertical position<input id="clipPanY" type="range" min="-1" max="1" step="0.01"></label><div class="row">${tool("rotateClip", "rotate-cw", "Rotate 90 degrees")}<button id="resetLook" class="soft">Reset look</button></div><h2>Colour</h2><label>Brightness<input id="clipBrightness" type="range" min="0.4" max="1.8" step="0.01"></label><label>Contrast<input id="clipContrast" type="range" min="0.4" max="1.8" step="0.01"></label><label>Saturation<input id="clipSaturation" type="range" min="0" max="2" step="0.01"></label></div>
+        <div class="advanced-fields"><h2>Transform</h2><label>Framing<select id="clipFit"><option value="cover">Fill frame</option><option value="contain">Keep whole frame</option></select></label><label>Zoom<input id="clipZoom" type="range" min="1" max="2.5" step="0.01"></label><label>Horizontal position<input id="clipPanX" type="range" min="-1" max="1" step="0.01"></label><label>Vertical position<input id="clipPanY" type="range" min="-1" max="1" step="0.01"></label><div class="row">${tool("rotateClip", "rotate-cw", "Rotate 90 degrees")}<button id="resetLook" class="soft">Reset look</button></div><h2>Colour</h2><label>Brightness<input id="clipBrightness" type="range" min="0.4" max="1.8" step="0.01"></label><label>Contrast<input id="clipContrast" type="range" min="0.4" max="1.8" step="0.01"></label><label>Saturation<input id="clipSaturation" type="range" min="0" max="2" step="0.01"></label></div>
         <h2>Caption</h2><textarea id="clipText" rows="3" maxlength="240" aria-label="Clip caption"></textarea><div class="paired-fields"><label>Position<select id="textPosition">${optionList(
           [
             ["bottom", "Lower"],
@@ -415,6 +473,8 @@ async function edit(restored, restoredAudio) {
     find("moveClipLeft").disabled ||= project.clips[0].id === selectedId;
     find("moveClipRight").disabled ||= project.clips.at(-1).id === selectedId;
     find("deleteClip").disabled ||= project.clips.length < 2;
+    for (const name of ["clipZoom", "clipPanX", "clipPanY"])
+      find(name).disabled ||= selected().fit === "contain";
     if (!("filter" in renderer.graphics))
       for (const id of ["clipBrightness", "clipContrast", "clipSaturation"])
         find(id).disabled = true;
@@ -459,6 +519,7 @@ async function edit(restored, restoredAudio) {
     }))
       find(id).value = clip[property];
     find("textPosition").value = clip.textPosition || "bottom";
+    find("clipFit").value = clip.fit || "cover";
     find("videoTrim").hidden = find("speedLabel").hidden =
       clip.kind !== "video";
     find("clipSeconds").max = model.capacity(clip);
@@ -468,6 +529,8 @@ async function edit(restored, restoredAudio) {
     find("projectName").value = project.name;
     find("seconds").value = total;
     find("creationMode").value = project.mode;
+    find("templatePreset").value = project.template || "Mountain Escape";
+    find("templatePresetLabel").hidden = project.mode !== "template";
     find("clipCount").textContent =
       `${project.clips.length} clips · ${total.toFixed(1)}s`;
     find("timelineSeek").max = total;
@@ -481,7 +544,7 @@ async function edit(restored, restoredAudio) {
       renderer.audio?.duration ||
       1
     ).toFixed(2);
-    find("reelBed").value = project.audio.bed;
+    find("reelBed").value = project.audio.silent ? "silent" : project.audio.bed;
     find("reelRatio").value = ["9:16", "1:1", "4:5", "16:9"].includes(
       project.ratio,
     )
@@ -617,8 +680,10 @@ async function edit(restored, restoredAudio) {
       const file = audioFiles.get(project.audio.assetId);
       const buffer = await renderer.loadAudio(project, file);
       if (!buffer || token !== musicToken || closed) return;
-      find("soundName").textContent =
-        file?.name || `${beds[project.audio.bed][0]} · Original instrumental`;
+      find("soundName").textContent = project.audio.silent
+        ? "No soundtrack"
+        : file?.name ||
+          `${beds[project.audio.bed][0]} · ISC synthesized instrumental`;
       find("offset").max = buffer.duration - 0.05;
       find("musicEnd").max = buffer.duration;
       find("musicEnd").value = (project.audio.end || buffer.duration).toFixed(
@@ -643,15 +708,85 @@ async function edit(restored, restoredAudio) {
   }
   function applyStyle(next, mode) {
     next.mode = mode;
+    const templateName =
+      find("templatePreset")?.value || next.template || "Mountain Escape";
+    if (mode === "template") {
+      next.template = templateName;
+      const preset = {
+        "Mountain Escape": {
+          animation: "pan",
+          transition: "crossfade",
+          text: "Mountain Escape",
+        },
+        "Road Trip": {
+          animation: "zoom",
+          transition: "slide",
+          text: "Road Trip",
+        },
+        "Beach Diaries": {
+          animation: "zoom",
+          transition: "crossfade",
+          text: "Beach Diaries",
+        },
+        "Love Story": {
+          animation: "zoom-out",
+          transition: "crossfade",
+          text: "A love story",
+        },
+        "Wedding Highlights": {
+          animation: "pan",
+          transition: "crossfade",
+          text: "Wedding Highlights",
+        },
+        "Birthday Countdown": {
+          animation: "zoom",
+          transition: "flash",
+          text: "Happy Birthday",
+        },
+        "Family Moments": {
+          animation: "pan",
+          transition: "crossfade",
+          text: "Beautiful memories",
+        },
+        "Festival Lights": {
+          animation: "zoom",
+          transition: "flash",
+          text: "Festival lights",
+        },
+      }[templateName] || {
+        animation: "zoom",
+        transition: "crossfade",
+        text: templateName,
+      };
+      next.clips.forEach((clip, index) => {
+        clip.animation = reducedMotion ? "none" : preset.animation;
+        clip.transition = reducedMotion ? "cut" : preset.transition;
+        clip.transitionDuration = 0.5;
+        if (
+          index === 0 &&
+          (!clip.text ||
+            /^(Mountain Escape|Road Trip|Beach Diaries|A love story|Wedding Highlights|Happy Birthday|Beautiful memories|Festival lights)$/i.test(
+              clip.text,
+            ))
+        )
+          clip.text = preset.text;
+        if (!clip.textPosition) clip.textPosition = "bottom";
+      });
+    } else {
+      next.template = templateName;
+    }
     for (const [index, clip] of next.clips.entries()) {
+      if (mode === "template") continue;
       clip.animation =
-        reducedMotion || clip.kind === "video"
+        reducedMotion || (clip.kind === "video" && mode !== "photo")
           ? "none"
-          : mode === "memories"
-            ? "pan"
-            : index % 2
-              ? "zoom-out"
-              : "zoom";
+          : mode === "photo"
+            ? "zoom"
+            : mode === "memories"
+              ? "pan"
+              : index % 2
+                ? "zoom-out"
+                : "zoom";
       clip.transition =
         reducedMotion || mode === "beat"
           ? "cut"
@@ -665,9 +800,39 @@ async function edit(restored, restoredAudio) {
     if (mode === "beat") model.align(next, renderer.beats(next));
   }
   function autoCreate() {
+    const mode = find("creationMode").value;
+    if (mode === "director") {
+      const previousBed = project.audio.bed;
+      const changed = change((next) => {
+        const planned = VibeDirector.plan(VibeAuto.describe(media), {
+          platform: next.platform,
+          seconds: Number(find("seconds").value),
+          beds,
+          occasion: current?.occasion,
+          reducedMotion,
+          preferences: VibeAuto.preferences(),
+        });
+        next.clips = planned.project.clips;
+        next.mode = "director";
+        next.style = planned.style.id;
+        next.intro = planned.project.intro;
+        next.outro = planned.project.outro;
+        next.name = planned.project.name;
+        if (!next.audio.assetId) {
+          next.audio.bed = planned.project.audio.bed;
+          next.audio.offset = 0;
+          delete next.audio.end;
+        }
+        next.audio.original = planned.project.audio.original;
+        next.audio.volume = planned.project.audio.volume;
+        find("commandResult").textContent = planned.decisions.join(" · ");
+      });
+      if (changed && project.audio.bed !== previousBed) loadMusic();
+      seek(0);
+      return;
+    }
     change((next) => {
       model.fit(next, Number(find("seconds").value));
-      const mode = find("creationMode").value;
       if (mode === "auto" || mode === "cinematic") {
         const priority = (clip) => {
           const item = mediaById.get(clip.mediaId);
@@ -780,6 +945,12 @@ async function edit(restored, restoredAudio) {
   find("creationMode").onchange = () =>
     change((next) => {
       next.mode = find("creationMode").value;
+      find("templatePresetLabel").hidden = next.mode !== "template";
+    });
+  find("templatePreset").onchange = () =>
+    change((next) => {
+      next.template = find("templatePreset").value;
+      if (next.mode === "template") applyStyle(next, "template");
     });
   find("autoCreate").onclick = autoCreate;
   find("advancedMode").onchange = () =>
@@ -848,6 +1019,7 @@ async function edit(restored, restoredAudio) {
     );
   for (const [id, property] of Object.entries({
     clipSeconds: "duration",
+    clipFit: "fit",
     clipAnimation: "animation",
     clipTransition: "transition",
     transitionSeconds: "transitionDuration",
@@ -915,7 +1087,8 @@ async function edit(restored, restoredAudio) {
     });
   find("reelBed").onchange = () =>
     change((next) => {
-      next.audio.bed = Number(find("reelBed").value);
+      next.audio.silent = find("reelBed").value === "silent";
+      if (!next.audio.silent) next.audio.bed = Number(find("reelBed").value);
       delete next.audio.assetId;
       next.audio.offset = 0;
       delete next.audio.end;
@@ -938,6 +1111,7 @@ async function edit(restored, restoredAudio) {
     audioFiles.set(assetId, file);
     change((next) => {
       next.audio.assetId = assetId;
+      next.audio.silent = false;
       next.audio.offset = 0;
       delete next.audio.end;
     }, true);
@@ -1152,6 +1326,7 @@ async function edit(restored, restoredAudio) {
         [
           ...new Set(project.clips.map((clip) => clip.text).filter(Boolean)),
         ].join("\n") ||
+        project.postCaption ||
         document.getElementById("copyText")?.value ||
         project.name;
       find("shareStatus").textContent =

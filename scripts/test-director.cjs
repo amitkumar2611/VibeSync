@@ -1,0 +1,417 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const reel = require("../public/reel.js");
+const director = require("../public/director.js");
+const catalog = vm.runInNewContext(
+  fs.readFileSync(require.resolve("../public/catalog.js"), "utf8") +
+    "\n({ beds })",
+);
+
+const photo = (id, overrides = {}) => ({
+  id,
+  name: id,
+  video: false,
+  scene: "Outdoor adventure",
+  mood: "Travel",
+  autoMood: "Travel",
+  pace: "Medium",
+  tone: "Soft light · Warm",
+  metrics: { light: 130, warmth: 18, vividness: 70, sharpness: 1.2, motion: 0 },
+  signature: Array.from(
+    { length: 64 },
+    (_, index) => (index * 37 + id.charCodeAt(0) * 29 + id.length * 11) % 255,
+  ),
+  focus: { x: 0.5, y: 0.45 },
+  captured: 1000 + id.length,
+  ...overrides,
+});
+const video = (id, duration, overrides = {}) => ({
+  ...photo(id, overrides),
+  video: true,
+  duration,
+  suggestedStart: 1,
+  sceneChanges: [{ time: 2, strength: 40 }],
+  metrics: { light: 120, warmth: 5, vividness: 60, sharpness: 1, motion: 25 },
+  ...overrides,
+});
+
+test("the director plans a complete, platform-legal reel from mixed media", () => {
+  const media = [
+    photo("a"),
+    photo("b", {
+      scene: "Coast or water",
+      mood: "Peaceful",
+      autoMood: "Peaceful",
+    }),
+    video("clip", 12),
+    photo("c", {
+      scene: "Concentrated warm lights",
+      metrics: {
+        light: 60,
+        warmth: 30,
+        vividness: 50,
+        sharpness: 1,
+        motion: 0,
+      },
+    }),
+  ];
+  const result = director.plan(media, {
+    platform: "Instagram Reel",
+    beds: catalog.beds,
+  });
+  assert.equal(result.project.clips.length, 4);
+  assert.equal(result.project.ratio, "9:16");
+  assert.equal(result.project.resolution, 1080);
+  assert.equal(result.spec.name, "Instagram Reel");
+  const total = reel.duration(result.project);
+  assert(total >= 12 && total <= 30, `duration ${total}`);
+  // Scenery opens, the warm low-light frame closes the arc.
+  assert.equal(result.project.clips[0].mediaId, "a");
+  assert.equal(result.project.clips.at(-1).mediaId, "c");
+  const clip = result.project.clips.find((entry) => entry.kind === "video");
+  assert(clip.in >= 0 && clip.out <= 12 && clip.out - clip.in >= 0.25);
+  assert.equal(clip.animation, "none");
+  for (const entry of result.project.clips) {
+    assert(entry.brightness >= 0.88 && entry.brightness <= 1.18);
+    assert(entry.saturation >= 0.75 && entry.saturation <= 1.2);
+    assert(entry.duration >= reel.minimumClip);
+    assert(entry.duration <= reel.capacity(entry) + 0.001);
+  }
+  assert(result.decisions.some((line) => /^Style:/.test(line)));
+  assert(
+    result.captions.hashtags.length >= 4 &&
+      result.captions.hashtags.length <= 12,
+  );
+  assert(result.captions.hashtags.every((tag) => /^#\w+$/.test(tag)));
+  assert.equal(result.captions.alternatives.length, 8);
+  assert(Number.isInteger(result.project.audio.bed));
+  reel.dimensions(result.project);
+});
+
+test("explicit occasions, requested lengths and destinations change the plan", () => {
+  const media = Array.from({ length: 6 }, (_, index) => photo(`p${index}`));
+  const family = director.plan(media, {
+    occasion: "Family gathering",
+    beds: catalog.beds,
+  });
+  assert.equal(family.style.id, "family-memories");
+  assert(family.decisions.some((line) => /upload order/.test(line)));
+  const status = director.plan(media, {
+    platform: "WhatsApp Status",
+    seconds: 90,
+    beds: catalog.beds,
+  });
+  assert.equal(status.spec.maximumSeconds, 30);
+  assert(reel.duration(status.project) <= 30);
+  const landscape = director.plan(media, {
+    platform: "LinkedIn",
+    beds: catalog.beds,
+  });
+  assert.equal(landscape.project.ratio, "16:9");
+  const reduced = director.plan(media, {
+    reducedMotion: true,
+    beds: catalog.beds,
+  });
+  assert(
+    reduced.project.clips.every(
+      (clip) => clip.animation === "none" && clip.transition === "cut",
+    ),
+  );
+});
+
+test("short video-only uploads never request more footage than exists", () => {
+  const result = director.plan([video("short", 2)], { beds: catalog.beds });
+  assert(reel.duration(result.project) <= 2.001);
+  assert(reel.duration(result.project) >= 1);
+});
+
+test("near-duplicate and unusable photos are removed, but never every file", () => {
+  const signature = Array.from({ length: 64 }, (_, index) => index * 3);
+  const media = [
+    photo("sharp", {
+      signature,
+      metrics: {
+        light: 120,
+        warmth: 0,
+        vividness: 60,
+        sharpness: 2,
+        motion: 0,
+      },
+    }),
+    photo("softer twin", {
+      signature: signature.map((value) => value + 2),
+      metrics: {
+        light: 120,
+        warmth: 0,
+        vividness: 60,
+        sharpness: 1,
+        motion: 0,
+      },
+    }),
+    photo("black", {
+      metrics: {
+        light: 4,
+        warmth: 0,
+        vividness: 2,
+        sharpness: 0.01,
+        motion: 0,
+      },
+    }),
+    photo("different", { signature: signature.map((value) => 255 - value) }),
+  ];
+  const curated = director.curate(media);
+  assert.deepEqual(
+    curated.kept.map((item) => item.id),
+    ["sharp", "different"],
+  );
+  assert.equal(curated.removed.length, 2);
+  const single = director.curate([
+    photo("only", {
+      metrics: { light: 2, warmth: 0, vividness: 1, sharpness: 0, motion: 0 },
+    }),
+  ]);
+  assert.equal(single.kept.length, 1);
+});
+
+test("variants make genuinely different editing decisions", () => {
+  const media = [photo("a"), photo("b"), video("v", 8), photo("c"), photo("d")];
+  const variants = director.variants(media, { beds: catalog.beds });
+  assert.equal(variants.length, 6);
+  assert.equal(variants[0].pick, true);
+  assert.equal(new Set(variants.map((variant) => variant.style.id)).size, 6);
+  const durations = new Set(
+    variants.map((variant) => reel.duration(variant.project).toFixed(1)),
+  );
+  assert(durations.size >= 3, [...durations].join(","));
+  const transitions = new Set(
+    variants.map((variant) => variant.project.clips[1].transition),
+  );
+  assert(transitions.size >= 2);
+  const trending = variants.find((variant) => variant.style.id === "trending");
+  assert(reel.duration(trending.project) <= 15);
+  assert(/No live trend data/.test(trending.style.summary));
+  assert(
+    new Set(variants.map((variant) => variant.project.audio.bed)).size >= 3,
+  );
+});
+
+test("the quality review fails incomplete or illegal outputs and passes sound ones", () => {
+  const good = director.review({
+    platform: "Instagram Reel",
+    duration: 15,
+    width: 1080,
+    height: 1920,
+    hasPicture: true,
+    audioCodec: "aac",
+    audioPeak: 0.7,
+    audioRms: 0.1,
+    blackFrames: 0,
+    sampledFrames: 5,
+    beatScore: 0.75,
+    shortestClip: 1.2,
+    musicFit: 2,
+    styleLabel: "Cinematic",
+    rightsConfirmed: true,
+    licence: "Original instrumental",
+  });
+  assert.equal(good.passed, true);
+  assert.deepEqual(good.failed, []);
+  const bad = director.review({
+    platform: "WhatsApp Status",
+    duration: 45,
+    width: 1920,
+    height: 1080,
+    hasPicture: false,
+    audioCodec: null,
+    audioPeak: 0.999,
+    audioRms: 0.2,
+    blackFrames: 2,
+    beatScore: null,
+    shortestClip: 0.1,
+    musicFit: 0,
+    styleLabel: "Energetic",
+    rightsConfirmed: false,
+  });
+  assert.equal(bad.passed, false);
+  for (const id of [
+    "duration",
+    "framing",
+    "video",
+    "audio",
+    "clipping",
+    "frames",
+    "transitions",
+    "rights",
+  ])
+    assert(bad.failed.includes(id), id);
+  assert.equal(
+    director.beatSyncScore(
+      { clips: [{ duration: 2 }, { duration: 2 }, { duration: 2 }] },
+      [2.05, 3.95],
+    ),
+    1,
+  );
+});
+
+test("preference learning is opt-in, bounded and forgettable", () => {
+  const storage = new Map();
+  const memory = {
+    getItem: (key) => storage.get(key) ?? null,
+    setItem: (key, value) => storage.set(key, value),
+    removeItem: (key) => storage.delete(key),
+  };
+  const preferences = director.createPreferences(memory);
+  assert.equal(
+    preferences.record({ type: "accepted", style: "cinematic" }),
+    false,
+  );
+  assert.equal(preferences.bias("cinematic"), 0);
+  preferences.setConsent(true);
+  for (let index = 0; index < 10; index++)
+    preferences.record({
+      type: "accepted",
+      style: "cinematic",
+      bed: 4,
+      seconds: 20,
+      platform: "TikTok",
+    });
+  assert.equal(preferences.bias("cinematic"), 1.5);
+  assert.equal(preferences.preferredSeconds(), 20);
+  assert.equal(preferences.preferredPlatform(), "TikTok");
+  preferences.record({ type: "rejected", style: "minimal" });
+  assert(preferences.bias("minimal") < 0);
+  const neutral = director.profile([
+    photo("x", { scene: "Uncertain", mood: "Peaceful", autoMood: "Peaceful" }),
+  ]);
+  const position = (rows) =>
+    rows.findIndex((row) => row.style.id === "cinematic");
+  assert(
+    position(director.rankStyles(neutral, preferences)) <
+      position(director.rankStyles(neutral)),
+  );
+  assert(director.rankStyles(neutral, preferences)[0].reasons.length);
+  assert(!JSON.stringify([...storage.values()]).includes("signature"));
+  preferences.forget();
+  assert.equal(storage.size, 0);
+  assert.equal(preferences.consent, false);
+  const fresh = director.createPreferences(memory);
+  assert.equal(fresh.bias("cinematic"), 0);
+});
+
+test("platform specifications stay conservative and carry a review date", () => {
+  for (const name of director.platforms) {
+    const spec = director.platformSpec(name);
+    assert(spec.maximumSeconds >= 20 && spec.maximumSeconds <= 180);
+    assert(spec.idealSeconds[1] <= spec.maximumSeconds);
+    assert.match(spec.reviewed, /^\d{4}-\d{2}$/);
+  }
+  assert.equal(director.platformSpec("Unknown network").name, "Instagram Reel");
+});
+
+test("video segments, short inputs and weighted timing stay within real source bounds", () => {
+  for (const duration of [0.25, 0.5, 1.01, 12]) {
+    const result = director.plan(
+      [video("video", duration, { suggestedStart: duration - 0.1 })],
+      {
+        style: "cinematic",
+        beds: catalog.beds,
+      },
+    );
+    const clip = result.project.clips[0];
+    assert(clip.in >= 0 && clip.out <= duration);
+    assert(clip.duration <= reel.capacity(clip));
+  }
+  const explicit = director.plan([video("video", 20, { suggestedStart: 19 })], {
+    seconds: 15,
+    beds: catalog.beds,
+  });
+  assert.equal(reel.duration(explicit.project), 15);
+  const short = director.plan([photo("a"), photo("b"), photo("c")], {
+    seconds: 0.75,
+    beds: catalog.beds,
+  });
+  assert.equal(reel.duration(short.project), 0.75);
+  assert(short.project.clips.every((clip) => clip.duration === 0.25));
+});
+
+test("variant labels, upload order and focus coordinates match their decisions", () => {
+  const media = [
+    photo("first", { captured: 20 }),
+    photo("second", { captured: 10 }),
+  ];
+  assert.deepEqual(
+    director
+      .order(media, director.styleById.documentary)
+      .map((item) => item.id),
+    ["first", "second"],
+  );
+  for (const variant of director.variants(media, { beds: catalog.beds }))
+    assert.equal(
+      variant.label,
+      variant.pick ? "VibeSync Pick" : variant.style.label,
+    );
+  const clip = director.enhance(
+    {},
+    photo("right", { focus: { x: 0.9, y: 0.8 } }),
+    director.styleById.minimal,
+  );
+  assert(clip.panX < 0 && clip.panY < 0);
+});
+
+test("corrupted preferences cannot break creation or survive consent removal in another tab", () => {
+  let stored = JSON.stringify({
+    consent: true,
+    styles: null,
+    beds: [],
+    platforms: "bad",
+    durations: [null, -1, "2", 20],
+    accepted: "wrong",
+  });
+  const preferences = director.createPreferences({
+    getItem: () => stored,
+    setItem: (_, value) => {
+      stored = value;
+    },
+    removeItem: () => {
+      stored = null;
+    },
+  });
+  assert.equal(preferences.bias("minimal"), 0);
+  assert.equal(preferences.preferredPlatform(), null);
+  assert.equal(
+    preferences.record({ type: "created", style: "minimal" }),
+    false,
+  );
+  assert.equal(
+    preferences.record({
+      type: "accepted",
+      style: "minimal",
+      language: "Hindi",
+    }),
+    true,
+  );
+  assert.equal(preferences.preferredLanguage(), "Hindi");
+  stored = "broken JSON";
+  assert.equal(preferences.consent, false);
+  stored = null;
+  assert.equal(preferences.consent, false);
+  assert.equal(preferences.bias("minimal"), 0);
+});
+
+test("quality tolerates a frame boundary but rejects truncated timelines", () => {
+  const measurement = {
+    platform: "Instagram Reel",
+    duration: 0.985,
+    expectedDuration: 1,
+    fps: 30,
+    shortestClip: 1,
+  };
+  assert(!director.review(measurement).failed.includes("duration"));
+  assert(
+    director
+      .review({ ...measurement, duration: 0.5 })
+      .failed.includes("duration"),
+  );
+});

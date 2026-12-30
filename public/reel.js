@@ -27,8 +27,12 @@
 
   function fit(project, seconds) {
     const target = Number(seconds);
-    if (!Number.isFinite(target) || target < 1 || target > maximumDuration)
-      throw new Error("Choose a reel length between 1 and 180 seconds.");
+    if (
+      !Number.isFinite(target) ||
+      target < minimumClip ||
+      target > maximumDuration
+    )
+      throw new Error("Choose a reel length between 0.25 and 180 seconds.");
     if (!project.clips.length) throw new Error("Add at least one clip.");
     if (target < project.clips.length * minimumClip)
       throw new Error("Allow at least 0.25 seconds for each clip.");
@@ -201,8 +205,8 @@
     )
       throw new Error("Use an aspect ratio between 1:3 and 3:1.");
     const edge = preview ? 360 : Number(project.resolution);
-    if (![360, 720, 1080].includes(edge))
-      throw new Error("Choose 720p or 1080p.");
+    if (![360, 720, 1080, 2160].includes(edge))
+      throw new Error("Choose 720p, 1080p, or 4K.");
     const even = (value) => Math.round(value / 2) * 2;
     return {
       width: even(edge * Math.max(1, aspect)),

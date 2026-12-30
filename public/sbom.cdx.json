@@ -1,0 +1,5434 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:6b3c8e24-1e0a-4ff0-b2dd-b02b5d97da7c",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-30T14:19:31.716Z",
+    "component": {
+      "type": "application",
+      "name": "vibesync",
+      "version": "2.0.0-beta.1"
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "@axe-core/playwright@4.14.1",
+      "type": "library",
+      "name": "@axe-core/playwright",
+      "version": "4.14.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MPL-2.0"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@babel/runtime@7.29.20",
+      "type": "library",
+      "name": "@babel/runtime",
+      "version": "7.29.20",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@capacitor/android@8.7.2",
+      "type": "library",
+      "name": "@capacitor/android",
+      "version": "8.7.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@capacitor/app@8.1.3",
+      "type": "library",
+      "name": "@capacitor/app",
+      "version": "8.1.3",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@capacitor/cli@8.7.2",
+      "type": "library",
+      "name": "@capacitor/cli",
+      "version": "8.7.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@capacitor/core@8.7.2",
+      "type": "library",
+      "name": "@capacitor/core",
+      "version": "8.7.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@capacitor/ios@8.7.2",
+      "type": "library",
+      "name": "@capacitor/ios",
+      "version": "8.7.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@capacitor/share@8.0.4",
+      "type": "library",
+      "name": "@capacitor/share",
+      "version": "8.0.4",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@esbuild/aix-ppc64@0.28.2",
+      "type": "library",
+      "name": "@esbuild/aix-ppc64",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "@esbuild/android-arm@0.28.2",
+      "type": "library",
+      "name": "@esbuild/android-arm",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "@esbuild/android-arm64@0.28.2",
+      "type": "library",
+      "name": "@esbuild/android-arm64",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "@esbuild/android-x64@0.28.2",
+      "type": "library",
+      "name": "@esbuild/android-x64",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "@esbuild/darwin-arm64@0.28.2",
+      "type": "library",
+      "name": "@esbuild/darwin-arm64",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "@esbuild/darwin-x64@0.28.2",
+      "type": "library",
+      "name": "@esbuild/darwin-x64",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "@esbuild/freebsd-arm64@0.28.2",
+      "type": "library",
+      "name": "@esbuild/freebsd-arm64",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "@esbuild/freebsd-x64@0.28.2",
+      "type": "library",
+      "name": "@esbuild/freebsd-x64",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "@esbuild/linux-arm@0.28.2",
+      "type": "library",
+      "name": "@esbuild/linux-arm",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "@esbuild/linux-arm64@0.28.2",
+      "type": "library",
+      "name": "@esbuild/linux-arm64",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "@esbuild/linux-ia32@0.28.2",
+      "type": "library",
+      "name": "@esbuild/linux-ia32",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "@esbuild/linux-loong64@0.28.2",
+      "type": "library",
+      "name": "@esbuild/linux-loong64",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "@esbuild/linux-mips64el@0.28.2",
+      "type": "library",
+      "name": "@esbuild/linux-mips64el",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "@esbuild/linux-ppc64@0.28.2",
+      "type": "library",
+      "name": "@esbuild/linux-ppc64",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "@esbuild/linux-riscv64@0.28.2",
+      "type": "library",
+      "name": "@esbuild/linux-riscv64",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "@esbuild/linux-s390x@0.28.2",
+      "type": "library",
+      "name": "@esbuild/linux-s390x",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "@esbuild/linux-x64@0.28.2",
+      "type": "library",
+      "name": "@esbuild/linux-x64",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "@esbuild/netbsd-arm64@0.28.2",
+      "type": "library",
+      "name": "@esbuild/netbsd-arm64",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "@esbuild/netbsd-x64@0.28.2",
+      "type": "library",
+      "name": "@esbuild/netbsd-x64",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "@esbuild/openbsd-arm64@0.28.2",
+      "type": "library",
+      "name": "@esbuild/openbsd-arm64",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "@esbuild/openbsd-x64@0.28.2",
+      "type": "library",
+      "name": "@esbuild/openbsd-x64",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "@esbuild/openharmony-arm64@0.28.2",
+      "type": "library",
+      "name": "@esbuild/openharmony-arm64",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "@esbuild/sunos-x64@0.28.2",
+      "type": "library",
+      "name": "@esbuild/sunos-x64",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "@esbuild/win32-arm64@0.28.2",
+      "type": "library",
+      "name": "@esbuild/win32-arm64",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "@esbuild/win32-ia32@0.28.2",
+      "type": "library",
+      "name": "@esbuild/win32-ia32",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "@esbuild/win32-x64@0.28.2",
+      "type": "library",
+      "name": "@esbuild/win32-x64",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "@fontsource-variable/manrope@6.0.0",
+      "type": "library",
+      "name": "@fontsource-variable/manrope",
+      "version": "6.0.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@fontsource/instrument-serif@6.0.0",
+      "type": "library",
+      "name": "@fontsource/instrument-serif",
+      "version": "6.0.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@ionic/cli-framework-output@2.2.8",
+      "type": "library",
+      "name": "@ionic/cli-framework-output",
+      "version": "2.2.8",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@ionic/utils-array@2.1.6",
+      "type": "library",
+      "name": "@ionic/utils-array",
+      "version": "2.1.6",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@ionic/utils-fs@3.1.7",
+      "type": "library",
+      "name": "@ionic/utils-fs",
+      "version": "3.1.7",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "fs-extra@9.1.0",
+      "type": "library",
+      "name": "fs-extra",
+      "version": "9.1.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@ionic/utils-object@2.1.6",
+      "type": "library",
+      "name": "@ionic/utils-object",
+      "version": "2.1.6",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@ionic/utils-process@2.1.12",
+      "type": "library",
+      "name": "@ionic/utils-process",
+      "version": "2.1.12",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@ionic/utils-stream@3.1.7",
+      "type": "library",
+      "name": "@ionic/utils-stream",
+      "version": "3.1.7",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@ionic/utils-subprocess@3.0.1",
+      "type": "library",
+      "name": "@ionic/utils-subprocess",
+      "version": "3.0.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@ionic/utils-terminal@2.3.5",
+      "type": "library",
+      "name": "@ionic/utils-terminal",
+      "version": "2.3.5",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@isaacs/nonrecursive-glob-match@1.1.14",
+      "type": "library",
+      "name": "@isaacs/nonrecursive-glob-match",
+      "version": "1.1.14",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "BlueOak-1.0.0"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE.md"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@protobufjs/aspromise@1.1.2",
+      "type": "library",
+      "name": "@protobufjs/aspromise",
+      "version": "1.1.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@protobufjs/base64@1.1.2",
+      "type": "library",
+      "name": "@protobufjs/base64",
+      "version": "1.1.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@protobufjs/codegen@2.0.5",
+      "type": "library",
+      "name": "@protobufjs/codegen",
+      "version": "2.0.5",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@protobufjs/eventemitter@1.1.1",
+      "type": "library",
+      "name": "@protobufjs/eventemitter",
+      "version": "1.1.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@protobufjs/fetch@1.1.1",
+      "type": "library",
+      "name": "@protobufjs/fetch",
+      "version": "1.1.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@protobufjs/float@1.0.2",
+      "type": "library",
+      "name": "@protobufjs/float",
+      "version": "1.0.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@protobufjs/path@1.1.2",
+      "type": "library",
+      "name": "@protobufjs/path",
+      "version": "1.1.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@protobufjs/pool@1.1.0",
+      "type": "library",
+      "name": "@protobufjs/pool",
+      "version": "1.1.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@protobufjs/utf8@1.1.2",
+      "type": "library",
+      "name": "@protobufjs/utf8",
+      "version": "1.1.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@types/dom-mediacapture-transform@0.1.12",
+      "type": "library",
+      "name": "@types/dom-mediacapture-transform",
+      "version": "0.1.12",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@types/dom-webcodecs@0.1.13",
+      "type": "library",
+      "name": "@types/dom-webcodecs",
+      "version": "0.1.13",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@types/fs-extra@8.1.5",
+      "type": "library",
+      "name": "@types/fs-extra",
+      "version": "8.1.5",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@types/node@26.6.12",
+      "type": "library",
+      "name": "@types/node",
+      "version": "26.6.12",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@types/slice-ansi@4.0.0",
+      "type": "library",
+      "name": "@types/slice-ansi",
+      "version": "4.0.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@xmldom/xmldom@0.9.12",
+      "type": "library",
+      "name": "@xmldom/xmldom",
+      "version": "0.9.12",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "ansi-regex@5.0.1",
+      "type": "library",
+      "name": "ansi-regex",
+      "version": "5.0.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "license"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "ansi-styles@4.3.0",
+      "type": "library",
+      "name": "ansi-styles",
+      "version": "4.3.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "license"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "astral-regex@2.0.0",
+      "type": "library",
+      "name": "astral-regex",
+      "version": "2.0.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "license"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "at-least-node@1.0.0",
+      "type": "library",
+      "name": "at-least-node",
+      "version": "1.0.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "automation-events@7.1.19",
+      "type": "library",
+      "name": "automation-events",
+      "version": "7.1.19",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "axe-core@4.14.1",
+      "type": "library",
+      "name": "axe-core",
+      "version": "4.14.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MPL-2.0"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          },
+          {
+            "location": "LICENSE-3RD-PARTY.txt"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "balanced-match@4.0.4",
+      "type": "library",
+      "name": "balanced-match",
+      "version": "4.0.4",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE.md"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "base64-js@1.5.1",
+      "type": "library",
+      "name": "base64-js",
+      "version": "1.5.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "big-integer@1.6.52",
+      "type": "library",
+      "name": "big-integer",
+      "version": "1.6.52",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Unlicense"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "bplist-creator@0.1.0",
+      "type": "library",
+      "name": "bplist-creator",
+      "version": "0.1.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "bplist-parser@0.3.2",
+      "type": "library",
+      "name": "bplist-parser",
+      "version": "0.3.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "brace-expansion@5.1.6",
+      "type": "library",
+      "name": "brace-expansion",
+      "version": "5.1.6",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "broker-factory@3.1.16",
+      "type": "library",
+      "name": "broker-factory",
+      "version": "3.1.16",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "buffer-crc32@0.2.13",
+      "type": "library",
+      "name": "buffer-crc32",
+      "version": "0.2.13",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "color-convert@2.0.1",
+      "type": "library",
+      "name": "color-convert",
+      "version": "2.0.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "color-name@1.1.4",
+      "type": "library",
+      "name": "color-name",
+      "version": "1.1.4",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "commander@12.1.0",
+      "type": "library",
+      "name": "commander",
+      "version": "12.1.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "cross-spawn@7.1.2",
+      "type": "library",
+      "name": "cross-spawn",
+      "version": "7.1.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "debug@4.4.3",
+      "type": "library",
+      "name": "debug",
+      "version": "4.4.3",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "define-lazy-prop@2.0.0",
+      "type": "library",
+      "name": "define-lazy-prop",
+      "version": "2.0.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "license"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "elementtree@0.1.7",
+      "type": "library",
+      "name": "elementtree",
+      "version": "0.1.7",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE.txt"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "emoji-regex@8.0.0",
+      "type": "library",
+      "name": "emoji-regex",
+      "version": "8.0.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE-MIT.txt"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "env-paths@2.2.1",
+      "type": "library",
+      "name": "env-paths",
+      "version": "2.2.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "license"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "esbuild@0.28.2",
+      "type": "library",
+      "name": "esbuild",
+      "version": "0.28.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE.md"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "fast-unique-numbers@9.0.27",
+      "type": "library",
+      "name": "fast-unique-numbers",
+      "version": "9.0.27",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "fd-slicer@1.1.0",
+      "type": "library",
+      "name": "fd-slicer",
+      "version": "1.1.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "fflate@0.8.4",
+      "type": "library",
+      "name": "fflate",
+      "version": "0.8.4",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "flatbuffers@1.12.0",
+      "type": "library",
+      "name": "flatbuffers",
+      "version": "1.12.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "SEE LICENSE IN LICENSE.txt"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE.txt"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "fs-extra@11.4.1",
+      "type": "library",
+      "name": "fs-extra",
+      "version": "11.4.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "glob@15.0.19",
+      "type": "library",
+      "name": "glob",
+      "version": "15.0.19",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "BlueOak-1.0.0"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE.md"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "graceful-fs@4.2.12",
+      "type": "library",
+      "name": "graceful-fs",
+      "version": "4.2.12",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "BlueOak-1.0.0"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE.md"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "guid-typescript@1.0.9",
+      "type": "library",
+      "name": "guid-typescript",
+      "version": "1.0.9",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "idb@8.0.4",
+      "type": "library",
+      "name": "idb",
+      "version": "8.0.4",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "inherits@2.0.4",
+      "type": "library",
+      "name": "inherits",
+      "version": "2.0.4",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "ini@4.1.3",
+      "type": "library",
+      "name": "ini",
+      "version": "4.1.3",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "is-docker@2.2.1",
+      "type": "library",
+      "name": "is-docker",
+      "version": "2.2.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "license"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "is-fullwidth-code-point@3.0.0",
+      "type": "library",
+      "name": "is-fullwidth-code-point",
+      "version": "3.0.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "license"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "is-wsl@2.2.0",
+      "type": "library",
+      "name": "is-wsl",
+      "version": "2.2.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "license"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "isexe@2.0.0",
+      "type": "library",
+      "name": "isexe",
+      "version": "2.0.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "jsonfile@6.2.1",
+      "type": "library",
+      "name": "jsonfile",
+      "version": "6.2.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "kleur@4.1.5",
+      "type": "library",
+      "name": "kleur",
+      "version": "4.1.5",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "license"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "long@5.3.2",
+      "type": "library",
+      "name": "long",
+      "version": "5.3.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "lucide@0.468.0",
+      "type": "library",
+      "name": "lucide",
+      "version": "0.468.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "mediabunny@1.66.8",
+      "type": "library",
+      "name": "mediabunny",
+      "version": "1.66.8",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MPL-2.0"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "minimatch@11.0.30",
+      "type": "library",
+      "name": "minimatch",
+      "version": "11.0.30",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "BlueOak-1.0.0"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE.md"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "ms@2.1.3",
+      "type": "library",
+      "name": "ms",
+      "version": "2.1.3",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "license.md"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "native-run@2.1.0",
+      "type": "library",
+      "name": "native-run",
+      "version": "2.1.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "onnxruntime-common@1.20.1",
+      "type": "library",
+      "name": "onnxruntime-common",
+      "version": "1.20.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "onnxruntime-web@1.20.1",
+      "type": "library",
+      "name": "onnxruntime-web",
+      "version": "1.20.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "open@8.4.2",
+      "type": "library",
+      "name": "open",
+      "version": "8.4.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "license"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "package-json-from-dist@1.0.1",
+      "type": "library",
+      "name": "package-json-from-dist",
+      "version": "1.0.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "BlueOak-1.0.0"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE.md"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "path-key@3.1.1",
+      "type": "library",
+      "name": "path-key",
+      "version": "3.1.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "license"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "path-scurry@4.1.8",
+      "type": "library",
+      "name": "path-scurry",
+      "version": "4.1.8",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "BlueOak-1.0.0"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE.md"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "pend@1.2.0",
+      "type": "library",
+      "name": "pend",
+      "version": "1.2.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "platform@1.3.6",
+      "type": "library",
+      "name": "platform",
+      "version": "1.3.6",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "playwright@1.66.1",
+      "type": "library",
+      "name": "playwright",
+      "version": "1.66.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "playwright-core@1.66.1",
+      "type": "library",
+      "name": "playwright-core",
+      "version": "1.66.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "plist@3.1.1",
+      "type": "library",
+      "name": "plist",
+      "version": "3.1.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "prettier@3.10.3",
+      "type": "library",
+      "name": "prettier",
+      "version": "3.10.3",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "prompts@2.4.2",
+      "type": "library",
+      "name": "prompts",
+      "version": "2.4.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "license"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "kleur@3.0.3",
+      "type": "library",
+      "name": "kleur",
+      "version": "3.0.3",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "license"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "protobufjs@7.6.6",
+      "type": "library",
+      "name": "protobufjs",
+      "version": "7.6.6",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "readable-stream@3.6.2",
+      "type": "library",
+      "name": "readable-stream",
+      "version": "3.6.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "rimraf@6.1.7",
+      "type": "library",
+      "name": "rimraf",
+      "version": "6.1.7",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "BlueOak-1.0.0"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE.md"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "safe-buffer@5.2.1",
+      "type": "library",
+      "name": "safe-buffer",
+      "version": "5.2.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "sax@1.1.4",
+      "type": "library",
+      "name": "sax",
+      "version": "1.1.4",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          },
+          {
+            "location": "LICENSE-W3C.html"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "semver@7.8.6",
+      "type": "library",
+      "name": "semver",
+      "version": "7.8.6",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "shebang-command@2.0.0",
+      "type": "library",
+      "name": "shebang-command",
+      "version": "2.0.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "license"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "shebang-regex@3.0.0",
+      "type": "library",
+      "name": "shebang-regex",
+      "version": "3.0.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "license"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "signal-exit@3.0.7",
+      "type": "library",
+      "name": "signal-exit",
+      "version": "3.0.7",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE.txt"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "simple-plist@1.3.1",
+      "type": "library",
+      "name": "simple-plist",
+      "version": "1.3.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "bplist-parser@0.3.1",
+      "type": "library",
+      "name": "bplist-parser",
+      "version": "0.3.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "sisteransi@1.0.5",
+      "type": "library",
+      "name": "sisteransi",
+      "version": "1.0.5",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "license"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "slice-ansi@4.0.0",
+      "type": "library",
+      "name": "slice-ansi",
+      "version": "4.0.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "license"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "sortablejs@1.15.7",
+      "type": "library",
+      "name": "sortablejs",
+      "version": "1.15.7",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "split2@4.2.0",
+      "type": "library",
+      "name": "split2",
+      "version": "4.2.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "standardized-audio-context@25.3.77",
+      "type": "library",
+      "name": "standardized-audio-context",
+      "version": "25.3.77",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "stream-buffers@2.2.0",
+      "type": "library",
+      "name": "stream-buffers",
+      "version": "2.2.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Unlicense"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": []
+      }
+    },
+    {
+      "bom-ref": "string_decoder@1.4.0",
+      "type": "library",
+      "name": "string_decoder",
+      "version": "1.4.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "string-width@4.2.3",
+      "type": "library",
+      "name": "string-width",
+      "version": "4.2.3",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "license"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "strip-ansi@6.0.1",
+      "type": "library",
+      "name": "strip-ansi",
+      "version": "6.0.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "license"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "tar@8.2.3",
+      "type": "library",
+      "name": "tar",
+      "version": "8.2.3",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Manual review required"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "BlueOak-1.0.0"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE.md"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "through2@4.0.2",
+      "type": "library",
+      "name": "through2",
+      "version": "4.0.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE.md"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "tree-kill@1.2.2",
+      "type": "library",
+      "name": "tree-kill",
+      "version": "1.2.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "tslib@2.9.1",
+      "type": "library",
+      "name": "tslib",
+      "version": "2.9.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "0BSD"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE.txt"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "undici-types@8.9.0",
+      "type": "library",
+      "name": "undici-types",
+      "version": "8.9.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "universalify@2.0.1",
+      "type": "library",
+      "name": "universalify",
+      "version": "2.0.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "untildify@4.0.0",
+      "type": "library",
+      "name": "untildify",
+      "version": "4.0.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "license"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "util-deprecate@1.0.2",
+      "type": "library",
+      "name": "util-deprecate",
+      "version": "1.0.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "web-audio-beat-detector@8.2.39",
+      "type": "library",
+      "name": "web-audio-beat-detector",
+      "version": "8.2.39",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "web-audio-beat-detector-broker@5.0.16",
+      "type": "library",
+      "name": "web-audio-beat-detector-broker",
+      "version": "5.0.16",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "web-audio-beat-detector-worker@6.0.14",
+      "type": "library",
+      "name": "web-audio-beat-detector-worker",
+      "version": "6.0.14",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "which@2.0.2",
+      "type": "library",
+      "name": "which",
+      "version": "2.0.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "worker-factory@7.0.51",
+      "type": "library",
+      "name": "worker-factory",
+      "version": "7.0.51",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "wrap-ansi@7.0.0",
+      "type": "library",
+      "name": "wrap-ansi",
+      "version": "7.0.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "license"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "xcode@4.0.0",
+      "type": "library",
+      "name": "xcode",
+      "version": "4.0.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "xml2js@0.6.2",
+      "type": "library",
+      "name": "xml2js",
+      "version": "0.6.2",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "xmlbuilder@11.0.1",
+      "type": "library",
+      "name": "xmlbuilder",
+      "version": "11.0.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "xmlbuilder@15.1.1",
+      "type": "library",
+      "name": "xmlbuilder",
+      "version": "15.1.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "yauzl@2.10.0",
+      "type": "library",
+      "name": "yauzl",
+      "version": "2.10.0",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "ONNX Runtime Web@1.20.1",
+      "type": "library",
+      "name": "ONNX Runtime Web",
+      "version": "1.20.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "browser runtime"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify bundled release"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "notices/onnxruntime"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "ONNX MobileNetV2 model@ONNX Model Zoo",
+      "type": "library",
+      "name": "ONNX MobileNetV2 model",
+      "version": "ONNX Model Zoo",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "AI model"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Model and training provenance require commercial-use review"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Review Required"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "notices/models"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "Catalog metadata@curated editorial list",
+      "type": "library",
+      "name": "Catalog metadata",
+      "version": "curated editorial list",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "song metadata"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Metadata and service links only; no reproduction of recordings"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Copyright-protected works"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "public/catalog.js"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "Bundled instrumental tracks@5 tracks",
+      "type": "library",
+      "name": "Bundled instrumental tracks",
+      "version": "5 tracks",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "audio"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Generated without imported samples; synchronization/distribution permitted under the documented ISC terms. Legal review still required."
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "MUSIC_LICENSING.md"
+          },
+          {
+            "location": "LICENSE"
+          },
+          {
+            "location": "public/music/rights.json"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "Unsplash sample photos@photo IDs",
+      "type": "library",
+      "name": "Unsplash sample photos",
+      "version": "photo IDs",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "sample image"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Verify photographer licence and remove before distribution unless cleared"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Unsplash terms; photo-specific terms require verification"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "README.md"
+          },
+          {
+            "location": "public/*.jpg"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "Manrope and Instrument Serif@font packages",
+      "type": "library",
+      "name": "Manrope and Instrument Serif",
+      "version": "font packages",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "font"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "SIL OFL permits commercial use, subject to redistribution notices"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "notices/manrope"
+          },
+          {
+            "location": "notices/instrument-serif"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,2358 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-30T14:19:31.716Z",
+  "application": {
+    "name": "vibesync",
+    "version": "2.0.0-beta.1"
+  },
+  "decision": "REVIEW_REQUIRED",
+  "summary": {
+    "auditAvailable": true,
+    "approved": 124,
+    "reviewRequired": 43,
+    "restrictedOrIncompatible": 0,
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    }
+  },
+  "blockers": [],
+  "reviewItems": [
+    {
+      "name": "@axe-core/playwright",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@esbuild/aix-ppc64",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@esbuild/android-arm",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@esbuild/android-arm64",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@esbuild/android-x64",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@esbuild/darwin-x64",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@esbuild/freebsd-arm64",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@esbuild/freebsd-x64",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@esbuild/linux-arm",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@esbuild/linux-arm64",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@esbuild/linux-ia32",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@esbuild/linux-loong64",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@esbuild/linux-mips64el",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@esbuild/linux-ppc64",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@esbuild/linux-riscv64",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@esbuild/linux-s390x",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@esbuild/linux-x64",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@esbuild/netbsd-arm64",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@esbuild/netbsd-x64",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@esbuild/openbsd-arm64",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@esbuild/openbsd-x64",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@esbuild/openharmony-arm64",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@esbuild/sunos-x64",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@esbuild/win32-arm64",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@esbuild/win32-ia32",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@esbuild/win32-x64",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@fontsource-variable/manrope",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@fontsource/instrument-serif",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "@isaacs/nonrecursive-glob-match",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "axe-core",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "flatbuffers",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "glob",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "graceful-fs",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "mediabunny",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "minimatch",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "package-json-from-dist",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "path-scurry",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "rimraf",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "tar",
+      "status": "Review Required",
+      "reason": "Manual review required"
+    },
+    {
+      "name": "ONNX MobileNetV2 model",
+      "status": "Review Required",
+      "reason": "Model and training provenance require commercial-use review"
+    },
+    {
+      "name": "Catalog metadata",
+      "status": "Review Required",
+      "reason": "Metadata and service links only; no reproduction of recordings"
+    },
+    {
+      "name": "Unsplash sample photos",
+      "status": "Review Required",
+      "reason": "Verify photographer licence and remove before distribution unless cleared"
+    },
+    {
+      "name": "Manrope and Instrument Serif",
+      "status": "Review Required",
+      "reason": "SIL OFL permits commercial use, subject to redistribution notices"
+    }
+  ],
+  "components": [
+    {
+      "name": "@axe-core/playwright",
+      "version": "4.14.1",
+      "type": "npm dependency",
+      "license": "MPL-2.0",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": true,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@axe-core/playwright/-/playwright-4.14.1.tgz"
+    },
+    {
+      "name": "@babel/runtime",
+      "version": "7.29.20",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@babel/runtime/-/runtime-7.29.20.tgz"
+    },
+    {
+      "name": "@capacitor/android",
+      "version": "8.7.2",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": true,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@capacitor/android/-/android-8.7.2.tgz"
+    },
+    {
+      "name": "@capacitor/app",
+      "version": "8.1.3",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": true,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@capacitor/app/-/app-8.1.3.tgz"
+    },
+    {
+      "name": "@capacitor/cli",
+      "version": "8.7.2",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": true,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@capacitor/cli/-/cli-8.7.2.tgz"
+    },
+    {
+      "name": "@capacitor/core",
+      "version": "8.7.2",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": true,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@capacitor/core/-/core-8.7.2.tgz"
+    },
+    {
+      "name": "@capacitor/ios",
+      "version": "8.7.2",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": true,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@capacitor/ios/-/ios-8.7.2.tgz"
+    },
+    {
+      "name": "@capacitor/share",
+      "version": "8.0.4",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": true,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@capacitor/share/-/share-8.0.4.tgz"
+    },
+    {
+      "name": "@esbuild/aix-ppc64",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "UNKNOWN",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/@esbuild/aix-ppc64/-/aix-ppc64-0.28.2.tgz"
+    },
+    {
+      "name": "@esbuild/android-arm",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "UNKNOWN",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/@esbuild/android-arm/-/android-arm-0.28.2.tgz"
+    },
+    {
+      "name": "@esbuild/android-arm64",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "UNKNOWN",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/@esbuild/android-arm64/-/android-arm64-0.28.2.tgz"
+    },
+    {
+      "name": "@esbuild/android-x64",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "UNKNOWN",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/@esbuild/android-x64/-/android-x64-0.28.2.tgz"
+    },
+    {
+      "name": "@esbuild/darwin-arm64",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/@esbuild/darwin-arm64/-/darwin-arm64-0.28.2.tgz"
+    },
+    {
+      "name": "@esbuild/darwin-x64",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "UNKNOWN",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/@esbuild/darwin-x64/-/darwin-x64-0.28.2.tgz"
+    },
+    {
+      "name": "@esbuild/freebsd-arm64",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "UNKNOWN",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/@esbuild/freebsd-arm64/-/freebsd-arm64-0.28.2.tgz"
+    },
+    {
+      "name": "@esbuild/freebsd-x64",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "UNKNOWN",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/@esbuild/freebsd-x64/-/freebsd-x64-0.28.2.tgz"
+    },
+    {
+      "name": "@esbuild/linux-arm",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "UNKNOWN",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/@esbuild/linux-arm/-/linux-arm-0.28.2.tgz"
+    },
+    {
+      "name": "@esbuild/linux-arm64",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "UNKNOWN",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/@esbuild/linux-arm64/-/linux-arm64-0.28.2.tgz"
+    },
+    {
+      "name": "@esbuild/linux-ia32",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "UNKNOWN",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/@esbuild/linux-ia32/-/linux-ia32-0.28.2.tgz"
+    },
+    {
+      "name": "@esbuild/linux-loong64",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "UNKNOWN",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/@esbuild/linux-loong64/-/linux-loong64-0.28.2.tgz"
+    },
+    {
+      "name": "@esbuild/linux-mips64el",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "UNKNOWN",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/@esbuild/linux-mips64el/-/linux-mips64el-0.28.2.tgz"
+    },
+    {
+      "name": "@esbuild/linux-ppc64",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "UNKNOWN",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/@esbuild/linux-ppc64/-/linux-ppc64-0.28.2.tgz"
+    },
+    {
+      "name": "@esbuild/linux-riscv64",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "UNKNOWN",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/@esbuild/linux-riscv64/-/linux-riscv64-0.28.2.tgz"
+    },
+    {
+      "name": "@esbuild/linux-s390x",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "UNKNOWN",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/@esbuild/linux-s390x/-/linux-s390x-0.28.2.tgz"
+    },
+    {
+      "name": "@esbuild/linux-x64",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "UNKNOWN",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.28.2.tgz"
+    },
+    {
+      "name": "@esbuild/netbsd-arm64",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "UNKNOWN",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/@esbuild/netbsd-arm64/-/netbsd-arm64-0.28.2.tgz"
+    },
+    {
+      "name": "@esbuild/netbsd-x64",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "UNKNOWN",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/@esbuild/netbsd-x64/-/netbsd-x64-0.28.2.tgz"
+    },
+    {
+      "name": "@esbuild/openbsd-arm64",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "UNKNOWN",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/@esbuild/openbsd-arm64/-/openbsd-arm64-0.28.2.tgz"
+    },
+    {
+      "name": "@esbuild/openbsd-x64",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "UNKNOWN",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/@esbuild/openbsd-x64/-/openbsd-x64-0.28.2.tgz"
+    },
+    {
+      "name": "@esbuild/openharmony-arm64",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "UNKNOWN",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/@esbuild/openharmony-arm64/-/openharmony-arm64-0.28.2.tgz"
+    },
+    {
+      "name": "@esbuild/sunos-x64",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "UNKNOWN",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/@esbuild/sunos-x64/-/sunos-x64-0.28.2.tgz"
+    },
+    {
+      "name": "@esbuild/win32-arm64",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "UNKNOWN",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/@esbuild/win32-arm64/-/win32-arm64-0.28.2.tgz"
+    },
+    {
+      "name": "@esbuild/win32-ia32",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "UNKNOWN",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/@esbuild/win32-ia32/-/win32-ia32-0.28.2.tgz"
+    },
+    {
+      "name": "@esbuild/win32-x64",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "UNKNOWN",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/@esbuild/win32-x64/-/win32-x64-0.28.2.tgz"
+    },
+    {
+      "name": "@fontsource-variable/manrope",
+      "version": "6.0.0",
+      "type": "npm dependency",
+      "license": "OFL-1.1",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": true,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@fontsource-variable/manrope/-/manrope-6.0.0.tgz"
+    },
+    {
+      "name": "@fontsource/instrument-serif",
+      "version": "6.0.0",
+      "type": "npm dependency",
+      "license": "OFL-1.1",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": true,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@fontsource/instrument-serif/-/instrument-serif-6.0.0.tgz"
+    },
+    {
+      "name": "@ionic/cli-framework-output",
+      "version": "2.2.8",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@ionic/cli-framework-output/-/cli-framework-output-2.2.8.tgz"
+    },
+    {
+      "name": "@ionic/utils-array",
+      "version": "2.1.6",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@ionic/utils-array/-/utils-array-2.1.6.tgz"
+    },
+    {
+      "name": "@ionic/utils-fs",
+      "version": "3.1.7",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@ionic/utils-fs/-/utils-fs-3.1.7.tgz"
+    },
+    {
+      "name": "fs-extra",
+      "version": "9.1.0",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/fs-extra/-/fs-extra-9.1.0.tgz"
+    },
+    {
+      "name": "@ionic/utils-object",
+      "version": "2.1.6",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@ionic/utils-object/-/utils-object-2.1.6.tgz"
+    },
+    {
+      "name": "@ionic/utils-process",
+      "version": "2.1.12",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@ionic/utils-process/-/utils-process-2.1.12.tgz"
+    },
+    {
+      "name": "@ionic/utils-stream",
+      "version": "3.1.7",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@ionic/utils-stream/-/utils-stream-3.1.7.tgz"
+    },
+    {
+      "name": "@ionic/utils-subprocess",
+      "version": "3.0.1",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@ionic/utils-subprocess/-/utils-subprocess-3.0.1.tgz"
+    },
+    {
+      "name": "@ionic/utils-terminal",
+      "version": "2.3.5",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@ionic/utils-terminal/-/utils-terminal-2.3.5.tgz"
+    },
+    {
+      "name": "@isaacs/nonrecursive-glob-match",
+      "version": "1.1.14",
+      "type": "npm dependency",
+      "license": "BlueOak-1.0.0",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "provenance": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.14.tgz"
+    },
+    {
+      "name": "@protobufjs/aspromise",
+      "version": "1.1.2",
+      "type": "npm dependency",
+      "license": "BSD-3-Clause",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@protobufjs/aspromise/-/aspromise-1.1.2.tgz"
+    },
+    {
+      "name": "@protobufjs/base64",
+      "version": "1.1.2",
+      "type": "npm dependency",
+      "license": "BSD-3-Clause",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@protobufjs/base64/-/base64-1.1.2.tgz"
+    },
+    {
+      "name": "@protobufjs/codegen",
+      "version": "2.0.5",
+      "type": "npm dependency",
+      "license": "BSD-3-Clause",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@protobufjs/codegen/-/codegen-2.0.5.tgz"
+    },
+    {
+      "name": "@protobufjs/eventemitter",
+      "version": "1.1.1",
+      "type": "npm dependency",
+      "license": "BSD-3-Clause",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@protobufjs/eventemitter/-/eventemitter-1.1.1.tgz"
+    },
+    {
+      "name": "@protobufjs/fetch",
+      "version": "1.1.1",
+      "type": "npm dependency",
+      "license": "BSD-3-Clause",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@protobufjs/fetch/-/fetch-1.1.1.tgz"
+    },
+    {
+      "name": "@protobufjs/float",
+      "version": "1.0.2",
+      "type": "npm dependency",
+      "license": "BSD-3-Clause",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@protobufjs/float/-/float-1.0.2.tgz"
+    },
+    {
+      "name": "@protobufjs/path",
+      "version": "1.1.2",
+      "type": "npm dependency",
+      "license": "BSD-3-Clause",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@protobufjs/path/-/path-1.1.2.tgz"
+    },
+    {
+      "name": "@protobufjs/pool",
+      "version": "1.1.0",
+      "type": "npm dependency",
+      "license": "BSD-3-Clause",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@protobufjs/pool/-/pool-1.1.0.tgz"
+    },
+    {
+      "name": "@protobufjs/utf8",
+      "version": "1.1.2",
+      "type": "npm dependency",
+      "license": "BSD-3-Clause",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@protobufjs/utf8/-/utf8-1.1.2.tgz"
+    },
+    {
+      "name": "@types/dom-mediacapture-transform",
+      "version": "0.1.12",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@types/dom-mediacapture-transform/-/dom-mediacapture-transform-0.1.12.tgz"
+    },
+    {
+      "name": "@types/dom-webcodecs",
+      "version": "0.1.13",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@types/dom-webcodecs/-/dom-webcodecs-0.1.13.tgz"
+    },
+    {
+      "name": "@types/fs-extra",
+      "version": "8.1.5",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@types/fs-extra/-/fs-extra-8.1.5.tgz"
+    },
+    {
+      "name": "@types/node",
+      "version": "26.6.12",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@types/node/-/node-26.6.12.tgz"
+    },
+    {
+      "name": "@types/slice-ansi",
+      "version": "4.0.0",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@types/slice-ansi/-/slice-ansi-4.0.0.tgz"
+    },
+    {
+      "name": "@xmldom/xmldom",
+      "version": "0.9.12",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@xmldom/xmldom/-/xmldom-0.9.12.tgz"
+    },
+    {
+      "name": "ansi-regex",
+      "version": "5.0.1",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "license"
+      ],
+      "provenance": "https://registry.npmjs.org/ansi-regex/-/ansi-regex-5.0.1.tgz"
+    },
+    {
+      "name": "ansi-styles",
+      "version": "4.3.0",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "license"
+      ],
+      "provenance": "https://registry.npmjs.org/ansi-styles/-/ansi-styles-4.3.0.tgz"
+    },
+    {
+      "name": "astral-regex",
+      "version": "2.0.0",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "license"
+      ],
+      "provenance": "https://registry.npmjs.org/astral-regex/-/astral-regex-2.0.0.tgz"
+    },
+    {
+      "name": "at-least-node",
+      "version": "1.0.0",
+      "type": "npm dependency",
+      "license": "ISC",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/at-least-node/-/at-least-node-1.0.0.tgz"
+    },
+    {
+      "name": "automation-events",
+      "version": "7.1.19",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/automation-events/-/automation-events-7.1.19.tgz"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.1",
+      "type": "npm dependency",
+      "license": "MPL-2.0",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE",
+        "LICENSE-3RD-PARTY.txt"
+      ],
+      "provenance": "https://registry.npmjs.org/axe-core/-/axe-core-4.14.1.tgz"
+    },
+    {
+      "name": "balanced-match",
+      "version": "4.0.4",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "provenance": "https://registry.npmjs.org/balanced-match/-/balanced-match-4.0.4.tgz"
+    },
+    {
+      "name": "base64-js",
+      "version": "1.5.1",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/base64-js/-/base64-js-1.5.1.tgz"
+    },
+    {
+      "name": "big-integer",
+      "version": "1.6.52",
+      "type": "npm dependency",
+      "license": "Unlicense",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/big-integer/-/big-integer-1.6.52.tgz"
+    },
+    {
+      "name": "bplist-creator",
+      "version": "0.1.0",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/bplist-creator/-/bplist-creator-0.1.0.tgz"
+    },
+    {
+      "name": "bplist-parser",
+      "version": "0.3.2",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/bplist-parser/-/bplist-parser-0.3.2.tgz"
+    },
+    {
+      "name": "brace-expansion",
+      "version": "5.1.6",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.6.tgz"
+    },
+    {
+      "name": "broker-factory",
+      "version": "3.1.16",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/broker-factory/-/broker-factory-3.1.16.tgz"
+    },
+    {
+      "name": "buffer-crc32",
+      "version": "0.2.13",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/buffer-crc32/-/buffer-crc32-0.2.13.tgz"
+    },
+    {
+      "name": "color-convert",
+      "version": "2.0.1",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/color-convert/-/color-convert-2.0.1.tgz"
+    },
+    {
+      "name": "color-name",
+      "version": "1.1.4",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/color-name/-/color-name-1.1.4.tgz"
+    },
+    {
+      "name": "commander",
+      "version": "12.1.0",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/commander/-/commander-12.1.0.tgz"
+    },
+    {
+      "name": "cross-spawn",
+      "version": "7.1.2",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz"
+    },
+    {
+      "name": "debug",
+      "version": "4.4.3",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/debug/-/debug-4.4.3.tgz"
+    },
+    {
+      "name": "define-lazy-prop",
+      "version": "2.0.0",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "license"
+      ],
+      "provenance": "https://registry.npmjs.org/define-lazy-prop/-/define-lazy-prop-2.0.0.tgz"
+    },
+    {
+      "name": "elementtree",
+      "version": "0.1.7",
+      "type": "npm dependency",
+      "license": "Apache-2.0",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE.txt"
+      ],
+      "provenance": "https://registry.npmjs.org/elementtree/-/elementtree-0.1.7.tgz"
+    },
+    {
+      "name": "emoji-regex",
+      "version": "8.0.0",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE-MIT.txt"
+      ],
+      "provenance": "https://registry.npmjs.org/emoji-regex/-/emoji-regex-8.0.0.tgz"
+    },
+    {
+      "name": "env-paths",
+      "version": "2.2.1",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "license"
+      ],
+      "provenance": "https://registry.npmjs.org/env-paths/-/env-paths-2.2.1.tgz"
+    },
+    {
+      "name": "esbuild",
+      "version": "0.28.2",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": true,
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "provenance": "https://registry.npmjs.org/esbuild/-/esbuild-0.28.2.tgz"
+    },
+    {
+      "name": "fast-unique-numbers",
+      "version": "9.0.27",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/fast-unique-numbers/-/fast-unique-numbers-9.0.27.tgz"
+    },
+    {
+      "name": "fd-slicer",
+      "version": "1.1.0",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/fd-slicer/-/fd-slicer-1.1.0.tgz"
+    },
+    {
+      "name": "fflate",
+      "version": "0.8.4",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": true,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/fflate/-/fflate-0.8.4.tgz"
+    },
+    {
+      "name": "flatbuffers",
+      "version": "1.12.0",
+      "type": "npm dependency",
+      "license": "SEE LICENSE IN LICENSE.txt",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE.txt"
+      ],
+      "provenance": "https://registry.npmjs.org/flatbuffers/-/flatbuffers-1.12.0.tgz"
+    },
+    {
+      "name": "fs-extra",
+      "version": "11.4.1",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/fs-extra/-/fs-extra-11.4.1.tgz"
+    },
+    {
+      "name": "glob",
+      "version": "15.0.19",
+      "type": "npm dependency",
+      "license": "BlueOak-1.0.0",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "provenance": "https://registry.npmjs.org/glob/-/glob-15.0.19.tgz"
+    },
+    {
+      "name": "graceful-fs",
+      "version": "4.2.12",
+      "type": "npm dependency",
+      "license": "BlueOak-1.0.0",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "provenance": "https://registry.npmjs.org/graceful-fs/-/graceful-fs-4.2.12.tgz"
+    },
+    {
+      "name": "guid-typescript",
+      "version": "1.0.9",
+      "type": "npm dependency",
+      "license": "ISC",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/guid-typescript/-/guid-typescript-1.0.9.tgz"
+    },
+    {
+      "name": "idb",
+      "version": "8.0.4",
+      "type": "npm dependency",
+      "license": "ISC",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": true,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/idb/-/idb-8.0.4.tgz"
+    },
+    {
+      "name": "inherits",
+      "version": "2.0.4",
+      "type": "npm dependency",
+      "license": "ISC",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/inherits/-/inherits-2.0.4.tgz"
+    },
+    {
+      "name": "ini",
+      "version": "4.1.3",
+      "type": "npm dependency",
+      "license": "ISC",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/ini/-/ini-4.1.3.tgz"
+    },
+    {
+      "name": "is-docker",
+      "version": "2.2.1",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "license"
+      ],
+      "provenance": "https://registry.npmjs.org/is-docker/-/is-docker-2.2.1.tgz"
+    },
+    {
+      "name": "is-fullwidth-code-point",
+      "version": "3.0.0",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "license"
+      ],
+      "provenance": "https://registry.npmjs.org/is-fullwidth-code-point/-/is-fullwidth-code-point-3.0.0.tgz"
+    },
+    {
+      "name": "is-wsl",
+      "version": "2.2.0",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "license"
+      ],
+      "provenance": "https://registry.npmjs.org/is-wsl/-/is-wsl-2.2.0.tgz"
+    },
+    {
+      "name": "isexe",
+      "version": "2.0.0",
+      "type": "npm dependency",
+      "license": "ISC",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/isexe/-/isexe-2.0.0.tgz"
+    },
+    {
+      "name": "jsonfile",
+      "version": "6.2.1",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/jsonfile/-/jsonfile-6.2.1.tgz"
+    },
+    {
+      "name": "kleur",
+      "version": "4.1.5",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "license"
+      ],
+      "provenance": "https://registry.npmjs.org/kleur/-/kleur-4.1.5.tgz"
+    },
+    {
+      "name": "long",
+      "version": "5.3.2",
+      "type": "npm dependency",
+      "license": "Apache-2.0",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/long/-/long-5.3.2.tgz"
+    },
+    {
+      "name": "lucide",
+      "version": "0.468.0",
+      "type": "npm dependency",
+      "license": "ISC",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": true,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/lucide/-/lucide-0.468.0.tgz"
+    },
+    {
+      "name": "mediabunny",
+      "version": "1.66.8",
+      "type": "npm dependency",
+      "license": "MPL-2.0",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": true,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.8.tgz"
+    },
+    {
+      "name": "minimatch",
+      "version": "11.0.30",
+      "type": "npm dependency",
+      "license": "BlueOak-1.0.0",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "provenance": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.30.tgz"
+    },
+    {
+      "name": "ms",
+      "version": "2.1.3",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "license.md"
+      ],
+      "provenance": "https://registry.npmjs.org/ms/-/ms-2.1.3.tgz"
+    },
+    {
+      "name": "native-run",
+      "version": "2.1.0",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/native-run/-/native-run-2.1.0.tgz"
+    },
+    {
+      "name": "onnxruntime-common",
+      "version": "1.20.1",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/onnxruntime-common/-/onnxruntime-common-1.20.1.tgz"
+    },
+    {
+      "name": "onnxruntime-web",
+      "version": "1.20.1",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": true,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.20.1.tgz"
+    },
+    {
+      "name": "open",
+      "version": "8.4.2",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "license"
+      ],
+      "provenance": "https://registry.npmjs.org/open/-/open-8.4.2.tgz"
+    },
+    {
+      "name": "package-json-from-dist",
+      "version": "1.0.1",
+      "type": "npm dependency",
+      "license": "BlueOak-1.0.0",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "provenance": "https://registry.npmjs.org/package-json-from-dist/-/package-json-from-dist-1.0.1.tgz"
+    },
+    {
+      "name": "path-key",
+      "version": "3.1.1",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "license"
+      ],
+      "provenance": "https://registry.npmjs.org/path-key/-/path-key-3.1.1.tgz"
+    },
+    {
+      "name": "path-scurry",
+      "version": "4.1.8",
+      "type": "npm dependency",
+      "license": "BlueOak-1.0.0",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "provenance": "https://registry.npmjs.org/path-scurry/-/path-scurry-4.1.8.tgz"
+    },
+    {
+      "name": "pend",
+      "version": "1.2.0",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/pend/-/pend-1.2.0.tgz"
+    },
+    {
+      "name": "platform",
+      "version": "1.3.6",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/platform/-/platform-1.3.6.tgz"
+    },
+    {
+      "name": "playwright",
+      "version": "1.66.1",
+      "type": "npm dependency",
+      "license": "Apache-2.0",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": true,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/playwright/-/playwright-1.66.1.tgz"
+    },
+    {
+      "name": "playwright-core",
+      "version": "1.66.1",
+      "type": "npm dependency",
+      "license": "Apache-2.0",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.66.1.tgz"
+    },
+    {
+      "name": "plist",
+      "version": "3.1.1",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/plist/-/plist-3.1.1.tgz"
+    },
+    {
+      "name": "prettier",
+      "version": "3.10.3",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": true,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/prettier/-/prettier-3.10.3.tgz"
+    },
+    {
+      "name": "prompts",
+      "version": "2.4.2",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "license"
+      ],
+      "provenance": "https://registry.npmjs.org/prompts/-/prompts-2.4.2.tgz"
+    },
+    {
+      "name": "kleur",
+      "version": "3.0.3",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "license"
+      ],
+      "provenance": "https://registry.npmjs.org/kleur/-/kleur-3.0.3.tgz"
+    },
+    {
+      "name": "protobufjs",
+      "version": "7.6.6",
+      "type": "npm dependency",
+      "license": "BSD-3-Clause",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/protobufjs/-/protobufjs-7.6.6.tgz"
+    },
+    {
+      "name": "readable-stream",
+      "version": "3.6.2",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/readable-stream/-/readable-stream-3.6.2.tgz"
+    },
+    {
+      "name": "rimraf",
+      "version": "6.1.7",
+      "type": "npm dependency",
+      "license": "BlueOak-1.0.0",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "provenance": "https://registry.npmjs.org/rimraf/-/rimraf-6.1.7.tgz"
+    },
+    {
+      "name": "safe-buffer",
+      "version": "5.2.1",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/safe-buffer/-/safe-buffer-5.2.1.tgz"
+    },
+    {
+      "name": "sax",
+      "version": "1.1.4",
+      "type": "npm dependency",
+      "license": "ISC",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE",
+        "LICENSE-W3C.html"
+      ],
+      "provenance": "https://registry.npmjs.org/sax/-/sax-1.1.4.tgz"
+    },
+    {
+      "name": "semver",
+      "version": "7.8.6",
+      "type": "npm dependency",
+      "license": "ISC",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz"
+    },
+    {
+      "name": "shebang-command",
+      "version": "2.0.0",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "license"
+      ],
+      "provenance": "https://registry.npmjs.org/shebang-command/-/shebang-command-2.0.0.tgz"
+    },
+    {
+      "name": "shebang-regex",
+      "version": "3.0.0",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "license"
+      ],
+      "provenance": "https://registry.npmjs.org/shebang-regex/-/shebang-regex-3.0.0.tgz"
+    },
+    {
+      "name": "signal-exit",
+      "version": "3.0.7",
+      "type": "npm dependency",
+      "license": "ISC",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE.txt"
+      ],
+      "provenance": "https://registry.npmjs.org/signal-exit/-/signal-exit-3.0.7.tgz"
+    },
+    {
+      "name": "simple-plist",
+      "version": "1.3.1",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/simple-plist/-/simple-plist-1.3.1.tgz"
+    },
+    {
+      "name": "bplist-parser",
+      "version": "0.3.1",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/bplist-parser/-/bplist-parser-0.3.1.tgz"
+    },
+    {
+      "name": "sisteransi",
+      "version": "1.0.5",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "license"
+      ],
+      "provenance": "https://registry.npmjs.org/sisteransi/-/sisteransi-1.0.5.tgz"
+    },
+    {
+      "name": "slice-ansi",
+      "version": "4.0.0",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "license"
+      ],
+      "provenance": "https://registry.npmjs.org/slice-ansi/-/slice-ansi-4.0.0.tgz"
+    },
+    {
+      "name": "sortablejs",
+      "version": "1.15.7",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": true,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/sortablejs/-/sortablejs-1.15.7.tgz"
+    },
+    {
+      "name": "split2",
+      "version": "4.2.0",
+      "type": "npm dependency",
+      "license": "ISC",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/split2/-/split2-4.2.0.tgz"
+    },
+    {
+      "name": "standardized-audio-context",
+      "version": "25.3.77",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/standardized-audio-context/-/standardized-audio-context-25.3.77.tgz"
+    },
+    {
+      "name": "stream-buffers",
+      "version": "2.2.0",
+      "type": "npm dependency",
+      "license": "Unlicense",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [],
+      "provenance": "https://registry.npmjs.org/stream-buffers/-/stream-buffers-2.2.0.tgz"
+    },
+    {
+      "name": "string_decoder",
+      "version": "1.4.0",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/string_decoder/-/string_decoder-1.4.0.tgz"
+    },
+    {
+      "name": "string-width",
+      "version": "4.2.3",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "license"
+      ],
+      "provenance": "https://registry.npmjs.org/string-width/-/string-width-4.2.3.tgz"
+    },
+    {
+      "name": "strip-ansi",
+      "version": "6.0.1",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "license"
+      ],
+      "provenance": "https://registry.npmjs.org/strip-ansi/-/strip-ansi-6.0.1.tgz"
+    },
+    {
+      "name": "tar",
+      "version": "8.2.3",
+      "type": "npm dependency",
+      "license": "BlueOak-1.0.0",
+      "status": "Review Required",
+      "commercialUse": "Manual review required",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "provenance": "https://registry.npmjs.org/tar/-/tar-8.2.3.tgz"
+    },
+    {
+      "name": "through2",
+      "version": "4.0.2",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "provenance": "https://registry.npmjs.org/through2/-/through2-4.0.2.tgz"
+    },
+    {
+      "name": "tree-kill",
+      "version": "1.2.2",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/tree-kill/-/tree-kill-1.2.2.tgz"
+    },
+    {
+      "name": "tslib",
+      "version": "2.9.1",
+      "type": "npm dependency",
+      "license": "0BSD",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE.txt"
+      ],
+      "provenance": "https://registry.npmjs.org/tslib/-/tslib-2.9.1.tgz"
+    },
+    {
+      "name": "undici-types",
+      "version": "8.9.0",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/undici-types/-/undici-types-8.9.0.tgz"
+    },
+    {
+      "name": "universalify",
+      "version": "2.0.1",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/universalify/-/universalify-2.0.1.tgz"
+    },
+    {
+      "name": "untildify",
+      "version": "4.0.0",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "license"
+      ],
+      "provenance": "https://registry.npmjs.org/untildify/-/untildify-4.0.0.tgz"
+    },
+    {
+      "name": "util-deprecate",
+      "version": "1.0.2",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/util-deprecate/-/util-deprecate-1.0.2.tgz"
+    },
+    {
+      "name": "web-audio-beat-detector",
+      "version": "8.2.39",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": true,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/web-audio-beat-detector/-/web-audio-beat-detector-8.2.39.tgz"
+    },
+    {
+      "name": "web-audio-beat-detector-broker",
+      "version": "5.0.16",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/web-audio-beat-detector-broker/-/web-audio-beat-detector-broker-5.0.16.tgz"
+    },
+    {
+      "name": "web-audio-beat-detector-worker",
+      "version": "6.0.14",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/web-audio-beat-detector-worker/-/web-audio-beat-detector-worker-6.0.14.tgz"
+    },
+    {
+      "name": "which",
+      "version": "2.0.2",
+      "type": "npm dependency",
+      "license": "ISC",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/which/-/which-2.0.2.tgz"
+    },
+    {
+      "name": "worker-factory",
+      "version": "7.0.51",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/worker-factory/-/worker-factory-7.0.51.tgz"
+    },
+    {
+      "name": "wrap-ansi",
+      "version": "7.0.0",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "license"
+      ],
+      "provenance": "https://registry.npmjs.org/wrap-ansi/-/wrap-ansi-7.0.0.tgz"
+    },
+    {
+      "name": "xcode",
+      "version": "4.0.0",
+      "type": "npm dependency",
+      "license": "Apache-2.0",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/xcode/-/xcode-4.0.0.tgz"
+    },
+    {
+      "name": "xml2js",
+      "version": "0.6.2",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/xml2js/-/xml2js-0.6.2.tgz"
+    },
+    {
+      "name": "xmlbuilder",
+      "version": "11.0.1",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/xmlbuilder/-/xmlbuilder-11.0.1.tgz"
+    },
+    {
+      "name": "xmlbuilder",
+      "version": "15.1.1",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/xmlbuilder/-/xmlbuilder-15.1.1.tgz"
+    },
+    {
+      "name": "yauzl",
+      "version": "2.10.0",
+      "type": "npm dependency",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": false,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/yauzl/-/yauzl-2.10.0.tgz"
+    },
+    {
+      "name": "ONNX Runtime Web",
+      "version": "1.20.1",
+      "type": "browser runtime",
+      "license": "MIT",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify bundled release",
+      "direct": true,
+      "licenseFiles": [
+        "notices/onnxruntime"
+      ],
+      "provenance": "npm package and MIT notice"
+    },
+    {
+      "name": "ONNX MobileNetV2 model",
+      "version": "ONNX Model Zoo",
+      "type": "AI model",
+      "license": "Review Required",
+      "status": "Review Required",
+      "commercialUse": "Model and training provenance require commercial-use review",
+      "direct": true,
+      "licenseFiles": [
+        "notices/models"
+      ],
+      "provenance": "public/model.onnx; origin documented in README"
+    },
+    {
+      "name": "Catalog metadata",
+      "version": "curated editorial list",
+      "type": "song metadata",
+      "license": "Copyright-protected works",
+      "status": "Review Required",
+      "commercialUse": "Metadata and service links only; no reproduction of recordings",
+      "direct": true,
+      "licenseFiles": [
+        "public/catalog.js"
+      ],
+      "provenance": "titles/artists/albums transcribed into local editorial metadata"
+    },
+    {
+      "name": "Bundled instrumental tracks",
+      "version": "5 tracks",
+      "type": "audio",
+      "license": "ISC",
+      "status": "Approved",
+      "commercialUse": "Generated without imported samples; synchronization/distribution permitted under the documented ISC terms. Legal review still required.",
+      "direct": true,
+      "licenseFiles": [
+        "MUSIC_LICENSING.md",
+        "LICENSE",
+        "public/music/rights.json"
+      ],
+      "provenance": "scripts/build-music.mjs; per-recording SHA-256 manifest"
+    },
+    {
+      "name": "Unsplash sample photos",
+      "version": "photo IDs",
+      "type": "sample image",
+      "license": "Unsplash terms; photo-specific terms require verification",
+      "status": "Review Required",
+      "commercialUse": "Verify photographer licence and remove before distribution unless cleared",
+      "direct": true,
+      "licenseFiles": [
+        "README.md",
+        "public/*.jpg"
+      ],
+      "provenance": "README records photo IDs; no signed photographer licence captured"
+    },
+    {
+      "name": "Manrope and Instrument Serif",
+      "version": "font packages",
+      "type": "font",
+      "license": "OFL-1.1",
+      "status": "Review Required",
+      "commercialUse": "SIL OFL permits commercial use, subject to redistribution notices",
+      "direct": true,
+      "licenseFiles": [
+        "notices/manrope",
+        "notices/instrument-serif"
+      ],
+      "provenance": "Fontsource files and bundled notices"
+    }
+  ],
+  "legalReviewRequired": true,
+  "claim": "No copyright-free, legal-immune, or zero-objection guarantee is made."
+}

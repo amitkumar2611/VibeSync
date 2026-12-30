@@ -42,13 +42,27 @@ function chunkData(blob) {
     reader.readAsDataURL(blob);
   });
 }
-window.deviceDelivery = async function (file, panel) {
+let deliveryQueue = Promise.resolve();
+window.deviceDelivery = function (file, panel) {
+  const task = deliveryQueue
+    .catch(() => {})
+    .then(() => prepareDelivery(file, panel));
+  deliveryQueue = task;
+  return task;
+};
+async function prepareDelivery(file, panel) {
+  if (!panel.isConnected) return false;
   const status = panel.querySelector("#shareStatus");
   const button = panel.querySelector("#downloadMix");
   const choices = panel.querySelectorAll("button");
+  const disabled = new Map(
+    Array.from(choices, (choice) => [choice, choice.disabled]),
+  );
   const lock = (value) => {
-    for (const b of choices) b.disabled = value;
+    for (const choice of choices)
+      choice.disabled = value || disabled.get(choice);
   };
+  panel.shareVideo = null;
   button.hidden = true;
   lock(true);
   try {
@@ -67,6 +81,11 @@ window.deviceDelivery = async function (file, panel) {
       ? "MP4 ready to save or share."
       : "WebM ready. Some social apps require MP4.";
     lock(false);
+    panel
+      .querySelectorAll("#shareMix, button[data-destination]")
+      .forEach((choice) => {
+        choice.disabled = false;
+      });
     button.hidden = false;
     button.className = "soft";
     button.textContent = androidDevice ? "Save to Movies" : "Save to Photos";
@@ -94,6 +113,7 @@ window.deviceDelivery = async function (file, panel) {
       try {
         await nativeShare.share({ files: [uri], dialogTitle: "Share video" });
         status.textContent = "Check the destination app to confirm posting.";
+        return true;
       } catch {
         status.textContent =
           "Sharing closed. You can save the video or try again.";
@@ -101,8 +121,24 @@ window.deviceDelivery = async function (file, panel) {
         busy = false;
       }
     };
+    return true;
   } catch (e) {
+    if (!panel.isConnected) return false;
+    lock(false);
+    panel
+      .querySelectorAll("#shareMix, button[data-destination]")
+      .forEach((choice) => {
+        choice.disabled = true;
+      });
+    button.hidden = false;
+    button.href = "#";
+    button.textContent = "Retry save";
+    button.onclick = (event) => {
+      event.preventDefault();
+      window.deviceDelivery(file, panel);
+    };
     status.textContent =
       e.message || "Unable to prepare video. Try a shorter edit.";
+    return false;
   }
-};
+}

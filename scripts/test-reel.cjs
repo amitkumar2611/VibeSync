@@ -5,8 +5,39 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 const catalog = vm.runInNewContext(
   fs.readFileSync(require.resolve("../public/catalog.js"), "utf8") +
-    "\n({ tracks, moods, languages, genres, rank, searchTracks })",
+    "\n({ tracks, moods, languages, genres, rank, searchTracks, browseTracks, songCollections })",
 );
+
+test("compliance cannot pass when the dependency audit is unavailable", () => {
+  const { spawnSync } = require("node:child_process");
+  const { pathToFileURL } = require("node:url");
+  const script = pathToFileURL(require.resolve("./compliance.mjs")).href;
+  const run = spawnSync(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      `
+    import fs from 'node:fs';
+    import childProcess from 'node:child_process';
+    import { syncBuiltinESMExports } from 'node:module';
+    fs.writeFileSync = () => {};
+    childProcess.execFileSync = () => JSON.stringify({ error: 'Offline audit fixture' });
+    syncBuiltinESMExports();
+    process.argv.push('--fail');
+    await import(${JSON.stringify(script)});
+  `,
+    ],
+    { encoding: "utf8" },
+  );
+  assert.equal(run.status, 2, run.stderr);
+  const report = JSON.parse(run.stdout);
+  assert.equal(report.decision, "BLOCKED");
+  assert.equal(report.summary.auditAvailable, false);
+  assert(
+    report.blockers.some((blocker) => blocker.name === "Dependency audit"),
+  );
+});
 
 test("mixed photo and video reels retain every source and have the requested length", () => {
   const media = [
@@ -95,6 +126,13 @@ test("all platform ratios produce even encoder dimensions", () => {
     assert.equal(dimensions.height % 2, 0);
     assert.equal(Math.min(dimensions.width, dimensions.height), 720);
   }
+  project.resolution = 2160;
+  project.ratio = "9:16";
+  const ultraHD = reel.dimensions(project);
+  assert.equal(ultraHD.width % 2, 0);
+  assert.equal(ultraHD.height % 2, 0);
+  assert.equal(ultraHD.width, 2160);
+  assert.equal(ultraHD.height, 3840);
   project.ratio = "0:16";
   assert.throws(() => reel.dimensions(project));
 });
@@ -144,6 +182,44 @@ test("catalog searches use actual title, artist, album and language metadata", (
     )[0].title,
     "Ilahi",
   );
+});
+
+test("Indian and Bollywood catalog collections do not require media or a matching mood", () => {
+  const indian = catalog.browseTracks();
+  const bollywood = catalog.browseTracks({ collection: "Bollywood" });
+  const regional = catalog.browseTracks({ collection: "Regional" });
+  assert.equal(indian.length, 21);
+  assert.equal(bollywood.length, 6);
+  assert.equal(regional.length, 15);
+  assert(
+    bollywood.every(
+      (track) => track.lang === "Hindi" && track.genre === "Film",
+    ),
+  );
+  assert.equal(
+    catalog.browseTracks({ collection: "All songs" }).length,
+    catalog.tracks.length,
+  );
+  assert.equal(new Set(indian.map((track) => track.lang)).size, 8);
+  assert.equal(catalog.searchTracks("Indian songs").length, 21);
+  for (const query of ["Bollywood", "Ballywood", "bolly songs"])
+    assert.deepEqual(
+      Array.from(catalog.searchTracks(query), (track) => track.id),
+      Array.from(bollywood, (track) => track.id),
+    );
+  assert.equal(
+    catalog.browseTracks({ language: "Telugu", query: "Naatu" })[0].title,
+    "Naatu Naatu",
+  );
+  assert.equal(
+    catalog.browseTracks({ collection: "Bollywood", query: "Arijit" })[0].title,
+    "Ilahi",
+  );
+  assert.equal(
+    catalog.browseTracks({ collection: "Regional", language: "Hindi" }).length,
+    0,
+  );
+  assert.equal(catalog.browseTracks({ collection: "Unknown" }).length, 0);
 });
 
 test("native export estimates respect the actual bridge transfer limit", () => {

@@ -96,13 +96,19 @@ const server = http.createServer((req, res) => {
       await p.evaluate(async () => (await caches.match("./")).redirected),
       false,
     );
-    await p.waitForSelector(".example");
+    await p.waitForSelector(".auto-sample");
     console.log("repeat navigation OK");
     await p.context().setOffline(true);
     await p.reload();
+    await p.getByRole("button", { name: "Music", exact: true }).click();
     await p.getByRole("button", { name: "Adventure" }).click();
     await p.waitForSelector("article");
     assert.equal(await p.evaluate(() => current.scene), "Outdoor adventure");
+    assert(
+      await p.evaluate(
+        () => current.metrics.sharpness > 0 && current.signature.length === 64,
+      ),
+    );
     console.log("offline analysis OK");
   } finally {
     await c.close();

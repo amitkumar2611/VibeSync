@@ -100,12 +100,12 @@ function archive(name, files) {
 
 const directories = [
   "public",
-  "published-web",
   "mobile",
   "android",
   "ios",
   "scripts",
   "notices",
+  "compliance",
   ".github",
 ];
 const source = {};
@@ -126,6 +126,17 @@ for (const name of [
   "MOBILE.md",
   "API.md",
   "STATUS.md",
+  "LICENSE",
+  "NOTICE",
+  "THIRD_PARTY_LICENSES.md",
+  "PRIVACY_POLICY.md",
+  "TERMS_OF_SERVICE.md",
+  "COPYRIGHT_POLICY.md",
+  "ACCEPTABLE_USE_POLICY.md",
+  "MUSIC_LICENSING.md",
+  "SECURITY.md",
+  "COMPLIANCE_REPORT.md",
+  "TRADEMARK_NOTES.md",
   "START-HERE.txt",
   "Dockerfile",
   "docker-compose.yml",
@@ -150,6 +161,9 @@ for (const name of [
 assert(Object.keys(source).every((name) => !forbidden(name)));
 assert(
   source["public/studio.js"] &&
+    source["public/auto.js"] &&
+    source["public/director.js"] &&
+    source["public/music/rights.json"] &&
     source["public/model.onnx"] &&
     source["ios/App/App/StudioExport.swift"] &&
     source["android/app/src/main/java/app/vibesync/studio/StudioExport.java"],

@@ -40,6 +40,7 @@ const artifacts = process.env.VIBESYNC_TEST_DIR || require("node:os").tmpdir();
     for (let width of [1440, 768, 375]) {
       await p.setViewportSize({ width, height: 900 });
       await p.screenshot({ path: path.join(artifacts, width + ".png") });
+      await p.locator("nav button").nth(1).click();
       await p.locator(".example").first().click();
       await p.waitForSelector("article");
       console.log(await p.locator(".grid p").first().innerText());
@@ -47,14 +48,18 @@ const artifacts = process.env.VIBESYNC_TEST_DIR || require("node:os").tmpdir();
       await p.press("#query", "Enter");
       assert.match(await p.locator("article").first().innerText(), /Hindi/);
       await p.locator("article button").first().click();
-      await p.locator("nav button").nth(1).click();
-      await p.locator("nav button").first().click();
       await p.locator(".wide button").first().click();
+      await p.getByRole("button", { name: "Saved songs" }).click();
+      assert.match(await p.locator("h1").innerText(), /Saved/);
+      await p.locator("nav button").first().click();
+      await p.waitForSelector(".auto-sample");
     }
     await p.evaluate(() => {
       localStorage.clear();
       location.reload();
     });
+    await p.waitForSelector(".auto-sample");
+    await p.locator("nav button").nth(1).click();
     await p.waitForSelector(".example");
     const choices = [];
     for (let i = 0; i < 4; i++) {
@@ -79,7 +84,7 @@ const artifacts = process.env.VIBESYNC_TEST_DIR || require("node:os").tmpdir();
     await p.waitForSelector("article");
     for (let i of [1, 3]) {
       await p.locator(".wide button").nth(i).click();
-      await p.getByRole("button", { name: "Create Reel", exact: true }).click();
+      await p.getByRole("button", { name: "Open studio", exact: true }).click();
       await p.check("#rights");
       if (i === 1)
         await p.setInputFiles("#sound", path.join(artifacts, "silence.wav"));

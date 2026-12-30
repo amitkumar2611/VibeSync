@@ -8,7 +8,7 @@ const result = await build({
   absWorkingDir: root,
   stdin: {
     contents: [
-      'export { Input, BlobSource, ALL_FORMATS, EncodedPacketSink } from "mediabunny";',
+      'export { Input, BlobSource, ALL_FORMATS, EncodedPacketSink, AudioBufferSink, CanvasSink } from "mediabunny";',
       'export { openDB } from "idb";',
       'export { guess as guessBeat } from "web-audio-beat-detector";',
       'export { default as Sortable } from "sortablejs";',

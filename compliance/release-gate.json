@@ -1,0 +1,11 @@
+{
+  "decision": "REVIEW_REQUIRED",
+  "blocked": false,
+  "auditAvailable": true,
+  "critical": 0,
+  "high": 0,
+  "incompatible": 0,
+  "review": 43,
+  "report": "compliance/components.json",
+  "sbom": "compliance/sbom.cdx.json"
+}

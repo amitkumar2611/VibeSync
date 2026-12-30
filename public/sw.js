@@ -1,4 +1,4 @@
-const version = "vibesync-v4-beta-02";
+const version = "vibesync-v5-indian-catalog-20261230-06";
 const assets = [
   "Beach.jpg",
   "City.jpg",
@@ -6,7 +6,9 @@ const assets = [
   "Peaks.jpg",
   "Sunset.jpg",
   "app.js",
+  "auto.js",
   "catalog.js",
+  "director.js",
   "editor.js",
   "icon180.png",
   "icon192.png",
@@ -25,11 +27,14 @@ const assets = [
   "music/2.mp3",
   "music/3.mp3",
   "music/4.mp3",
+  "music/rights.json",
   "ort-wasm-simd-threaded.mjs",
   "ort-wasm-simd-threaded.wasm",
   "ort.wasm.min.js",
   "style.css",
   "studio.css",
+  "compliance.json",
+  "sbom.cdx.json",
   "studio-vendor.js",
   "reel.js",
   "studio.js",
@@ -66,17 +71,36 @@ async function populate(cache, path) {
 self.addEventListener("install", (e) =>
   e.waitUntil(
     (async () => {
+      const cache = await caches.open(version);
+      const critical = [
+        "./",
+        "app.js",
+        "auto.js",
+        "catalog.js",
+        "director.js",
+        "editor.js",
+        "reel.js",
+        "studio.js",
+        "studio-vendor.js",
+        "vision.js",
+        "lucide.min.js",
+        "ort.wasm.min.js",
+        "style.css",
+        "studio.css",
+        "install.js",
+      ];
       try {
-        const cache = await caches.open(version);
-        // A failed optional download must never keep a broken worker in control.
-        for (let i = 0; i < assets.length; i += 5) {
-          await Promise.allSettled(
-            assets.slice(i, i + 5).map((path) => populate(cache, path)),
-          );
-        }
-      } finally {
-        await self.skipWaiting();
+        await Promise.all(critical.map((path) => populate(cache, path)));
+      } catch (error) {
+        await caches.delete(version);
+        throw error;
       }
+      const optional = assets.filter((path) => !critical.includes(path));
+      for (let index = 0; index < optional.length; index += 5)
+        await Promise.allSettled(
+          optional.slice(index, index + 5).map((path) => populate(cache, path)),
+        );
+      await self.skipWaiting();
     })(),
   ),
 );
@@ -117,8 +141,9 @@ self.addEventListener("fetch", (e) => {
           !response.redirected &&
           !r.headers.has("range")
         ) {
+          const cachedResponse = response.clone();
           try {
-            await storeAsset(cache, path, response.clone());
+            await storeAsset(cache, path, cachedResponse);
           } catch {
             /* Storage may be full. */
           }

@@ -27,6 +27,8 @@ function bytes(s){
 function localURL(data,type){return URL.createObjectURL(new Blob([bytes(data)],{type}))}
 const bundled=Object.fromEntries(Object.entries(${JSON.stringify(media)}).map(([key,value])=>[key,localURL(value,key.endsWith('jpg')?'image/jpeg':'audio/mpeg')]))
 globalThis.VibeAssets=bundled
+globalThis.VibeMusicRights=${read("music/rights.json")}
+globalThis.VibeCompliance=${read("compliance.json")}
 const modelData=()=>bytes("${base64("model.onnx")}")
 const classLabels=${JSON.stringify(read("labels.txt").split("\n"))}
 const offlineWasm=bytes("${base64(moduleName + ".wasm")}")
@@ -48,17 +50,23 @@ const analysis = read("vision.js")
 const app = read("app.js")
   .replaceAll("src=Peaks.jpg", "src=\"${bundled['Peaks.jpg']}\"")
   .replaceAll("src=Beach.jpg", "src=\"${bundled['Beach.jpg']}\"")
-  .replace("url(${x}.jpg)", 'url(${bundled[x+".jpg"]})');
+  .replaceAll("url(${x}.jpg)", 'url(${bundled[x+".jpg"]})')
+  .replaceAll("url(${name}.jpg)", 'url(${bundled[name+".jpg"]})')
+  .replaceAll("url(${picture}.jpg)", 'url(${bundled[picture+".jpg"]})');
+if (/url\(\$\{[a-z]+\}\.jpg\)/.test(app))
+  throw new Error("Unbundled sample image reference in app.js");
 const code = {
   "lucide.min.js": read("lucide.min.js"),
   "ort.wasm.min.js": read("ort.wasm.min.js"),
   "studio-vendor.js": read("studio-vendor.js"),
   "reel.js": read("reel.js"),
+  "director.js": read("director.js"),
   "catalog.js": read("catalog.js"),
   "vision.js": init + "\n" + analysis,
   "studio.js": read("studio.js"),
   "app.js": app,
   "editor.js": read("editor.js"),
+  "auto.js": read("auto.js"),
 };
 const html = read("index.html")
   .replace(/<link rel="(?:manifest|apple-touch-icon)" [^>]*>/g, "")

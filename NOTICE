@@ -1,0 +1,17 @@
+VibeSync Notice
+
+VibeSync 2.0 is an original application for local media analysis and editorial
+music discovery. Copyright and trademark ownership for VibeSync brand assets
+remain subject to clearance before commercial distribution.
+
+Third-party packages, fonts, icons, model runtimes, model weights, sample media,
+commercial song metadata and bundled audio are not covered by the VibeSync
+application licence unless their own licences explicitly permit the use.
+
+Preserved attribution and licence files are in:
+- notices/
+- THIRD_PARTY_LICENSES.md
+- compliance/sbom.cdx.json
+
+The application does not license copyrighted songs or grant synchronization,
+reproduction or distribution rights.

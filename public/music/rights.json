@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "source": "scripts/build-music.mjs",
+  "sourceSha256": "6ca00c23a58558f4e6663d5a1e3ee870ddbc8389fc3aa87c38da8caa731ce27c",
+  "tracks": [
+    {
+      "id": 0,
+      "title": "Quiet water",
+      "file": "0.mp3",
+      "bpm": 84,
+      "duration": 34.285714285714285,
+      "sha256": "4e162976c50e53394f5222ecd1366c1d993a1c349f1db4097333c7c588949eb8",
+      "license": "ISC",
+      "licenseDocument": "MUSIC_LICENSING.md",
+      "synchronization": true,
+      "distribution": true,
+      "commercialUse": true,
+      "thirdPartySamples": false,
+      "provenance": "New programmatic composition and synthesized master; no imported recordings, samples or existing song melodies."
+    },
+    {
+      "id": 1,
+      "title": "Afterglow",
+      "file": "1.mp3",
+      "bpm": 78,
+      "duration": 36.92307692307693,
+      "sha256": "907a339ef64e1f060969ca53d214258da26585fc32adff3f1080d47d8188c614",
+      "license": "ISC",
+      "licenseDocument": "MUSIC_LICENSING.md",
+      "synchronization": true,
+      "distribution": true,
+      "commercialUse": true,
+      "thirdPartySamples": false,
+      "provenance": "New programmatic composition and synthesized master; no imported recordings, samples or existing song melodies."
+    },
+    {
+      "id": 2,
+      "title": "Open road",
+      "file": "2.mp3",
+      "bpm": 108,
+      "duration": 26.666666666666668,
+      "sha256": "6d3bbb9f4b5cb1f69982985bd210143d8f43466163d3e7f8d30bee4ee0e9cc84",
+      "license": "ISC",
+      "licenseDocument": "MUSIC_LICENSING.md",
+      "synchronization": true,
+      "distribution": true,
+      "commercialUse": true,
+      "thirdPartySamples": false,
+      "provenance": "New programmatic composition and synthesized master; no imported recordings, samples or existing song melodies."
+    },
+    {
+      "id": 3,
+      "title": "Dance lights",
+      "file": "3.mp3",
+      "bpm": 128,
+      "duration": 22.5,
+      "sha256": "f1f668956d5870ac9bb9c1b24c861f2f316e46ac3e3cc85b803bdbe0c314cf94",
+      "license": "ISC",
+      "licenseDocument": "MUSIC_LICENSING.md",
+      "synchronization": true,
+      "distribution": true,
+      "commercialUse": true,
+      "thirdPartySamples": false,
+      "provenance": "New programmatic composition and synthesized master; no imported recordings, samples or existing song melodies."
+    },
+    {
+      "id": 4,
+      "title": "Midnight",
+      "file": "4.mp3",
+      "bpm": 96,
+      "duration": 30,
+      "sha256": "41fda679650a0f51761a0659b4b3d8c73bf121535aeb1e97fec6a09c9cb024b8",
+      "license": "ISC",
+      "licenseDocument": "MUSIC_LICENSING.md",
+      "synchronization": true,
+      "distribution": true,
+      "commercialUse": true,
+      "thirdPartySamples": false,
+      "provenance": "New programmatic composition and synthesized master; no imported recordings, samples or existing song melodies."
+    }
+  ]
+}

@@ -3,6 +3,44 @@
 
   const model = root.VibeReel;
   let database;
+  let musicManifest;
+  async function verifyMusic(index, bytes) {
+    if (!Number.isInteger(index) || index < 0 || index > 4)
+      throw new Error("Choose a valid soundtrack.");
+    musicManifest ??= (
+      root.VibeMusicRights
+        ? Promise.resolve(root.VibeMusicRights)
+        : fetch("music/rights.json").then((response) => {
+            if (!response.ok)
+              throw new Error("Soundtrack rights record is unavailable.");
+            return response.json();
+          })
+    ).catch((error) => {
+      musicManifest = null;
+      throw error;
+    });
+    const manifest = await musicManifest;
+    const record = manifest.tracks?.find(
+      (track) => track.id === index && track.file === `${index}.mp3`,
+    );
+    if (
+      manifest.schemaVersion !== 1 ||
+      record?.license !== "ISC" ||
+      record.synchronization !== true ||
+      record.distribution !== true ||
+      !root.crypto?.subtle
+    )
+      throw new Error(
+        "Soundtrack synchronization and distribution rights cannot be verified.",
+      );
+    const hash = await root.crypto.subtle.digest("SHA-256", bytes);
+    const sha256 = Array.from(new Uint8Array(hash), (value) =>
+      value.toString(16).padStart(2, "0"),
+    ).join("");
+    if (sha256 !== record.sha256)
+      throw new Error("Soundtrack bytes do not match the rights record.");
+    return { ...record, verified: true, source: "bundled" };
+  }
   const open = () => {
     database ??= VibeVendor.openDB("vibesync-studio", 1, {
       upgrade(store) {
@@ -74,6 +112,10 @@
               "manualPace",
               "track",
               "search",
+              "metrics",
+              "signature",
+              "focus",
+              "captured",
             ].map((name) => [name, item[name]]),
           ),
         });
@@ -164,16 +206,27 @@
           : null,
       };
     },
-    async remove(projectId) {
+    async remove(projectId, olderThan = Infinity) {
       const store = await open();
       const transaction = store.transaction(["projects", "media"], "readwrite");
       const project = await transaction.objectStore("projects").get(projectId);
+      if (project?.updated >= olderThan) {
+        await transaction.done;
+        return false;
+      }
       for (const key of project?.mediaKeys || [])
         await transaction.objectStore("media").delete(key);
       await transaction
         .objectStore("projects")
         .put({ id: projectId, deleted: true, updated: Date.now() });
       await transaction.done;
+      return true;
+    },
+    async expire(days) {
+      if (![30, 90, 365].includes(days)) return;
+      const cutoff = Date.now() - days * 86400000;
+      for (const project of await this.list())
+        if (project.updated < cutoff) await this.remove(project.id, cutoff);
     },
   };
 
@@ -254,6 +307,10 @@
       this.graphics = canvas.getContext("2d");
       this.media = new Map(media.map((item) => [item.id, item]));
       this.players = new Map();
+      this.playerLoads = new Map();
+      this.originalAudio = new Map();
+      this.originalSources = new Set();
+      this.decodingInputs = new Set();
       this.context = new (root.AudioContext || root.webkitAudioContext)();
       this.master = this.context.createGain();
       this.time = 0;
@@ -272,6 +329,20 @@
       const generation = ++this.audioGeneration;
       this.audio = null;
       this.beat = null;
+      this.musicRights = null;
+      this.audioSource = null;
+      if (project.audio.silent) {
+        this.audio = this.context.createBuffer(
+          1,
+          this.context.sampleRate,
+          this.context.sampleRate,
+        );
+        this.waveform = Array(180).fill(0);
+        this.beatPromise = Promise.resolve(null);
+        this.musicRights = { source: "silent", verified: true };
+        this.audioSource = "silent";
+        return this.audio;
+      }
       if (
         file &&
         (file.size > 30000000 ||
@@ -283,13 +354,17 @@
       )
         throw new Error("Choose a supported audio file up to 30 MB.");
       let bytes;
-      if (file) bytes = await file.arrayBuffer();
-      else {
+      let musicRights;
+      if (file) {
+        bytes = await file.arrayBuffer();
+        musicRights = { source: "custom", verified: false };
+      } else {
         const asset = `music/${project.audio.bed}.mp3`;
         const response = await fetch(root.VibeAssets?.[asset] || asset);
         if (!response.ok)
           throw new Error("The selected instrumental is unavailable.");
         bytes = await response.arrayBuffer();
+        musicRights = await verifyMusic(project.audio.bed, bytes);
       }
       const buffer = await this.context.decodeAudioData(bytes);
       if (generation !== this.audioGeneration || this.closed) return null;
@@ -298,6 +373,8 @@
           "Choose an audio recording between 0.25 seconds and 10 minutes.",
         );
       this.audio = buffer;
+      this.musicRights = musicRights;
+      this.audioSource = project.audio.assetId || `bed:${project.audio.bed}`;
       this.waveform = Array.from({ length: 180 }, (_, index) => {
         const samples = buffer.getChannelData(0);
         const first = Math.floor((index * samples.length) / 180);
@@ -354,22 +431,182 @@
 
     async player(clip) {
       if (this.players.has(clip.id)) return this.players.get(clip.id);
+      if (this.playerLoads.has(clip.id)) return this.playerLoads.get(clip.id);
       const item = this.media.get(clip.mediaId);
-      if (!item) throw new Error("A source video is missing.");
-      const element = document.createElement("video");
-      element.playsInline = true;
-      element.preload = "auto";
-      element.muted = false;
-      const source = this.context.createMediaElementSource(element);
-      const gain = this.context.createGain();
-      gain.gain.value = 0;
-      source.connect(gain).connect(this.master);
-      const player = { element, source, gain };
-      this.players.set(clip.id, player);
-      await mediaReady(element, "loadeddata", () => {
-        element.src = item.url;
-      });
-      return player;
+      if (!item?.file) throw new Error("A source video is missing.");
+      const loading = (async () => {
+        const input = new VibeVendor.Input({
+          source: new VibeVendor.BlobSource(item.file),
+          formats: VibeVendor.ALL_FORMATS,
+        });
+        try {
+          const track = await input.getPrimaryVideoTrack();
+          if (!track) throw new Error("The source has no video track.");
+          const packet = await new VibeVendor.EncodedPacketSink(
+            track,
+          ).getFirstPacket();
+          if (this.closed || !packet)
+            throw new Error(
+              "Video decoding was cancelled or returned no frames.",
+            );
+          const player = {
+            input,
+            first: packet.timestamp,
+            sink: new VibeVendor.CanvasSink(track, {
+              poolSize: 2,
+              width: Math.min(4096, item.el.videoWidth),
+            }),
+          };
+          this.players.set(clip.id, player);
+          return player;
+        } catch (error) {
+          input.dispose();
+          throw error;
+        }
+      })();
+      this.playerLoads.set(clip.id, loading);
+      try {
+        return await loading;
+      } finally {
+        this.playerLoads.delete(clip.id);
+      }
+    }
+
+    async prepare(project) {
+      if (!(project.audio.original > 0)) return;
+      const wanted = new Set(
+        project.clips
+          .filter((clip) => clip.kind === "video")
+          .map((clip) => this.audioKey(clip)),
+      );
+      for (const key of this.originalAudio.keys())
+        if (!wanted.has(key)) this.originalAudio.delete(key);
+      let bytes = Array.from(this.originalAudio.values()).reduce(
+        (sum, buffer) =>
+          sum + (buffer ? buffer.length * buffer.numberOfChannels * 4 : 0),
+        0,
+      );
+      for (const clip of project.clips.filter(
+        (entry) => entry.kind === "video",
+      )) {
+        if (this.closed) throw new Error("Creation cancelled.");
+        const key = this.audioKey(clip);
+        if (this.originalAudio.has(key)) continue;
+        const item = this.media.get(clip.mediaId);
+        if (!item?.file)
+          throw new Error("Original audio source is unavailable.");
+        const input = new VibeVendor.Input({
+          source: new VibeVendor.BlobSource(item.file),
+          formats: VibeVendor.ALL_FORMATS,
+        });
+        this.decodingInputs.add(input);
+        try {
+          const track = await input.getPrimaryAudioTrack();
+          if (!track) {
+            this.originalAudio.set(key, null);
+            continue;
+          }
+          const end = Math.min(clip.out, clip.in + clip.duration * clip.speed);
+          const sink = new VibeVendor.AudioBufferSink(track);
+          let combined = null;
+          for await (const packet of sink.buffers(clip.in, end)) {
+            if (this.closed) throw new Error("Creation cancelled.");
+            const buffer = packet.buffer;
+            if (!combined) {
+              const length = Math.ceil((end - clip.in) * buffer.sampleRate);
+              bytes += length * buffer.numberOfChannels * 4;
+              if (bytes > 96 * 1024 * 1024)
+                throw new Error(
+                  "Original audio exceeds the decoding budget. Shorten the edit.",
+                );
+              combined = this.context.createBuffer(
+                buffer.numberOfChannels,
+                length,
+                buffer.sampleRate,
+              );
+            }
+            const sourceStart = Math.max(
+              0,
+              Math.round((clip.in - packet.timestamp) * buffer.sampleRate),
+            );
+            const targetStart = Math.max(
+              0,
+              Math.round((packet.timestamp - clip.in) * buffer.sampleRate),
+            );
+            const count = Math.min(
+              buffer.length - sourceStart,
+              combined.length - targetStart,
+            );
+            if (count > 0)
+              for (
+                let channel = 0;
+                channel < combined.numberOfChannels;
+                channel++
+              )
+                combined
+                  .getChannelData(channel)
+                  .set(
+                    buffer
+                      .getChannelData(channel)
+                      .subarray(sourceStart, sourceStart + count),
+                    targetStart,
+                  );
+          }
+          this.originalAudio.set(key, combined);
+        } finally {
+          this.decodingInputs.delete(input);
+          input.dispose();
+        }
+      }
+    }
+
+    audioKey(clip) {
+      return JSON.stringify([
+        clip.mediaId,
+        clip.in,
+        Math.min(clip.out, clip.in + clip.duration * clip.speed),
+      ]);
+    }
+
+    scheduleOriginal(project, begin, from) {
+      if (!(project.audio.original > 0)) return;
+      let start = 0;
+      for (const clip of project.clips) {
+        const local = Math.max(0, from - start);
+        const buffer =
+          clip.kind === "video"
+            ? this.originalAudio.get(this.audioKey(clip))
+            : null;
+        if (buffer && local < clip.duration) {
+          const source = this.context.createBufferSource();
+          const gain = this.context.createGain();
+          source.buffer = buffer;
+          source.playbackRate.value = clip.speed;
+          const when = begin + Math.max(0, start - from);
+          const remaining = clip.duration - local;
+          const fade = Math.min(0.008, remaining / 3);
+          gain.gain.setValueAtTime(0, when);
+          gain.gain.linearRampToValueAtTime(
+            model.clamp(project.audio.original, 0, 1),
+            when + fade,
+          );
+          gain.gain.setValueAtTime(
+            model.clamp(project.audio.original, 0, 1),
+            when + remaining - fade,
+          );
+          gain.gain.linearRampToValueAtTime(0, when + remaining);
+          source.connect(gain).connect(this.master);
+          this.originalSources.add(source);
+          source.onended = () => {
+            source.disconnect();
+            gain.disconnect();
+            this.originalSources.delete(source);
+          };
+          source.start(when, local * clip.speed);
+          source.stop(when + remaining);
+        }
+        start += clip.duration;
+      }
     }
 
     async frame(clip, local, playing, originalVolume) {
@@ -377,33 +614,25 @@
       if (!item) throw new Error("A source file is missing.");
       if (clip.kind !== "video") return item.el;
       const player = await this.player(clip);
-      const element = player.element;
       const target = model.clamp(
         clip.in + local * clip.speed,
         clip.in,
         Math.max(clip.in, clip.out - 0.035),
       );
-      element.playbackRate = clip.speed;
-      if (
-        (!playing && Math.abs(element.currentTime - target) > 0.015) ||
-        Math.abs(element.currentTime - target) > 0.22
-      )
-        await mediaReady(element, "seeked", () => {
-          element.currentTime = target;
-        });
-      player.gain.gain.value = playing ? originalVolume : 0;
-      if (playing && element.paused && target < clip.out - 0.04)
-        await element.play();
-      if (!playing) element.pause();
-      return element;
+      const frame = await player.sink.getCanvas(Math.max(player.first, target));
+      if (!frame)
+        throw new Error("The requested video frame could not be decoded.");
+      return frame.canvas;
     }
 
     layer(element, clip, progress, alpha = 1, translate = 0, extraZoom = 1) {
       const graphics = this.graphics;
       const width = this.canvas.width;
       const height = this.canvas.height;
-      const sourceWidth = element.videoWidth || element.naturalWidth;
-      const sourceHeight = element.videoHeight || element.naturalHeight;
+      const sourceWidth =
+        element.videoWidth || element.naturalWidth || element.width;
+      const sourceHeight =
+        element.videoHeight || element.naturalHeight || element.height;
       if (!sourceWidth || !sourceHeight)
         throw new Error("The source frame is not ready.");
       const original = this.original && !this.recording;
@@ -412,7 +641,8 @@
       const boxWidth = rotated ? height : width;
       const boxHeight = rotated ? width : height;
       const animation = original ? "none" : clip.animation;
-      const zoom =
+      const contain = !original && clip.fit === "contain";
+      let zoom =
         (original ? 1 : clip.zoom) *
         extraZoom *
         (animation === "zoom"
@@ -420,8 +650,9 @@
           : animation === "zoom-out"
             ? 1.09 - 0.09 * progress
             : 1);
+      if (contain) zoom = Math.min(1, 0.94 * zoom);
       const scale =
-        (original ? Math.min : Math.max)(
+        (original || contain ? Math.min : Math.max)(
           boxWidth / sourceWidth,
           boxHeight / sourceHeight,
         ) * zoom;
@@ -438,6 +669,20 @@
       graphics.globalAlpha = model.clamp(alpha, 0, 1);
       graphics.translate(width / 2 + translate, height / 2);
       graphics.rotate(rotation);
+      if (contain && "filter" in graphics) {
+        const backgroundScale =
+          Math.max(boxWidth / sourceWidth, boxHeight / sourceHeight) * 1.08;
+        graphics.save();
+        graphics.filter = "blur(18px) brightness(0.5)";
+        graphics.drawImage(
+          element,
+          (-sourceWidth * backgroundScale) / 2,
+          (-sourceHeight * backgroundScale) / 2,
+          sourceWidth * backgroundScale,
+          sourceHeight * backgroundScale,
+        );
+        graphics.restore();
+      }
       if (!original)
         graphics.filter = `brightness(${clip.brightness}) contrast(${clip.contrast}) saturate(${clip.saturation})`;
       graphics.drawImage(
@@ -514,13 +759,8 @@
         transition !== "cut" ? project.clips[position.index - 1] : null;
       for (const [key, player] of this.players) {
         if (key !== clip.id) {
-          player.element.pause();
-          player.gain.gain.value = 0;
           if (key !== previous?.id && this.players.size > 2) {
-            player.source.disconnect();
-            player.gain.disconnect();
-            player.element.removeAttribute("src");
-            player.element.load();
+            player.input.dispose();
             this.players.delete(key);
           }
         }
@@ -552,10 +792,16 @@
         transition === "slide" ? this.canvas.width * (1 - blend) : 0,
         transition === "zoom" ? 1.15 - 0.15 * blend : 1,
       );
+      if (transition === "flash") {
+        const flash = Math.sin(blend * Math.PI);
+        this.graphics.fillStyle = `rgba(255,255,255,${flash * 0.72})`;
+        this.graphics.fillRect(0, 0, this.canvas.width, this.canvas.height);
+      }
       const total = model.duration(project);
+      const fadeDuration = Math.min(0.5, total / 4);
       const fade = Math.min(
-        project.intro === "fade" ? seconds / 0.5 : 1,
-        project.outro === "fade" ? (total - seconds) / 0.5 : 1,
+        project.intro === "fade" ? seconds / fadeDuration : 1,
+        project.outro === "fade" ? (total - seconds) / fadeDuration : 1,
       );
       if (fade < 1 && !(this.original && !this.recording)) {
         this.graphics.fillStyle = `rgba(17,16,21,${1 - model.clamp(fade, 0, 1)})`;
@@ -584,10 +830,13 @@
         this.sound.disconnect();
         this.sound = null;
       }
-      for (const player of this.players.values()) {
-        player.element.pause();
-        player.gain.gain.value = 0;
+      for (const source of this.originalSources) {
+        try {
+          source.stop();
+        } catch {}
+        source.disconnect();
       }
+      this.originalSources.clear();
       this.master.disconnect();
       if (this.recorder?.state === "recording") this.recorder.stop();
       if (reason) this.failure = reason;
@@ -605,7 +854,10 @@
       const total = model.duration(project);
       const from = model.clamp(start, 0, total - 0.001);
       await this.context.resume();
-      await this.render(project, from);
+      if (!this.recording) {
+        await this.prepare(project);
+        await this.render(project, from);
+      }
       if (this.closed || generation !== this.playGeneration) return;
       const audio = project.audio;
       const offset = model.clamp(
@@ -646,6 +898,7 @@
       }
       if (this.recording) this.master.connect(this.destination);
       else this.master.connect(this.context.destination);
+      this.scheduleOriginal(project, begin, from);
       if (loop || from < span) {
         this.sound.start(begin, offset + (loop ? from % span : from));
         this.sound.stop(
@@ -664,17 +917,19 @@
           )
             return;
           const time = Math.min(total, from + this.context.currentTime - begin);
+          if (time >= total) {
+            this.time = total;
+            this.onUpdate(total, total);
+            this.stop();
+            return;
+          }
           try {
-            await this.render(project, time, time < total);
+            await this.render(project, time, true);
           } catch (error) {
             this.stop(error);
             return;
           }
           if (!this.playing) return;
-          if (time >= total) {
-            this.stop();
-            return;
-          }
           this.animationFrame = requestAnimationFrame(tick);
         };
         this.animationFrame = requestAnimationFrame(tick);
@@ -686,6 +941,18 @@
       if (!root.MediaRecorder || !this.canvas.captureStream)
         throw new Error("Video export is unavailable in this browser.");
       if (!this.audio) throw new Error("Wait for the soundtrack to load.");
+      const source = project.audio.silent
+        ? "silent"
+        : project.audio.assetId || `bed:${project.audio.bed}`;
+      if (
+        source !== this.audioSource ||
+        (!project.audio.assetId &&
+          !project.audio.silent &&
+          !this.musicRights?.verified)
+      )
+        throw new Error(
+          "Reload the selected soundtrack and verify its rights before exporting.",
+        );
       const budget = model.exportBudget(project, !!root.deviceDelivery);
       if (!budget.fits)
         throw new Error(
@@ -698,6 +965,8 @@
       const generation = this.playGeneration;
       this.original = false;
       this.resize(project, true);
+      await this.context.resume();
+      await this.prepare(project);
       await this.render(project, 0);
       if (this.closed || generation !== this.playGeneration)
         throw this.failure || new Error("Export cancelled.");
@@ -783,15 +1052,21 @@
       this.audioGeneration++;
       this.renderGeneration++;
       for (const player of this.players.values()) {
-        player.source.disconnect();
-        player.gain.disconnect();
-        player.element.removeAttribute("src");
-        player.element.load();
+        player.input.dispose();
       }
       this.players.clear();
+      for (const input of this.decodingInputs) input.dispose();
+      this.decodingInputs.clear();
+      this.originalAudio.clear();
       if (this.context.state !== "closed") await this.context.close();
     }
   }
 
-  root.VibeStudio = { Renderer, drafts, validateOutput, mediaReady };
+  root.VibeStudio = {
+    Renderer,
+    drafts,
+    validateOutput,
+    mediaReady,
+    verifyMusic,
+  };
 })(globalThis);

@@ -78,6 +78,45 @@ async function analyze(el, signal) {
   warm /= size * frames;
   motion /= size * (frames - 1 || 1);
   vivid /= size * frames;
+  // Sharpness, an 8x8 luminance signature for duplicate detection and a
+  // contrast-weighted focus centre, all from the first sampled frame.
+  const gray = new Float32Array(size);
+  const first = samples[0];
+  for (let i = 0; i < size; i++)
+    gray[i] = (first[i * 4] + first[i * 4 + 1] + first[i * 4 + 2]) / 3;
+  let laplace = 0,
+    focusX = 0,
+    focusY = 0,
+    focusMass = 0;
+  for (let y = 1; y < 223; y++)
+    for (let x = 1; x < 223; x++) {
+      const j = y * 224 + x;
+      const edge = Math.abs(
+        4 * gray[j] - gray[j - 1] - gray[j + 1] - gray[j - 224] - gray[j + 224],
+      );
+      laplace += edge * edge;
+      if (edge > 12) {
+        focusX += x * edge;
+        focusY += y * edge;
+        focusMass += edge;
+      }
+    }
+  const sharpness = Math.sqrt(laplace / (222 * 222)) / 10;
+  const signature = [];
+  for (let by = 0; by < 8; by++)
+    for (let bx = 0; bx < 8; bx++) {
+      let sum = 0;
+      for (let y = 0; y < 28; y++)
+        for (let x = 0; x < 28; x++)
+          sum += gray[(by * 28 + y) * 224 + bx * 28 + x];
+      signature.push(Math.round(sum / 784));
+    }
+  const focus = focusMass
+    ? {
+        x: Number((focusX / focusMass / 224).toFixed(3)),
+        y: Number((focusY / focusMass / 224).toFixed(3)),
+      }
+    : { x: 0.5, y: 0.5 };
   let scene = "Uncertain",
     groups = [
       [
@@ -226,11 +265,21 @@ async function analyze(el, signal) {
     autoPace: pace,
     sceneChanges,
     suggestedStart: video && activity ? Math.max(0, activity.time - 1.5) : 0,
+    metrics: {
+      light: Number(lum.toFixed(1)),
+      warmth: Number(warm.toFixed(1)),
+      vividness: Number(vivid.toFixed(1)),
+      sharpness: Number(sharpness.toFixed(3)),
+      motion: Number(motion.toFixed(1)),
+    },
+    signature,
+    focus,
     evidence: [
       scene === "Color analysis only"
         ? "Scene model unavailable; using lighting and colour only"
         : `${scene === "Uncertain" ? "No confident scene group" : scene} · ${samples.length} classified frame${samples.length === 1 ? "" : "s"}`,
       `${warm > 10 ? "Warm" : warm < -10 ? "Cool" : "Neutral"} colours · ${lum < 90 ? "low" : lum > 155 ? "bright" : "soft"} light`,
+      `Detail ${sharpness < 0.3 ? "soft" : sharpness > 1.2 ? "crisp" : "moderate"} · focus near ${focus.x < 0.4 ? "left" : focus.x > 0.6 ? "right" : "centre"}${focus.y < 0.4 ? " top" : focus.y > 0.6 ? " bottom" : ""}`,
       video
         ? `${frames} sampled frames · ${motion.toFixed(1)} average frame variation · ${sceneChanges.length} possible scene changes`
         : `${pace} music pace suggested from visual cues`,

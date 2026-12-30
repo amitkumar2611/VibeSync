@@ -9,21 +9,23 @@
     <meta name="theme-color" content="#7039e6" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <script src="install.js" defer></script>
-    <title>VibeSync · Every moment deserves a soundtrack</title>
+    <title>VibeSync · You capture the moment. We create the magic.</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="studio.css" />
   </head>
   <body>
+    <a class="skip-link" href="#app">Skip to content</a>
     <header>
       <button class="brand" onclick="home()">
         <b><i data-lucide="audio-lines"></i></b>VibeSync
       </button>
       <nav>
-        <button onclick="go(0)"><i data-lucide="sparkles"></i>Discover</button
-        ><button onclick="go(1)"><i data-lucide="heart"></i>Saved</button
-        ><button onclick="go(2)"><i data-lucide="history"></i>History</button
+        <button onclick="go(0)"><i data-lucide="sparkles"></i>Create</button
+        ><button onclick="go(1)"><i data-lucide="music-2"></i>Music</button
+        ><button onclick="go(2)">
+          <i data-lucide="folder-open"></i>Projects</button
         ><button onclick="go(3)">
-          <i data-lucide="folder-open"></i>Projects
+          <i data-lucide="shield-check"></i>Compliance
         </button>
       </nav>
       <div class="tools">
@@ -43,16 +45,18 @@
       multiple
       accept="image/jpeg,image/png,image/webp,image/heic,image/heif,video/mp4,video/webm,video/quicktime"
     />
-    <main id="app"></main>
+    <main id="app" tabindex="-1"></main>
     <dialog id="modal"></dialog>
     <script src="lucide.min.js"></script>
     <script src="ort.wasm.min.js"></script>
     <script src="studio-vendor.js"></script>
     <script src="reel.js"></script>
+    <script src="director.js"></script>
     <script src="catalog.js"></script>
     <script src="vision.js"></script>
     <script src="studio.js"></script>
     <script src="editor.js"></script>
+    <script src="auto.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

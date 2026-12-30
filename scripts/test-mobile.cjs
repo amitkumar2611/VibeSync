@@ -77,11 +77,12 @@ async function run() {
       await p.click("#installApp");
       await p.click("#sendApp");
       await p.click("#installInfo button:first-child");
+      await p.getByRole("button", { name: "Music", exact: true }).click();
       await p.click(".example:nth-child(2)");
       await p.waitForSelector("article");
       assert.equal(await p.evaluate(() => current.mood), "Travel");
       assert.equal(await p.evaluate(() => current.scene), "Outdoor adventure");
-      await p.getByRole("button", { name: "Create Reel", exact: true }).click();
+      await p.getByRole("button", { name: "Open studio", exact: true }).click();
       await p.check("#rights");
       await p.fill("#seconds", "2");
       await p.click("#renderMix");
@@ -108,7 +109,56 @@ async function run() {
       if (platform === "android") {
         await p.evaluate(() => window.onBack());
         await p.waitForSelector("#modal", { state: "hidden" });
-      }
+      } else await p.keyboard.press("Escape");
+      await p.waitForSelector("#modal", { state: "hidden" });
+      // Autonomous creation hands the finished file to the same native bridge.
+      await p.getByRole("button", { name: "Create", exact: true }).click();
+      await p.check("#homeRights");
+      await p.getByRole("button", { name: "Live music" }).click();
+      await p.waitForSelector("#autoVideo", { timeout: 90000 });
+      await p.waitForSelector('#autoDelivery #downloadMix[href="#"]');
+      assert.match(
+        await p.innerText("#autoDelivery #downloadMix"),
+        platform === "ios" ? /Photos/ : /Movies/,
+      );
+      const before = await p.evaluate(() => window.testState.calls.length);
+      await p.click("#autoDelivery #downloadMix");
+      await p.click('#autoDelivery button:has-text("Instagram")');
+      const auto = await p.evaluate(() => window.testState);
+      assert.equal(auto.saved, true);
+      assert.equal(auto.calls.length, before + 1);
+      assert.deepEqual(auto.calls.at(-1).files, [
+        "file:///cache/exports/test.mp4",
+      ]);
+      assert.equal(
+        await p.evaluate(() => VibeAuto.session.output.review.passed),
+        true,
+      );
+      await p.evaluate(async () => {
+        window.originalNativeBegin = Capacitor.Plugins.StudioExport.begin;
+        Capacitor.Plugins.StudioExport.begin = async () => {
+          throw new Error("Fixture storage unavailable");
+        };
+        await deviceDelivery(
+          VibeAuto.session.output.file,
+          document.getElementById("autoDelivery"),
+        );
+      });
+      assert.match(
+        await p.locator("#shareStatus").innerText(),
+        /storage unavailable/,
+      );
+      assert.equal(await p.locator("#autoReset").isEnabled(), true);
+      assert.equal(await p.locator("#shareMix").isDisabled(), true);
+      assert.equal(await p.locator("#downloadMix").innerText(), "Retry save");
+      await p.evaluate(() => {
+        Capacitor.Plugins.StudioExport.begin = window.originalNativeBegin;
+      });
+      await p.click("#downloadMix");
+      await p.waitForFunction(() =>
+        /Save to/.test(document.getElementById("downloadMix").textContent),
+      );
+      assert.equal(await p.locator("#shareMix").isEnabled(), true);
       assert.deepEqual(errors, []);
       console.log(
         platform,

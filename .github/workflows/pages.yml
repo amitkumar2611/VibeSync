@@ -6,6 +6,8 @@ on:
     paths:
       - "public/**"
       - "notices/**"
+      - "compliance/**"
+      - "public/compliance.json"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -27,6 +29,15 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Enforce compliance gate
+        run: npm run compliance:gate
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Prepare website
@@ -34,6 +45,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/vibesync-site"
           cp -R public/. "$RUNNER_TEMP/vibesync-site/"
           cp -R notices "$RUNNER_TEMP/vibesync-site/notices"
+          if [ -f compliance/components.json ]; then mkdir -p "$RUNNER_TEMP/vibesync-site/compliance" && cp compliance/sbom.cdx.json compliance/components.json "$RUNNER_TEMP/vibesync-site/compliance/"; fi
           touch "$RUNNER_TEMP/vibesync-site/.nojekyll"
       - name: Upload website
         uses: actions/upload-pages-artifact@v3

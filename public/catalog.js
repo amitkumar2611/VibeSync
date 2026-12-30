@@ -42,11 +42,49 @@ const moods =
   );
 const languages = ["All languages", ...new Set(tracks.map((t) => t.lang))];
 const genres = ["All genres", ...new Set(tracks.map((t) => t.genre))];
+const indianLanguages = [
+  "Hindi",
+  "Telugu",
+  "Tamil",
+  "Kannada",
+  "Malayalam",
+  "Punjabi",
+  "Bengali",
+  "Marathi",
+];
+const songCollections = ["Indian", "Bollywood", "Regional", "All songs"];
+function inCollection(track, collection) {
+  if (collection === "All songs") return true;
+  if (collection === "Bollywood")
+    return track.lang === "Hindi" && track.genre === "Film";
+  if (collection === "Regional")
+    return track.lang !== "Hindi" && indianLanguages.includes(track.lang);
+  return collection === "Indian" && indianLanguages.includes(track.lang);
+}
+const searchMetadata = tracks.map((track) =>
+  [
+    track.title,
+    track.artist,
+    track.album,
+    track.lang,
+    track.genre,
+    track.tags,
+    ...songCollections.filter(
+      (collection) =>
+        collection !== "All songs" && inCollection(track, collection),
+    ),
+  ]
+    .join(" ")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase(),
+);
 function searchTracks(query) {
   const words = String(query)
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
+    .replace(/\b(?:ballywood|bolly)\b/g, "bollywood")
     .split(/\s+/)
     .filter(
       (word) =>
@@ -63,21 +101,24 @@ function searchTracks(query) {
         ].includes(word),
     );
   if (!words.length) return [];
-  return tracks.filter((track) => {
-    const metadata = [
-      track.title,
-      track.artist,
-      track.album,
-      track.lang,
-      track.genre,
-      track.tags,
-    ]
-      .join(" ")
-      .normalize("NFKD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase();
-    return words.every((word) => metadata.includes(word));
-  });
+  return tracks.filter((track, index) =>
+    words.every((word) => searchMetadata[index].includes(word)),
+  );
+}
+function browseTracks({
+  collection = "Indian",
+  language = "All languages",
+  query = "",
+} = {}) {
+  const matching = String(query).trim()
+    ? new Set(searchTracks(query).map((track) => track.id))
+    : null;
+  return tracks.filter(
+    (track) =>
+      inCollection(track, collection) &&
+      (language === "All languages" || track.lang === language) &&
+      (!matching || matching.has(track.id)),
+  );
 }
 function rank(mood, lang, genre, saved, pace, query = "") {
   const related = {
@@ -157,19 +198,19 @@ function rank(mood, lang, genre, saved, pace, query = "") {
 const beds = [
   [
     "Quiet water",
-    "Piano & flute",
+    "Synthesized keys",
     "Gentle",
     "Peaceful Relaxing Classic Emotional",
   ],
   [
     "Afterglow",
-    "Guitar & strings",
+    "Warm plucks & pads",
     "Gentle",
     "Dreamy Romantic Family Emotional",
   ],
-  ["Open road", "Indie guitar & drums", "Medium", "Travel Family"],
-  ["Dance lights", "Electronic percussion", "Fast", "Energetic Party"],
-  ["Midnight", "Synth & strings", "Medium", "Cinematic Classic Emotional"],
+  ["Open road", "Plucks, bass & drums", "Medium", "Travel Family"],
+  ["Dance lights", "Synth & percussion", "Fast", "Energetic Party"],
+  ["Midnight", "Ambient keys & pads", "Medium", "Cinematic Classic Emotional"],
 ];
 function background(item) {
   if (item.track != null) return item.track;

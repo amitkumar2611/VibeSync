@@ -52,10 +52,15 @@ let saved = trackPreference("saved"),
   analysisController,
   epoch = 0,
   page = 0,
+  listKind = "saved",
   pendingReel = false,
+  pendingAuto = false,
   lang = languages.find((v) => v === getPreference("language")) || languages[0],
   genre = genres.find((v) => v === getPreference("genre")) || genres[0],
-  platform = "Instagram Reel";
+  platform =
+    VibeDirector.platforms.find((v) => v === getPreference("platform")) ||
+    "Instagram Reel",
+  occasion = "Not specified";
 const options = (items, v) =>
   items
     .map((x) => `<option ${v === x ? "selected" : ""}>${x}</option>`)
@@ -67,13 +72,45 @@ if (getPreference("dark") === "true") {
 }
 function nav(n) {
   page = n;
-  document
-    .querySelectorAll("nav button")
-    .forEach((b, i) => b.classList.toggle("active", i === n));
+  if (
+    n !== 1 &&
+    new URLSearchParams(location.hash.slice(1)).get("view") === "music"
+  )
+    history.replaceState(null, "", location.pathname + location.search);
+  document.querySelectorAll("nav button").forEach((button, index) => {
+    button.classList.toggle("active", index === n);
+    button.setAttribute("aria-current", index === n ? "page" : "false");
+  });
+}
+async function showCompliance() {
+  nav(3);
+  app.innerHTML =
+    '<div class="wrap wide compliance-view"><div class="project-heading"><h1>Compliance</h1><span class="compliance-disclaimer">Read-only release status</span></div><p>License, dependency, vulnerability, music, and asset findings. This dashboard does not provide legal advice or guarantee infringement-free use.</p><div id="complianceContent" aria-live="polite">Loading compliance inventory…</div></div>';
+  const container = document.getElementById("complianceContent");
+  try {
+    let report = window.VibeCompliance;
+    if (!report) {
+      const response = await fetch("compliance.json", { cache: "no-store" });
+      if (!response.ok)
+        throw new Error("The compliance inventory is unavailable.");
+      report = await response.json();
+    }
+    if (!container.isConnected) return;
+    const statusClass = (status) =>
+      status === "Approved"
+        ? "approved"
+        : status === "Restricted" || status === "Incompatible"
+          ? "blocked"
+          : "review";
+    container.innerHTML = `<section class="compliance-summary"><b class="compliance-decision ${report.decision === "APPROVED" ? "approved" : "review"}">${reelEscape(report.decision)}</b><div><strong>${report.summary.approved}</strong><small>Approved</small></div><div><strong>${report.summary.reviewRequired}</strong><small>Review required</small></div><div><strong>${report.summary.restrictedOrIncompatible}</strong><small>Restricted or incompatible</small></div></section><h2>Component status</h2><div class="compliance-list">${report.components.map((component) => `<article class="compliance-row"><div><strong>${reelEscape(component.name)}</strong><small>${reelEscape(component.version)} · ${reelEscape(component.type)}</small></div><div><b class="${statusClass(component.status)}">${reelEscape(component.status)}</b><small>${reelEscape(component.license)}</small></div><p>${reelEscape(component.commercialUse)}</p></article>`).join("")}</div><p class="compliance-legal">No component can be represented as copyrighted-free, legally immune, or guaranteed not to face objections. Obtain professional legal review before commercial release.</p>`;
+  } catch (error) {
+    if (container.isConnected) container.textContent = error.message;
+  }
 }
 function clearMedia() {
   epoch++;
   analysisController?.abort();
+  VibeAuto.dispose();
   for (let item of batch) {
     item.el.pause?.();
     item.el.removeAttribute("src");
@@ -84,55 +121,203 @@ function clearMedia() {
   current = null;
   files.value = "";
 }
+function setCurrent(item) {
+  current = item;
+}
+function startUpload(auto) {
+  pendingAuto = !!auto;
+  pendingReel = false;
+  files.click();
+}
+function setRights(checked) {
+  VibeAuto.setRights(checked);
+}
+function setLearning(checked) {
+  VibeAuto.preferences().setConsent(checked);
+}
+function selectedPlatformSong() {
+  const value = getPreference("selectedPlatformSong");
+  return /^\d+$/.test(value || "") &&
+    tracks.some((track) => track.id === Number(value))
+    ? Number(value)
+    : null;
+}
+function selectPlatformSong(id) {
+  const track = tracks.find((entry) => entry.id === id);
+  if (!track) return;
+  setPreference("selectedPlatformSong", String(id));
+  VibeAuto.selectSong(id);
+}
+let musicFilters = {
+  collection: "Indian",
+  language: "All languages",
+  query: "",
+};
+function browseMusic(initial = null, error = "") {
+  current?.el.pause?.();
+  document.getElementById("listen")?.pause();
+  VibeAuto.suspend();
+  nav(1);
+  if (initial)
+    musicFilters = {
+      collection: songCollections.includes(initial.collection)
+        ? initial.collection
+        : "Indian",
+      language: languages.includes(initial.language)
+        ? initial.language
+        : "All languages",
+      query: String(initial.query || "").slice(0, 200),
+    };
+  app.innerHTML = `<div class="wrap wide music-library"><div class="project-heading"><h1>Music</h1><div class="row"><button class="soft icon-button" aria-label="Match media" title="Match music to photos or videos" onclick="startUpload(false)">${icon("upload")}</button><button class="soft icon-button" aria-label="Open studio" title="Open the Reel Studio" onclick="createReel()">${icon("clapperboard")}</button><button class="soft icon-button" aria-label="Saved songs" title="Saved songs" onclick="showList('saved')">${icon("heart")}</button><button class="soft icon-button" aria-label="History" title="Song history" onclick="showList('recent')">${icon("history")}</button></div></div>
+    ${error ? `<p role="alert">${reelEscape(error)}</p>` : ""}
+    <div class="music-collections" role="group" aria-label="Song collection">${songCollections.map((collection) => `<button class="soft" data-collection="${collection}" aria-pressed="${collection === musicFilters.collection}">${reelEscape(collection)} <span>${browseTracks({ collection }).length}</span></button>`).join("")}</div>
+    <div class="music-filters"><label>Search songs<input id="catalogSearch" type="search" maxlength="200" autocomplete="off" placeholder="Bollywood, Ilahi, Arijit Singh…" value="${reelEscape(musicFilters.query)}"></label><label>Song language<select id="catalogLanguage">${options(languages, musicFilters.language)}</select></label><button id="catalogReset" class="soft">Reset</button></div>
+    <p id="catalogSelection" class="music-selection" role="status"></p><p class="music-notice">Commercial songs: official listening links and platform-only selection. Recordings are not included in VibeSync exports.</p><p id="catalogCount" class="auto-fine" role="status"></p><div id="catalogSongs" class="catalog-songs"></div>
+    <details class="music-match" open><summary>Media matching</summary>${current ? `<button class="soft" onclick="show(current)">Current media match</button>` : ""}<div class="examples">${["Sunset", "Peaks", "Live", "City"].map((name, index) => `<button class="example" style="--pic:url(${name}.jpg)" onclick="loadMedia(['${name}.jpg'])">${["Golden hour", "Adventure", "Live music", "City life"][index]} ${icon("arrow-up-right")}</button>`).join("")}</div></details></div>`;
+  const render = () => {
+    const found = browseTracks(musicFilters);
+    const selected = selectedPlatformSong();
+    const chosen = tracks.find((track) => track.id === selected);
+    document.getElementById("catalogSelection").textContent = chosen
+      ? `Selected for platform music: ${chosen.title} · ${chosen.artist}`
+      : "";
+    document.getElementById("catalogCount").textContent =
+      `${found.length} songs · ${musicFilters.collection} collection`;
+    document.getElementById("catalogSongs").innerHTML = found.length
+      ? found
+          .map(
+            (track) =>
+              `<div class="catalog-entry" data-catalog-id="${track.id}">${card(track, true)}<button class="soft catalog-choose" data-catalog-song="${track.id}" aria-pressed="${track.id === selected}" aria-label="${track.id === selected ? "Selected for platform" : "Choose for platform"}: ${reelEscape(track.title)}">${icon(track.id === selected ? "check" : "plus")} ${track.id === selected ? "Selected for platform" : "Choose for platform"}</button></div>`,
+          )
+          .join("")
+      : '<p role="status">No matching songs. Change the collection, language or search.</p>';
+    app.querySelectorAll("[data-catalog-song]").forEach((button) => {
+      button.onclick = () => {
+        const id = Number(button.dataset.catalogSong);
+        selectPlatformSong(id);
+        render();
+        document
+          .querySelector(`[data-catalog-song="${id}"]`)
+          ?.focus({ preventScroll: true });
+      };
+    });
+    app
+      .querySelectorAll("[data-collection]")
+      .forEach((button) =>
+        button.setAttribute(
+          "aria-pressed",
+          button.dataset.collection === musicFilters.collection,
+        ),
+      );
+    const route = new URLSearchParams({
+      view: "music",
+      collection: musicFilters.collection,
+      language: musicFilters.language,
+    });
+    if (musicFilters.query) route.set("query", musicFilters.query);
+    history.replaceState(
+      null,
+      "",
+      `${location.pathname}${location.search}#${route}`,
+    );
+    draw();
+  };
+  app.querySelectorAll("[data-collection]").forEach((button) => {
+    button.onclick = () => {
+      musicFilters.collection = button.dataset.collection;
+      musicFilters.language = "All languages";
+      document.getElementById("catalogLanguage").value = musicFilters.language;
+      render();
+    };
+  });
+  document.getElementById("catalogSearch").oninput = (event) => {
+    musicFilters.query = event.target.value;
+    render();
+  };
+  document.getElementById("catalogLanguage").onchange = (event) => {
+    musicFilters.language = event.target.value;
+    render();
+  };
+  document.getElementById("catalogReset").onclick = () =>
+    browseMusic({ collection: "Indian" });
+  render();
+  window.scrollTo(0, 0);
+}
 function home(error = "") {
   clearMedia();
   nav(0);
-  let bars = Array.from(
-    { length: 40 },
-    (_, i) =>
-      `<i style="height:${8 + Math.sin(i * 0.08) ** 2 * (22 + 130 * Math.sin(i * 0.32) ** 4 + 42 * Math.cos(i * 1.2) ** 2)}px"></i>`,
-  ).join("");
-  app.innerHTML = `<h1>Every moment deserves<br><em>a soundtrack.</em></h1>
- <div class=wrap><div class=wave>${bars}</div><div class="wave r">${bars}</div>
- <div class=drop><div class=inside onclick="pendingReel=false;files.click()">
- <div class=art><img src=Peaks.jpg alt=""><span class=tile>${icon("music-2")}</span><img src=Beach.jpg alt=""></div>
- <h2>${window.deviceDelivery ? "Choose photos or videos" : "Drop your photos or videos here"}</h2><div class=muted>${reelEscape(error || "Select one or multiple files to get started")}</div>
- <button class=primary>${icon("upload")} Upload media</button><small>JPG, PNG, WebP, MP4, MOV, WebM · Up to 100 MB each</small></div></div>
- <small class=privacy>${icon("lock-keyhole")} Your media stays private and is processed on this device.</small><div class="home-actions"><button class="primary" onclick="createReel()">${icon("clapperboard")} Create Reel</button><button class="soft" onclick="pendingReel=false;files.click()">${icon("music-2")} Find music</button></div>
- <h2 class=section>Try a sample</h2><div class=examples>${["Sunset", "Peaks", "Live", "City"].map((x, i) => `<button class=example style="--pic:url(${x}.jpg)" onclick="loadMedia(['${x}.jpg'])">${["Golden hour", "Adventure", "Live music", "City life"][i]} ${icon("arrow-up-right")}</button>`).join("")}</div><div class="recent-heading"><h2>Recent projects</h2><button onclick="go(3)">View all ${icon("arrow-right")}</button></div><div id="recentProjects" class="project-list"></div></div>`;
+  const preferences = VibeAuto.preferences();
+  app.innerHTML = `<h1 class="auto-heading">Create a Reel</h1>
+ <div class=wrap><ol class="auto-steps"><li class="active">${icon("upload")} Upload your moments</li><li>${icon("sparkles")} VibeSync creates automatically</li><li>${icon("share-2")} Download or share</li></ol>
+ <div class=drop><div class=inside>
+ <div class=art><img src=Peaks.jpg alt=""><span class=tile>${icon("clapperboard")}</span><img src=Beach.jpg alt=""></div>
+ <h2>${window.deviceDelivery ? "Choose photos or videos" : "Drop photos or videos here"}</h2><div class=muted role="status">${reelEscape(error || "Photos, videos, or a mix")}</div>
+ <button class=primary id="uploadMedia" onclick="startUpload(true)">${icon("upload")} Upload and create</button><small>JPG, PNG, WebP, MP4, MOV, WebM · up to 12 files, 100 MB each</small></div></div>
+ <div class="auto-options"><label>Destination<select id="homePlatform" aria-label="Destination" onchange="platform=this.value;setPreference('platform',platform)">${options(VibeDirector.platforms, platform)}</select></label><label>Occasion (optional)<select id="homeOccasion" aria-label="Occasion" onchange="occasion=this.value">${options(["Not specified", "Family gathering", "Friends", "Romantic", "Wedding", "Birthday", "Festival", "Fitness", "Food", "Pets"], occasion)}</select></label></div>
+ <div class="auto-consent"><label><input id="homeRights" type="checkbox" ${VibeAuto.rights ? "checked" : ""} onchange="setRights(this.checked)"> I have permission to edit and share the media I upload and the music I select.</label><label><input id="homeLearn" type="checkbox" ${preferences.consent ? "checked" : ""} onchange="setLearning(this.checked)"> Remember my style and music choices on this device. Photos and videos are never stored for this.</label></div>
+ <small class=privacy>${icon("lock-keyhole")} Analysis, music selection, enhancement, editing and rendering all happen on this device. Nothing is uploaded.</small>
+ <h2 class=section>Try a sample</h2><div class=examples>${[
+   ["Golden hour", ["Sunset.jpg", "Beach.jpg"], "Sunset"],
+   ["Adventure", ["Peaks.jpg", "Beach.jpg", "City.jpg"], "Peaks"],
+   ["Live music", ["Live.jpg"], "Live"],
+   ["City life", ["City.jpg", "Peaks.jpg"], "City"],
+ ]
+   .map(
+     ([label, items, picture]) =>
+       `<button class="auto-sample" style="--pic:url(${picture}.jpg)" onclick="pendingAuto=true;loadMedia(${JSON.stringify(items).replaceAll('"', "'")})">${label} ${icon("wand-sparkles")}</button>`,
+   )
+   .join(
+     "",
+   )}</div><div class="recent-heading"><h2>Recent projects</h2><button onclick="go(2)">View all ${icon("arrow-right")}</button></div><div id="recentProjects" class="project-list"></div>
+ <p class="auto-manual">Prefer manual control? <button class=soft onclick="go(1)">${icon("music-2")} Find music and open the studio</button></p></div>`;
   draw();
   renderProjects(document.getElementById("recentProjects"), true);
 }
-files.onchange = () => loadMedia([...files.files]);
+function musicHome(error = "") {
+  clearMedia();
+  browseMusic(null, error);
+}
+files.onchange = () => {
+  if (page === 0 && !pendingReel) pendingAuto = true;
+  loadMedia([...files.files]);
+};
 files.oncancel = () => {
   pendingReel = false;
+  pendingAuto = false;
 };
 document.ondragover = (e) => {
+  if (!Array.from(e.dataTransfer?.types || []).includes("Files")) return;
   e.preventDefault();
   document.querySelector(".inside")?.classList.add("over");
 };
 document.ondragleave = () =>
   document.querySelector(".inside")?.classList.remove("over");
 document.ondrop = (e) => {
+  if (!Array.from(e.dataTransfer?.types || []).includes("Files")) return;
   e.preventDefault();
   if (modal.open) return;
+  pendingAuto = page === 0;
   loadMedia([...e.dataTransfer.files]);
 };
 async function loadMedia(items, draft) {
   const openEditor = pendingReel || !!draft;
+  const autoCreate = pendingAuto && !draft;
+  const fail = (message) => (autoCreate ? home(message) : musicHome(message));
   pendingReel = false;
+  pendingAuto = false;
   clearMedia();
-  nav(0);
+  nav(autoCreate ? 0 : 1);
   analysisController = new AbortController();
   const signal = analysisController.signal;
   let token = epoch;
-  if (!items.length || items.length > 12) return home("Choose 1–12 files.");
+  if (!items.length || items.length > 12) return fail("Choose 1–12 files.");
   if (items.reduce((total, item) => total + (item.size || 0), 0) > 300000000)
-    return home("Keep the combined media selection under 300 MB.");
+    return fail("Keep the combined media selection under 300 MB.");
   try {
     for (const [index, file] of items.entries()) {
       if (token !== epoch) return;
-      app.innerHTML = `<h2>Analyzing media · ${batch.length + 1} of ${items.length}</h2><p>Checking the scene, light and color…</p><button class=soft onclick="home()">Cancel</button>`;
+      app.innerHTML = `<div class="wrap auto-view">${autoCreate ? `<ol class="auto-steps"><li class="done">${icon("check")} Upload</li><li class="active">${icon("sparkles")} Create automatically</li><li>${icon("share-2")} Download or share</li></ol>` : ""}<h2>${autoCreate ? "Understanding your moments" : "Analyzing media"} · ${batch.length + 1} of ${items.length}</h2><p>Checking the scene, light, colour, detail and movement…</p><button class=soft onclick="${autoCreate ? "home()" : "musicHome()"}">Cancel</button></div>`;
+      draw();
       const sample = typeof file === "string";
       if (
         !sample &&
@@ -141,7 +326,7 @@ async function loadMedia(items, draft) {
         ) ||
           file.size > 1e8)
       )
-        return home("Unsupported file type or file over 100 MB.");
+        return fail("Unsupported file type or file over 100 MB.");
       let video = !sample && file.type.startsWith("video"),
         el = document.createElement(video ? "video" : "img"),
         url = sample
@@ -154,6 +339,7 @@ async function loadMedia(items, draft) {
         file: sample ? null : file,
         name: sample ? file.replace(/\.jpg$/i, "") : file.name,
         id: draft?.media[index]?.id || VibeReel.id(),
+        captured: sample ? index : file.lastModified,
       };
       batch.push(item);
       el.controls = true;
@@ -177,45 +363,70 @@ async function loadMedia(items, draft) {
       );
     }
     if (token === epoch) {
+      if (autoCreate) {
+        current = batch[0];
+        await VibeAuto.start(batch, {
+          platform,
+          occasion,
+          platformSong: selectedPlatformSong(),
+        });
+        return;
+      }
       show(batch[0]);
       if (openEditor) await edit(draft?.project, draft?.audioFile);
     }
   } catch (e) {
     if (e.name !== "AbortError") console.warn(e);
     if (token === epoch)
-      home("Could not decode this media. Try a JPEG or H.264 MP4.");
+      fail("Could not decode this media. Try a JPEG or H.264 MP4.");
   }
 }
 function go(n) {
-  if (!n) return current ? show(current) : home();
-  if (batch.length && !current) clearMedia();
+  if (!n) {
+    if (new URLSearchParams(location.hash.slice(1)).get("view") === "music")
+      history.replaceState(null, "", location.pathname + location.search);
+    current?.el.pause?.();
+    if (VibeAuto.resume()) return;
+    return home();
+  }
+  if (!current && batch.length) clearMedia();
   current?.el.pause?.();
-  if (n === 3) return showProjects();
-  nav(n);
-  let ids = n === 1 ? saved : recent;
-  app.innerHTML = `<div class=wrap><h1>${n === 1 ? "Saved" : "History"}</h1><p>${n === 1 ? "Tracks you’ve liked" : "Recent top matches"} on this device</p>${ids.length ? ids.map((i) => card(tracks[i])).join("") : "<p>No songs here yet.</p>"}<button class=soft onclick="go(0)">Back to Discover</button> ${ids.length ? '<button onclick="clearList()">Clear list</button>' : ""}</div>`;
+  if (VibeAuto.session?.output) VibeAuto.suspend();
+  else VibeAuto.dispose();
+  if (n === 1) return browseMusic();
+  if (n === 2) return showProjects();
+  if (n === 3) return showCompliance();
+}
+function showList(kind) {
+  current?.el.pause?.();
+  if (VibeAuto.session?.output) VibeAuto.suspend();
+  else if (!current && batch.length) clearMedia();
+  nav(1);
+  listKind = kind;
+  let ids = kind === "saved" ? saved : recent;
+  app.innerHTML = `<div class=wrap id="songList"><h1>${kind === "saved" ? "Saved" : "History"}</h1><p>${kind === "saved" ? "Tracks you’ve liked" : "Recent top matches"} on this device</p>${ids.length ? ids.map((i) => card(tracks[i])).join("") : "<p>No songs here yet.</p>"}<button class=soft onclick="go(1)">Back to Music</button> ${ids.length ? '<button onclick="clearList()">Clear list</button>' : ""}</div>`;
   draw();
 }
 function clearList() {
-  if (page === 1) {
+  if (listKind === "saved") {
     saved = [];
     removePreference("saved");
   } else {
     recent = [];
     removePreference("recent");
   }
-  go(page);
+  showList(listKind);
 }
 function like(i, b) {
   saved = saved.includes(i) ? saved.filter((j) => j !== i) : [i, ...saved];
   setPreference("saved", JSON.stringify(saved));
-  if (page === 1) go(page);
+  if (b.closest("#songList")) showList(listKind);
   else b.querySelector("svg").classList.toggle("saved");
 }
-function card(t) {
+function card(t, concise = false) {
   let q = encodeURIComponent(t.title + " " + t.artist + " " + t.album);
   return `<article class=card><div class=track><div style="text-align:left"><strong>${t.title}</strong><small>${t.artist} · ${t.album}</small></div>${t.score ? `<b class=soft style="padding:6px;border-radius:8px">${t.direct || t.adjacent ? "Fit " + t.score : "Found"}</b>` : ""}<button aria-label="Toggle saved" onclick="like(${t.id},this)"><i class="${saved.includes(t.id) ? "saved" : ""}" data-lucide=heart></i></button></div>
- <p>${t.lang} · ${t.genre} · ${t.tags.split(" ").join(" / ")}${t.score ? "<br>" + ((t.direct ? "Matches " + current.mood : t.adjacent ? "Related mood · " + t.adjacent : "Catalog search match") + " · " + t.speed + " pace" + (t.speed === current.pace ? " matches your edit" : "") + (t.favorite ? " · Saved artist" : "")) : ""}</p>
+ <p>${t.lang} · ${t.genre} · ${t.tags.split(" ").join(" / ")}${concise ? "" : "<br>Copyright-protected metadata only · no recording or export rights granted"}${t.score ? "<br>" + ((t.direct ? "Matches " + current.mood : t.adjacent ? "Related mood · " + t.adjacent : "Catalog search match") + " · " + t.speed + " pace" + (t.speed === current.pace ? " matches your edit" : "") + (t.favorite ? " · Saved artist" : "")) : ""}</p>
  <div class=row>${[
    ["Spotify", "https://open.spotify.com/search/"],
    ["Apple Music", "https://music.apple.com/us/search?term="],
@@ -228,10 +439,10 @@ function card(t) {
    .join("")}</div></article>`;
 }
 function show(item) {
-  nav(0);
+  nav(1);
   current?.el.pause?.();
   current = item;
-  app.innerHTML = `<div class="wrap wide"><div class=row style="margin-bottom:18px"><button class=soft onclick="home()">${icon("arrow-left")} Remove media</button>${batch.length > 1 ? batch.map((t, i) => `<button class="${t === item ? "active" : ""}" onclick="show(batch[${i}])">${i + 1}</button>`).join("") : ""}</div>
+  app.innerHTML = `<div class="wrap wide"><div class=row style="margin-bottom:18px"><button class=soft onclick="musicHome()">${icon("arrow-left")} Remove media</button>${batch.length > 1 ? batch.map((t, i) => `<button class="${t === item ? "active" : ""}" onclick="show(batch[${i}])">${i + 1}</button>`).join("") : ""}</div>
  <div class=grid><section class=card><div id=viewer></div><h2>Visual analysis</h2><p>Scene estimate · ${reelEscape(item.scene)}<br>${reelEscape(item.tone)}</p><details class="analysis-evidence"><summary>Analysis evidence</summary>${(item.evidence || []).map((line) => `<small>${reelEscape(line)}</small>`).join("")}</details>
  <label>Mood <select onchange="current.mood=this.value;current.track=null;current.search='';refresh()">${options(moods, item.mood)}</select></label>
  <label>Occasion (optional)<select aria-label="Occasion" onchange="setOccasion(this.value)">${options(["Not specified", "Family gathering", "Friends", "Romantic", "Wedding", "Birthday", "Festival", "Fitness", "Food", "Pets"], item.occasion || "Not specified")}</select></label>
@@ -240,8 +451,8 @@ function show(item) {
 <h2>Background music</h2><small id=why></small>
 <select class=full id=bedChoice aria-label="Background music" onchange="current.track=this.selectedIndex;updateBed()">${options(beds.map((b) => b[0] + " · " + b[1]))}</select>
 <audio controls preload=none id=listen></audio>
-<select aria-label=Platform class=full onchange="platform=this.value;caption()">${options(["Instagram Reel", "Instagram Story", "Instagram Post", "Facebook Reel", "Facebook Story", "WhatsApp Status", "YouTube Shorts", "Snapchat", "TikTok"], platform)}</select>
- <p id=tip></p><button class="primary full" onclick="edit()">${icon("clapperboard")} Create Reel</button>
+<select aria-label=Platform class=full onchange="platform=this.value;setPreference('platform',platform);caption()">${options(VibeDirector.platforms, platform)}</select>
+ <p id=tip></p><button class="primary full" onclick="VibeAuto.start(batch,{platform,occasion:current.occasion,bed:current.track,platformSong:selectedPlatformSong()})">${icon("wand-sparkles")} Create automatically</button><button class="soft full" onclick="edit()">${icon("clapperboard")} Open studio</button>
  <h2>Caption studio</h2><select id=styleChoice aria-label="Caption style" onchange="caption()">${options(["Cinematic", "Minimal", "Professional", "Emotional", "Humorous", "Romantic"])}</select>
  <input class=full id=place aria-label="Location" placeholder="Location (optional)" oninput="caption()"><textarea rows=5 id=copyText aria-label="Caption"></textarea><button onclick="copyCaption(this)">${icon("copy")} Copy caption</button></section>
  <section><h2 style="margin-top:0">Your soundtrack</h2><form onsubmit="ask(event)"><input id=query aria-label="Music search" placeholder="Title, artist, album, language or mood…" value="${reelEscape(item.search || "")}"><button class=soft>Ask ${icon("sparkles")}</button></form>
@@ -268,7 +479,7 @@ function setOccasion(value) {
       Festival: "Party",
       Fitness: "Energetic",
       Food: "Relaxing",
-      Pets: "Family",
+      Pets: "Relaxing",
     }[value] || current.autoMood;
   current.track = null;
   current.search = "";
@@ -378,7 +589,10 @@ async function copyCaption(b) {
     b.textContent = "Select and copy";
   }
 }
-home();
+const musicRoute = new URLSearchParams(location.hash.slice(1));
+if (musicRoute.get("view") === "music")
+  browseMusic(Object.fromEntries(musicRoute));
+else home();
 
 function updateBed() {
   const i = background(current);

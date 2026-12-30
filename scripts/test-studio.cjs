@@ -11,6 +11,7 @@ const root = path.resolve(__dirname, "..");
 const publicRoot = path.join(root, "public");
 const work = fs.mkdtempSync(path.join(os.tmpdir(), "vibesync-studio-"));
 const videoFile = path.join(work, "trip.webm");
+const aacVideoFile = path.join(work, "trip.mp4");
 const audioFile = path.join(work, "music.wav");
 execFileSync("ffmpeg", [
   "-nostdin",
@@ -31,6 +32,20 @@ execFileSync("ffmpeg", [
   "-c:a",
   "libopus",
   videoFile,
+]);
+execFileSync("ffmpeg", [
+  "-nostdin",
+  "-loglevel",
+  "error",
+  "-i",
+  videoFile,
+  "-c:v",
+  "libx264",
+  "-pix_fmt",
+  "yuv420p",
+  "-c:a",
+  "aac",
+  aacVideoFile,
 ]);
 execFileSync("ffmpeg", [
   "-nostdin",
@@ -77,6 +92,16 @@ const server = http.createServer((request, response) => {
   fs.createReadStream(file).pipe(response);
 });
 
+async function waitForCreation(page) {
+  await page.waitForFunction(
+    () =>
+      !!document.getElementById("autoVideo") ||
+      !!document.querySelector(".auto-error"),
+    null,
+    { timeout: 120000 },
+  );
+}
+
 async function main() {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const base = `http://127.0.0.1:${server.address().port}/`;
@@ -88,7 +113,580 @@ async function main() {
         (fs.existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined),
   });
   const results = [];
+  let checkpoint = "initialization";
+  const checking = (name) => {
+    checkpoint = name;
+    console.log(`Checking ${name}`);
+  };
+  const watchdog = setTimeout(() => {
+    console.error(
+      `Studio validation exceeded its time budget during ${checkpoint}`,
+    );
+    browser.close().catch(() => {});
+  }, 8 * 60000);
   try {
+    if (!process.env.STUDIO_CHECK || process.env.STUDIO_CHECK === "catalog") {
+      checking("Indian and Bollywood catalog");
+      for (const width of [1440, 390]) {
+        const context = await browser.newContext({
+          viewport: { width, height: 960 },
+          serviceWorkers: "block",
+        });
+        const page = await context.newPage();
+        const errors = [];
+        const external = [];
+        page.on("pageerror", (error) => errors.push(error.message));
+        await page.addInitScript(
+          (dark) => localStorage.setItem("dark", String(dark)),
+          width < 500,
+        );
+        await page.route("**/*", (route) => {
+          const url = route.request().url();
+          if (/^https?:/.test(url) && !url.startsWith(base)) {
+            external.push(url);
+            return route.abort();
+          }
+          return route.continue();
+        });
+        await page.goto(base);
+        await page.getByRole("button", { name: "Music", exact: true }).click();
+        assert.equal(await page.locator("[data-catalog-id]").count(), 21);
+        assert.equal(await page.evaluate(() => batch.length), 0);
+        await page.locator('[data-collection="Bollywood"]').click();
+        assert.equal(await page.locator("[data-catalog-id]").count(), 6);
+        assert.match(await page.locator("#catalogSongs").innerText(), /Ilahi/);
+        await page.fill("#catalogSearch", "ballywood Arijit");
+        assert.equal(await page.locator("[data-catalog-id]").count(), 1);
+        await page
+          .getByRole("button", {
+            name: "Choose for platform: Ilahi",
+            exact: true,
+          })
+          .click();
+        assert.equal(await page.evaluate(() => selectedPlatformSong()), 10);
+        await page.reload();
+        assert.equal(
+          await page.locator("#catalogSearch").inputValue(),
+          "ballywood Arijit",
+        );
+        assert.equal(await page.locator("[data-catalog-id]").count(), 1);
+        assert.match(
+          await page.locator("#catalogSelection").innerText(),
+          /Ilahi/,
+        );
+        await page.click("#catalogReset");
+        await page.locator('[data-collection="Regional"]').click();
+        await page.selectOption("#catalogLanguage", "Telugu");
+        assert.equal(await page.locator("[data-catalog-id]").count(), 3);
+        assert.match(
+          await page.locator("#catalogSongs").innerText(),
+          /Naatu Naatu/,
+        );
+        await page.fill("#catalogSearch", "not-in-the-catalog-7319");
+        assert.equal(await page.locator("[data-catalog-id]").count(), 0);
+        assert.match(
+          await page.locator("#catalogSongs").innerText(),
+          /No matching songs/,
+        );
+        await page.click("#catalogReset");
+        const accessibility = await new AxeBuilder({ page })
+          .include("#app")
+          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+          .analyze();
+        assert.deepEqual(
+          accessibility.violations.map((violation) => ({
+            id: violation.id,
+            targets: violation.nodes.map((node) => node.target),
+          })),
+          [],
+        );
+        assert.equal(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+          true,
+        );
+        await page.locator('[data-collection="Bollywood"]').click();
+        await page.screenshot({
+          path: path.join(work, `bollywood-${width}.png`),
+          fullPage: true,
+        });
+        assert.deepEqual(errors, []);
+        assert.deepEqual(external, []);
+        results.push({
+          catalogWidth: width,
+          indian: 21,
+          bollywood: 6,
+          regional: 15,
+          directAccess: true,
+          reloadPreserved: true,
+          accessibilityViolations: 0,
+        });
+        await context.close();
+      }
+      if (process.env.STUDIO_CHECK === "catalog") {
+        console.log(JSON.stringify({ evidence: work, results }, null, 2));
+        return;
+      }
+    }
+    if (!process.env.STUDIO_CHECK || process.env.STUDIO_CHECK === "audio") {
+      checking("original source audio");
+      for (const input of [videoFile, aacVideoFile]) {
+        const context = await browser.newContext({ serviceWorkers: "block" });
+        const page = await context.newPage();
+        await page.goto(base);
+        await page.getByRole("button", { name: "Music", exact: true }).click();
+        const chooser = page.waitForEvent("filechooser");
+        await page
+          .getByRole("button", { name: "Open studio", exact: true })
+          .click();
+        await (await chooser).setFiles(input);
+        await page.waitForFunction(() => !!window.reelEditor?.renderer.audio);
+        for (const [id, value] of [
+          ["gainMix", "0"],
+          ["originalVolume", "100"],
+        ])
+          await page.locator(`#${id}`).evaluate((element, value) => {
+            element.value = value;
+            element.dispatchEvent(new Event("change", { bubbles: true }));
+          }, value);
+        await page.fill("#seconds", "2");
+        await page.locator("#seconds").press("Tab");
+        await page.check("#rights");
+        const downloading = page.waitForEvent("download");
+        await page.click("#renderMix");
+        const download = await downloading;
+        const output = path.join(
+          work,
+          path.basename(input) +
+            "-original-audio" +
+            path.extname(download.suggestedFilename()),
+        );
+        await download.saveAs(output);
+        const pcm = execFileSync("ffmpeg", [
+          "-nostdin",
+          "-v",
+          "error",
+          "-i",
+          output,
+          "-map",
+          "0:a:0",
+          "-ss",
+          "0.6",
+          "-t",
+          "0.7",
+          "-ar",
+          "8000",
+          "-ac",
+          "1",
+          "-f",
+          "f32le",
+          "pipe:1",
+        ]);
+        let energy = 0;
+        for (let offset = 0; offset < pcm.length; offset += 4)
+          energy += pcm.readFloatLE(offset) ** 2;
+        const rms = Math.sqrt(energy / (pcm.length / 4));
+        assert(
+          rms > 0.02,
+          `Original video audio is missing with music muted: RMS ${rms}`,
+        );
+        results.push({
+          originalVideoAudio: true,
+          input: path.extname(input),
+          musicMuted: true,
+          decodedRms: rms,
+        });
+        await context.close();
+      }
+      if (process.env.STUDIO_CHECK === "audio") {
+        console.log(JSON.stringify({ evidence: work, results }, null, 2));
+        return;
+      }
+    }
+    if (
+      !process.env.STUDIO_CHECK ||
+      ["auto", "quality"].includes(process.env.STUDIO_CHECK)
+    ) {
+      const context = await browser.newContext({ serviceWorkers: "block" });
+      const page = await context.newPage();
+      const errors = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      await page.goto(base);
+      checking("quality and lifecycle recovery");
+      await page.getByRole("button", { name: "Toggle theme" }).click();
+      const failure = await page.evaluate(async () => {
+        await loadMedia(["Peaks.jpg"]);
+        VibeAuto.setRights(true);
+        window.originalQualityReview = VibeDirector.review;
+        window.nativeDeliveries = 0;
+        window.deviceDelivery = async () => {
+          window.nativeDeliveries++;
+        };
+        VibeDirector.review = (measurements) => ({
+          ...window.originalQualityReview(measurements),
+          passed: false,
+          failed: ["video"],
+        });
+        await VibeAuto.start(batch, { seconds: 1 });
+        return {
+          error: document.querySelector(".auto-error")?.textContent,
+          download: !!document.getElementById("downloadMix"),
+          preview: !!document.getElementById("autoVideo"),
+          deliveries: window.nativeDeliveries,
+          output: !!VibeAuto.session?.output,
+          retainedMedia: batch.length,
+        };
+      });
+      assert.match(failure.error, /Quality check failed.*Rendered picture/);
+      assert.equal(failure.download, false);
+      assert.equal(failure.preview, false);
+      assert.equal(failure.output, false);
+      assert.equal(failure.deliveries, 0);
+      assert.equal(failure.retainedMedia, 1);
+      await page.evaluate(() => {
+        VibeDirector.review = window.originalQualityReview;
+        delete window.deviceDelivery;
+      });
+      await page.click("#autoRetry");
+      await page.waitForFunction(
+        () =>
+          !!document.getElementById("autoVideo") ||
+          !!document.querySelector(".auto-error"),
+      );
+      assert.equal(
+        await page
+          .locator(".auto-error")
+          .allTextContents()
+          .then((messages) => messages.join(" ")),
+        "",
+      );
+      assert.equal(
+        await page.evaluate(() => VibeAuto.session.output.review.passed),
+        true,
+      );
+      const correction = await page.evaluate(async () => {
+        const originalExport = VibeStudio.Renderer.prototype.export;
+        const volumes = [];
+        let reviews = 0;
+        VibeStudio.Renderer.prototype.export = function (project, ...args) {
+          volumes.push(project.audio.volume);
+          return originalExport.call(this, project, ...args);
+        };
+        VibeDirector.review = (measurements) => {
+          const review = window.originalQualityReview(measurements);
+          return reviews++ === 0
+            ? { ...review, passed: false, failed: ["clipping"] }
+            : review;
+        };
+        try {
+          await VibeAuto.start(batch, { seconds: 1 });
+          return { volumes, passed: VibeAuto.session.output?.review.passed };
+        } finally {
+          VibeStudio.Renderer.prototype.export = originalExport;
+          VibeDirector.review = window.originalQualityReview;
+        }
+      });
+      assert.equal(correction.volumes.length, 2);
+      assert(correction.volumes[1] < correction.volumes[0]);
+      assert.equal(correction.passed, true);
+      await page.selectOption("#autoSongCollection", "Bollywood");
+      assert.equal(
+        await page.locator("#autoSongResults [data-song]").count(),
+        6,
+      );
+      await page.selectOption("#autoSongCollection", "Indian");
+      await page.click("#autoShowAllSongs");
+      assert.equal(
+        await page.locator("#autoSongResults [data-song]").count(),
+        21,
+      );
+      await page.fill("#autoCaption", "My own caption stays with this edit.");
+      await page.selectOption("#autoSongLanguage", "Hindi");
+      await page.fill("#autoSongQuery", "Ilahi");
+      assert.equal(await page.locator(".auto-songs li").count(), 1);
+      await page.locator("[data-song]").click();
+      assert.match(
+        await page.locator("#autoSongSelection").innerText(),
+        /Ilahi/,
+      );
+      const beforeMusic = await page.evaluate(
+        () => VibeAuto.session.output.project,
+      );
+      const nextBed = (beforeMusic.audio.bed + 1) % 5;
+      await page.click(`[data-listen="${nextBed}"]`);
+      await page.waitForFunction(
+        () =>
+          !document.getElementById("autoListen").paused &&
+          document.getElementById("autoListen").currentTime > 0.1,
+      );
+      await page.locator("#autoVideo").evaluate((element) => element.play());
+      assert.equal(
+        await page.locator("#autoListen").evaluate((element) => element.paused),
+        true,
+      );
+      await page.click(`[data-use-bed="${nextBed}"]`);
+      await page.waitForSelector("#autoVideo");
+      const afterMusic = await page.evaluate(
+        () => VibeAuto.session.output.project,
+      );
+      assert.deepEqual(afterMusic.clips, beforeMusic.clips);
+      assert.equal(afterMusic.audio.bed, nextBed);
+      assert.equal(await page.locator("#autoSeconds").inputValue(), "1");
+      assert.equal(
+        await page.locator("#autoCaption").inputValue(),
+        "My own caption stays with this edit.",
+      );
+      assert.match(
+        await page.locator("#autoSongSelection").innerText(),
+        /Ilahi/,
+      );
+      await page.click("#autoSaveProject");
+      await page.waitForFunction(() =>
+        document
+          .getElementById("autoSaveStatus")
+          .textContent.startsWith("Saved in Projects"),
+      );
+      const savedProject = await page.evaluate(
+        async () => (await VibeStudio.drafts.list())[0],
+      );
+      assert.equal(
+        savedProject.postCaption,
+        "My own caption stays with this edit.",
+      );
+      assert.equal(savedProject.platformSong, 10);
+      const retainedResult = await page.evaluate(
+        () => VibeAuto.session.output.url,
+      );
+      await page.getByRole("button", { name: "Projects", exact: true }).click();
+      await page.getByRole("button", { name: "Create", exact: true }).click();
+      assert.equal(
+        await page.locator("#autoVideo").getAttribute("src"),
+        retainedResult,
+      );
+      assert.equal(
+        await page.locator("#autoCaption").inputValue(),
+        "My own caption stays with this edit.",
+      );
+      await page.getByRole("link", { name: "Soundtrack", exact: true }).click();
+      assert.equal(await page.locator("#soundtrackOptions").isVisible(), true);
+      await page
+        .getByRole("button", { name: "Browse Bollywood catalog", exact: true })
+        .click();
+      assert.equal(await page.locator("[data-catalog-id]").count(), 6);
+      await page
+        .getByRole("button", {
+          name: "Choose for platform: Kabira",
+          exact: true,
+        })
+        .click();
+      await page.getByRole("button", { name: "Create", exact: true }).click();
+      assert.equal(
+        await page.locator("#autoVideo").getAttribute("src"),
+        retainedResult,
+      );
+      assert.match(
+        await page.locator("#autoSongSelection").innerText(),
+        /Kabira/,
+      );
+      const framing = await page.evaluate(async () => {
+        const source = document.createElement("canvas");
+        source.width = 640;
+        source.height = 240;
+        const paint = source.getContext("2d");
+        paint.fillStyle = "white";
+        paint.fillRect(0, 0, 640, 240);
+        paint.fillStyle = "red";
+        paint.fillRect(0, 0, 120, 240);
+        paint.fillStyle = "#00ff00";
+        paint.fillRect(520, 0, 120, 240);
+        const image = new Image();
+        image.src = source.toDataURL();
+        await image.decode();
+        const renderer = new VibeStudio.Renderer(
+          document.createElement("canvas"),
+          [{ id: "edges", el: image }],
+        );
+        const plan = VibeDirector.plan([{ id: "edges", video: false }], {
+          seconds: 1,
+        });
+        try {
+          renderer.resize(plan.project);
+          await renderer.render(plan.project, 0.5);
+          const sample = (position) =>
+            Array.from(
+              renderer.graphics.getImageData(position, 320, 1, 1).data,
+            );
+          const whole = [sample(35), sample(325)];
+          plan.project.clips[0].fit = "cover";
+          await renderer.render(plan.project, 0.5);
+          return { whole, cropped: [sample(35), sample(325)] };
+        } finally {
+          await renderer.close();
+        }
+      });
+      assert(framing.whole[0][0] > 200 && framing.whole[0][1] < 50);
+      assert(framing.whole[1][1] > 200 && framing.whole[1][0] < 50);
+      assert(
+        framing.cropped.every((pixel) => pixel[0] > 180 && pixel[1] > 180),
+      );
+      const interrupted = await page.evaluate(async () => {
+        const originalExport = VibeStudio.Renderer.prototype.export;
+        VibeStudio.Renderer.prototype.export = async function (
+          project,
+          format,
+        ) {
+          const exporting = originalExport.call(this, project, format);
+          const timer = setInterval(() => {
+            if (!this.recording) return;
+            clearInterval(timer);
+            Object.defineProperty(document, "hidden", {
+              configurable: true,
+              get: () => true,
+            });
+            document.dispatchEvent(new Event("visibilitychange"));
+          }, 10);
+          try {
+            return await exporting;
+          } finally {
+            clearInterval(timer);
+          }
+        };
+        try {
+          await VibeAuto.start(batch, { seconds: 1 });
+          return {
+            error: document.querySelector(".auto-error")?.textContent,
+            output: !!VibeAuto.session?.output,
+          };
+        } finally {
+          delete document.hidden;
+          VibeStudio.Renderer.prototype.export = originalExport;
+        }
+      });
+      assert.match(interrupted.error, /interrupted/);
+      assert.equal(interrupted.output, false);
+      await page.evaluate(() => {
+        VibeAuto.setRights(false);
+        window.cancelledCreationSettled = false;
+        VibeAuto.start(batch, { seconds: 1 }).then(() => {
+          window.cancelledCreationSettled = true;
+        });
+      });
+      await page.waitForSelector("#autoRights:not([hidden])");
+      await page.click("#autoCancel");
+      await page.waitForFunction(() => window.cancelledCreationSettled);
+      await page.getByRole("button", { name: "Projects", exact: true }).click();
+      assert.equal(
+        await page.locator("nav button.active").innerText(),
+        "Projects",
+      );
+      const retained = await page.evaluate(
+        () => getPreference("draftRetention") || "0",
+      );
+      const declined = page
+        .waitForEvent("dialog")
+        .then((dialog) => dialog.dismiss());
+      await page.selectOption("#draftRetention", "30");
+      await declined;
+      assert.equal(
+        await page.locator("#draftRetention").inputValue(),
+        retained,
+      );
+      assert.equal(
+        await page.evaluate(() => getPreference("draftRetention") || "0"),
+        retained,
+      );
+      await page.evaluate(() => {
+        const originalAnalyze = analyze;
+        window.analysisHeld = false;
+        analyze = async (...args) => {
+          window.analysisHeld = true;
+          await new Promise((resolve) => {
+            window.releaseAnalysis = resolve;
+          });
+          return originalAnalyze(...args);
+        };
+        window.pendingNavigationAnalysis = loadMedia(["Peaks.jpg"]);
+        window.restoreAnalysis = () => {
+          analyze = originalAnalyze;
+        };
+      });
+      await page.waitForFunction(() => window.analysisHeld);
+      await page.getByRole("button", { name: "Projects", exact: true }).click();
+      await page.evaluate(async () => {
+        window.releaseAnalysis();
+        await window.pendingNavigationAnalysis;
+        window.restoreAnalysis();
+      });
+      assert.equal(await page.locator("#app h1").innerText(), "Projects");
+      let releaseCompliance;
+      await page.route("**/compliance.json", async (route) => {
+        await new Promise((resolve) => {
+          releaseCompliance = resolve;
+        });
+        await route.continue();
+      });
+      const complianceRequest = page.waitForRequest("**/compliance.json");
+      await page
+        .getByRole("button", { name: "Compliance", exact: true })
+        .click();
+      await complianceRequest;
+      await page.getByRole("button", { name: "Create", exact: true }).click();
+      const complianceResponse = page.waitForResponse("**/compliance.json");
+      releaseCompliance();
+      await complianceResponse;
+      await page.waitForSelector("#uploadMedia");
+      assert.deepEqual(errors, []);
+      await context.close();
+      const fallbackContext = await browser.newContext({
+        serviceWorkers: "block",
+      });
+      const fallbackPage = await fallbackContext.newPage();
+      await fallbackPage.route("**/music/*.mp3", (route) =>
+        route.fulfill({
+          contentType: "audio/mpeg",
+          body: "altered soundtrack fixture",
+        }),
+      );
+      await fallbackPage.goto(base);
+      const fallback = await fallbackPage.evaluate(async () => {
+        await loadMedia(["Peaks.jpg"]);
+        VibeAuto.setRights(true);
+        await VibeAuto.start(batch, { seconds: 1 });
+        return {
+          silent: VibeAuto.session.output?.project.audio.silent,
+          peak: VibeAuto.session.output?.levels.peak,
+          text: document.querySelector(".auto-current-track")?.textContent,
+          passed: VibeAuto.session.output?.review.passed,
+        };
+      });
+      assert.equal(fallback.silent, true);
+      assert.equal(fallback.peak, 0);
+      assert.equal(fallback.passed, true);
+      assert.match(fallback.text, /No soundtrack.*rights record/s);
+      await fallbackContext.close();
+      results.push({
+        failedQualityBlocksDelivery: true,
+        retryRetainsMedia: true,
+        correctedMixRetained: true,
+        cancellationSettles: true,
+        projectNavigation: true,
+        declinedRetentionPreserved: true,
+        musicPreservesEdit: true,
+        exclusivePreview: true,
+        songSelection: true,
+        savedCaption: true,
+        fullFramePixels: true,
+        visibilityInterrupts: true,
+        lateAnalysisIgnored: true,
+        musicIntegrityFallback: true,
+      });
+      if (process.env.STUDIO_CHECK === "quality") {
+        console.log(JSON.stringify({ evidence: work, results }, null, 2));
+        return;
+      }
+    }
+    checking("draft storage");
     const storageContext = await browser.newContext({
       serviceWorkers: "block",
     });
@@ -158,12 +756,38 @@ async function main() {
     assert.equal(storage.remainingProjects, 1);
     assert.equal(storage.retainedName, "Keep this project");
     assert.equal(storage.mediaCount, 1);
+    const expiration = await storagePage.evaluate(async () => {
+      const project = (await VibeStudio.drafts.list())[0];
+      const database = await VibeVendor.openDB("vibesync-studio", 1);
+      const before = Date.now() - 30 * 86400000;
+      const changed = await VibeStudio.drafts.remove(project.id, before);
+      const preserved = (await VibeStudio.drafts.list()).some(
+        (entry) => entry.id === project.id,
+      );
+      await database.put("projects", {
+        ...project,
+        updated: Date.now() - 31 * 86400000,
+      });
+      await VibeStudio.drafts.expire(30);
+      return {
+        changed,
+        preserved,
+        remaining: (await VibeStudio.drafts.list()).length,
+        media: await database.count("media"),
+      };
+    });
+    assert.equal(expiration.changed, false);
+    assert.equal(expiration.preserved, true);
+    assert.equal(expiration.remaining, 0);
+    assert.equal(expiration.media, 0);
     results.push({
       storageDeletionRace: "passed",
       unrelatedProjectPreserved: true,
     });
     await storageContext.close();
-    if (!["storage", "renderer"].includes(process.env.STUDIO_CHECK)) {
+    if (
+      !["storage", "renderer", "creation"].includes(process.env.STUDIO_CHECK)
+    ) {
       for (const blocked of [false, true]) {
         const context = await browser.newContext({ serviceWorkers: "block" });
         const page = await context.newPage();
@@ -183,17 +807,17 @@ async function main() {
         }, blocked);
         await page.goto(base);
         await page.getByRole("button", { name: "Toggle theme" }).click();
-        await page.getByRole("button", { name: "Saved", exact: true }).click();
+        await page.getByRole("button", { name: "Music", exact: true }).click();
+        await page.getByRole("button", { name: "Saved songs" }).click();
         assert.match(await page.locator("#app").innerText(), /No songs/);
-        await page
-          .getByRole("button", { name: "Discover", exact: true })
-          .click();
+        await page.getByRole("button", { name: "Back to Music" }).click();
         await page
           .getByRole("button", { name: "Adventure", exact: true })
           .click();
         await page.waitForSelector("#bedChoice");
         await page.locator("#results article button").first().click();
-        await page.getByRole("button", { name: "Saved", exact: true }).click();
+        await page.getByRole("button", { name: "Remove media" }).click();
+        await page.getByRole("button", { name: "Saved songs" }).click();
         assert.equal(await page.locator("article").count(), 1);
         assert.deepEqual(errors, []);
         results.push({
@@ -213,6 +837,7 @@ async function main() {
           : route.continue();
       });
       await page.goto(base);
+      await page.getByRole("button", { name: "Music", exact: true }).click();
       await page
         .getByRole("button", { name: "Adventure", exact: true })
         .click();
@@ -246,16 +871,19 @@ async function main() {
       });
       await context.close();
     }
-    if (!["storage", "resilience"].includes(process.env.STUDIO_CHECK)) {
+    if (
+      !["storage", "resilience", "creation"].includes(process.env.STUDIO_CHECK)
+    ) {
       const context = await browser.newContext({ serviceWorkers: "block" });
       const page = await context.newPage();
       await page.goto(base);
+      await page.getByRole("button", { name: "Music", exact: true }).click();
       await page
         .getByRole("button", { name: "Adventure", exact: true })
         .click();
       await page.waitForSelector("#bedChoice");
       await page
-        .getByRole("button", { name: "Create Reel", exact: true })
+        .getByRole("button", { name: "Open studio", exact: true })
         .click();
       await page.waitForFunction(() => !!window.reelEditor?.renderer.audio);
       const safety = await page.evaluate(async () => {
@@ -368,11 +996,387 @@ async function main() {
       });
       await context.close();
     }
-    for (const width of ["storage", "resilience", "renderer"].includes(
-      process.env.STUDIO_CHECK,
-    )
+    if (
+      !["storage", "resilience", "renderer"].includes(process.env.STUDIO_CHECK)
+    ) {
+      // Autonomous creation: upload → analyse → plan → music → render → QA →
+      // share, including duplicate/dark-frame curation and a real export.
+      const context = await browser.newContext({
+        viewport: { width: 1440, height: 1000 },
+        serviceWorkers: "block",
+      });
+      const page = await context.newPage();
+      page.setDefaultTimeout(60000);
+      const errors = [],
+        external = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      page.on("dialog", async (dialog) => {
+        errors.push(`Unexpected dialog: ${dialog.message()}`);
+        await dialog.dismiss();
+      });
+      await page.route("**/*", (route) => {
+        const url = route.request().url();
+        if (/^https?:/.test(url) && !url.startsWith(base)) {
+          external.push(url);
+          return route.abort();
+        }
+        return route.continue();
+      });
+      const blackPhoto = path.join(work, "black.jpg");
+      execFileSync("ffmpeg", [
+        "-nostdin",
+        "-loglevel",
+        "error",
+        "-y",
+        "-f",
+        "lavfi",
+        "-i",
+        "color=c=black:size=640x480",
+        "-frames:v",
+        "1",
+        blackPhoto,
+      ]);
+      await page.goto(base);
+      checking("autonomous creation");
+      assert.equal(await page.locator("#homeRights").isChecked(), false);
+      await page.evaluate(() => {
+        window.creationTimings = [];
+        const render = VibeStudio.Renderer.prototype.render;
+        VibeStudio.Renderer.prototype.render = async function (...args) {
+          const started = performance.now();
+          try {
+            return await render.apply(this, args);
+          } finally {
+            if (this.recording)
+              window.creationTimings.push(performance.now() - started);
+          }
+        };
+        const exporting = VibeStudio.Renderer.prototype.export;
+        VibeStudio.Renderer.prototype.export = async function (...args) {
+          const result = await exporting.apply(this, args);
+          window.creationRecording = result;
+          return result;
+        };
+      });
+      await page.check("#homeRights");
+      await page.check("#homeLearn");
+      await page.selectOption("#homePlatform", "Instagram Story");
+      await page.selectOption("#homeOccasion", "Friends");
+      const [chooser] = await Promise.all([
+        page.waitForEvent("filechooser"),
+        page.click("#uploadMedia"),
+      ]);
+      await chooser.setFiles([
+        {
+          name: "peaks.jpg",
+          mimeType: "image/jpeg",
+          buffer: fs.readFileSync(path.join(publicRoot, "Peaks.jpg")),
+        },
+        {
+          name: "peaks-copy.jpg",
+          mimeType: "image/jpeg",
+          buffer: fs.readFileSync(path.join(publicRoot, "Peaks.jpg")),
+        },
+        {
+          name: "black.jpg",
+          mimeType: "image/jpeg",
+          buffer: fs.readFileSync(blackPhoto),
+        },
+        {
+          name: "beach.jpg",
+          mimeType: "image/jpeg",
+          buffer: fs.readFileSync(path.join(publicRoot, "Beach.jpg")),
+        },
+        {
+          name: "trail.webm",
+          mimeType: "video/webm",
+          buffer: fs.readFileSync(videoFile),
+        },
+      ]);
+      await page.waitForSelector("#autoStages");
+      assert.equal(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        true,
+      );
+      const [download] = await Promise.all([
+        page.waitForEvent("download", { timeout: 120000 }),
+        (async () => {
+          await waitForCreation(page);
+          if (await page.locator(".auto-error").count()) {
+            const diagnostic = await page.evaluate(async () => {
+              const result = window.creationRecording;
+              if (!result)
+                return { metadata: null, timings: window.creationTimings };
+              const input = new VibeVendor.Input({
+                source: new VibeVendor.BlobSource(result.file),
+                formats: VibeVendor.ALL_FORMATS,
+              });
+              const first = {};
+              try {
+                for (const [name, track] of [
+                  ["video", await input.getPrimaryVideoTrack()],
+                  ["audio", await input.getPrimaryAudioTrack()],
+                ]) {
+                  const packet = await new VibeVendor.EncodedPacketSink(
+                    track,
+                  ).getFirstPacket();
+                  first[name] = {
+                    timestamp: packet.timestamp,
+                    duration: packet.duration,
+                  };
+                }
+              } finally {
+                input.dispose();
+              }
+              const data = await new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result.split(",")[1]);
+                reader.readAsDataURL(result.file);
+              });
+              return {
+                metadata: result.metadata,
+                first,
+                timings: window.creationTimings,
+                data,
+              };
+            });
+            if (diagnostic.data)
+              fs.writeFileSync(
+                path.join(work, "failed-creation.mp4"),
+                Buffer.from(diagnostic.data, "base64"),
+              );
+            delete diagnostic.data;
+            fs.writeFileSync(
+              path.join(work, "failed-creation.json"),
+              JSON.stringify(diagnostic, null, 2),
+            );
+            assert.fail(
+              `autonomous pipeline error: ${(await page.locator(".auto-error").allTextContents()).join(" ")}; ${JSON.stringify({ metadata: diagnostic.metadata, first: diagnostic.first, renderFrames: diagnostic.timings.length, lastRenderMs: diagnostic.timings.at(-1), maximumRenderMs: Math.max(...diagnostic.timings) })}`,
+            );
+          }
+          await page.click("#downloadMix");
+        })(),
+      ]);
+      const session = await page.evaluate(() => {
+        const current = VibeAuto.session;
+        return {
+          style: current.plan.style.id,
+          removed: current.plan.removed.map((entry) => entry.reason),
+          clips: current.output.project.clips.map((clip) => clip.kind),
+          platform: current.output.project.platform,
+          ratio: current.output.project.ratio,
+          duration: VibeReel.duration(current.output.project),
+          review: current.output.review,
+          levels: current.output.levels,
+          variants: current.variants.map((variant) => [
+            variant.style.id,
+            VibeReel.duration(variant.project),
+            variant.project.audio.bed,
+          ]),
+          caption: document.getElementById("autoCaption").value,
+          covers: document.querySelectorAll("[data-cover] img").length,
+          preferences: VibeAuto.preferences().summary(),
+        };
+      });
+      assert.equal(
+        session.style,
+        "friendship",
+        "explicit occasions must drive the style",
+      );
+      assert.deepEqual(session.removed.sort(), [
+        "almost entirely dark or blown out",
+        "near-duplicate photo",
+      ]);
+      assert.deepEqual(session.clips.sort(), ["photo", "photo", "video"]);
+      assert.equal(session.platform, "Instagram Story");
+      assert.equal(session.ratio, "9:16");
+      assert(
+        session.duration >= 4 && session.duration <= 15,
+        `duration ${session.duration}`,
+      );
+      assert.equal(
+        session.review.passed,
+        true,
+        JSON.stringify(session.review.checks),
+      );
+      assert(
+        session.levels &&
+          session.levels.peak > 0.01 &&
+          session.levels.peak < 0.985,
+        JSON.stringify(session.levels),
+      );
+      assert.equal(new Set(session.variants.map(([style]) => style)).size, 6);
+      assert.match(session.caption, /#\w+/);
+      assert.match(session.caption, /Friends/);
+      assert.equal(session.preferences.consent, true);
+      assert(session.preferences.accepted >= 1);
+      const autoOutput = path.join(
+        work,
+        `auto${path.extname(download.suggestedFilename())}`,
+      );
+      await download.saveAs(autoOutput);
+      const autoProbe = JSON.parse(
+        execFileSync(
+          "ffprobe",
+          [
+            "-v",
+            "error",
+            "-show_streams",
+            "-show_format",
+            "-of",
+            "json",
+            autoOutput,
+          ],
+          { encoding: "utf8" },
+        ),
+      );
+      const autoVideo = autoProbe.streams.find(
+        (stream) => stream.codec_type === "video",
+      );
+      assert.equal(autoVideo.width, 1080);
+      assert.equal(autoVideo.height, 1920);
+      assert(autoProbe.streams.some((stream) => stream.codec_type === "audio"));
+      assert(
+        Math.abs(Number(autoProbe.format.duration) - session.duration) < 1,
+      );
+      const autoDecode = spawnSync(
+        "ffmpeg",
+        ["-nostdin", "-v", "error", "-i", autoOutput, "-f", "null", "-"],
+        { encoding: "utf8" },
+      );
+      assert.equal(autoDecode.status, 0, autoDecode.stderr);
+      const accessibility = await new AxeBuilder({ page })
+        .include("#app")
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      assert.deepEqual(
+        accessibility.violations.map((violation) => ({
+          id: violation.id,
+          targets: violation.nodes.map((node) => node.target),
+        })),
+        [],
+      );
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.waitForTimeout(300);
+      assert.equal(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        true,
+        "autonomous result overflows at 390px",
+      );
+      await page.screenshot({ path: path.join(work, "auto-390.png") });
+      await page.setViewportSize({ width: 1440, height: 1000 });
+      await page.evaluate(() => {
+        navigator.canShare = () => true;
+        navigator.share = async ({ files }) => {
+          window.sharedAutoBytes = files[0].size;
+        };
+      });
+      await page.click('#autoDelivery [data-destination="WhatsApp Status"]');
+      assert(await page.evaluate(() => window.sharedAutoBytes > 1000));
+      assert.match(await page.locator("#instructions").innerText(), /Updates/);
+      await page.waitForSelector("[data-cover] img");
+      // Soundtrack card: audible previews, one-click track switching.
+      assert.equal(await page.locator(".auto-tracks li").count(), 5);
+      assert.equal(await page.locator(".auto-tracks li.current").count(), 1);
+      assert(
+        (await page.locator(".auto-songs li").count()) >= 3,
+        "commercial song suggestions",
+      );
+      const firstBed = await page.evaluate(
+        () => VibeAuto.session.output.project.audio.bed,
+      );
+      const otherBed = (firstBed + 1) % 5;
+      await page.click(`[data-listen="${otherBed}"]`);
+      await page.waitForFunction(
+        () =>
+          !document.getElementById("autoListen").paused &&
+          document.getElementById("autoListen").currentTime > 0.2,
+      );
+      assert.equal(
+        await page.evaluate(() => document.getElementById("autoVideo").paused),
+        true,
+        "the reel pauses while a track is previewed",
+      );
+      await page.click(`[data-use-bed="${otherBed}"]`);
+      await waitForCreation(page);
+      const switched = await page.evaluate(() => ({
+        bed: VibeAuto.session.output.project.audio.bed,
+        style: VibeAuto.session.plan.style.id,
+        passed: VibeAuto.session.output.review.passed,
+        peak: VibeAuto.session.output.levels?.peak,
+      }));
+      assert.equal(switched.bed, otherBed);
+      assert.equal(switched.style, session.style);
+      assert.equal(switched.passed, true);
+      assert(switched.peak > 0.01, "switched soundtrack is audible in the mix");
+      await page.waitForSelector("[data-cover] img");
+      const previousStyle = session.style;
+      await page.click('[data-create="minimal"]');
+      await waitForCreation(page);
+      const regenerated = await page.evaluate(() => ({
+        style: VibeAuto.session.plan.style.id,
+        passed: VibeAuto.session.output.review.passed,
+        preferences: VibeAuto.preferences().summary(),
+      }));
+      assert.equal(regenerated.style, "minimal");
+      assert.equal(regenerated.passed, true);
+      assert.equal(regenerated.preferences.rejected, 1);
+      assert.notEqual(regenerated.style, previousStyle);
+      await page.click("#autoOpenStudio");
+      await page.waitForFunction(() => !!window.reelEditor?.renderer.audio);
+      assert.equal(
+        await page.evaluate(() => reelEditor.project.mode),
+        "director",
+      );
+      assert.equal(
+        await page.evaluate(() => reelEditor.project.style),
+        "minimal",
+      );
+      await page.click("#closeStudio");
+      await page.waitForSelector("#modal", { state: "hidden" });
+      await page.waitForSelector("#homeRights");
+      assert.equal(await page.evaluate(() => VibeAuto.session), null);
+      await page.uncheck("#homeLearn");
+      assert.equal(
+        await page.evaluate(() => VibeAuto.preferences().consent),
+        false,
+      );
+      assert.equal(
+        await page.evaluate(() => localStorage.getItem("vibesync-preferences")),
+        null,
+      );
+      assert.deepEqual(errors, []);
+      assert.deepEqual(external, []);
+      results.push({
+        autonomous: {
+          style: session.style,
+          regenerated: regenerated.style,
+          duration: session.duration,
+          codec: autoVideo.codec_name,
+          bytes: fs.statSync(autoOutput).size,
+          qualityChecks: session.review.checks.length,
+          warnings: session.review.warnings,
+          curated: session.removed.length,
+          variants: session.variants.length,
+          accessibilityViolations: 0,
+          externalRequests: 0,
+        },
+      });
+      await context.close();
+    }
+    for (const width of [
+      "storage",
+      "resilience",
+      "renderer",
+      "creation",
+    ].includes(process.env.STUDIO_CHECK)
       ? []
       : [1440, 390]) {
+      checking(`manual studio at ${width}px`);
       const context = await browser.newContext({
         viewport: { width, height: 1000 },
         serviceWorkers: "block",
@@ -457,7 +1461,14 @@ async function main() {
       );
       const [chooser] = await Promise.all([
         page.waitForEvent("filechooser"),
-        page.getByRole("button", { name: "Create Reel", exact: true }).click(),
+        (async () => {
+          await page
+            .getByRole("button", { name: "Music", exact: true })
+            .click();
+          await page
+            .getByRole("button", { name: "Open studio", exact: true })
+            .click();
+        })(),
       ]);
       await chooser.setFiles(inputs);
       await page.waitForFunction(
@@ -554,6 +1565,10 @@ async function main() {
       await page.click("#undoEdit");
       const firstId = await page.evaluate(() => reelEditor.project.clips[0].id);
       await page.click("#moveClipRight");
+      await page.waitForFunction(
+        (id) => reelEditor.project.clips[1]?.id === id,
+        firstId,
+      );
       assert.equal(
         await page.evaluate(() => reelEditor.project.clips[1].id),
         firstId,
@@ -594,6 +1609,37 @@ async function main() {
       await page.locator("#clipText").press("Tab");
       await page.fill("#clipSeconds", "2.8");
       await page.locator("#clipSeconds").press("Tab");
+      if (width < 500)
+        await page.locator('button[data-panel="project"]').click();
+      await page.selectOption("#creationMode", "photo");
+      await page.click("#autoCreate");
+      assert.equal(await page.evaluate(() => reelEditor.project.mode), "photo");
+      await page.selectOption("#creationMode", "template");
+      await page.selectOption("#templatePreset", "Birthday Countdown");
+      await page.click("#autoCreate");
+      assert.equal(
+        await page.evaluate(() => reelEditor.project.template),
+        "Birthday Countdown",
+      );
+      assert.equal(
+        await page.evaluate(() => reelEditor.project.clips[0].text),
+        "Summer <2026>",
+      );
+      await page.selectOption("#creationMode", "cinematic");
+      await page.check("#advancedMode");
+      await page.selectOption("#resolution", "2160");
+      await page.locator("#resolution").press("Tab");
+      assert.equal(
+        await page.evaluate(() => reelEditor.project.resolution),
+        2160,
+      );
+      assert.deepEqual(
+        await page.evaluate(() => {
+          const d = VibeReel.dimensions(reelEditor.project);
+          return [d.width, d.height];
+        }),
+        [2160, 3840],
+      );
       await page.fill("#reelCommand", "Make this 15 seconds");
       await page.locator("#reelCommand").press("Enter");
       assert.equal(
@@ -713,8 +1759,8 @@ async function main() {
       const video = probe.streams.find(
         (stream) => stream.codec_type === "video",
       );
-      assert.equal(video.width, 720);
-      assert.equal(video.height, 1280);
+      assert.equal(video.width, 2160);
+      assert.equal(video.height, 3840);
       assert(probe.streams.some((stream) => stream.codec_type === "audio"));
       assert(
         Number(probe.format.duration) >= exportSeconds - 0.3 &&
@@ -825,6 +1871,7 @@ async function main() {
     );
     console.log(JSON.stringify({ evidence: work, results }, null, 2));
   } finally {
+    clearTimeout(watchdog);
     await browser.close();
   }
 }

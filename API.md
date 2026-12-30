@@ -1,4 +1,4 @@
-# VibeSync Phase 1 Interfaces
+# VibeSync Interfaces
 
 VibeSync 2.0.0-beta.1 is a static, on-device application. It has no backend API,
 account service, cloud database, or media-upload endpoint. The development server
@@ -6,28 +6,58 @@ and production nginx container serve static files using GET and HEAD.
 
 ## Browser Modules
 
-| Interface                                             | Responsibility                                                                                                                                                            |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `analyze(element, signal?)`                           | Sample a decoded image/video; return scene, mood, pace, lighting/colour evidence, and possible scene-change timestamps. An optional AbortSignal cancels further analysis. |
-| `rank(mood, language, genre, savedIds, pace, query?)` | Deterministic ranking of the bundled catalog. Scores are heuristics, not probabilities or rights checks.                                                                  |
-| `searchTracks(query)`                                 | Search actual title, artist, album, language, genre, and editorial tags.                                                                                                  |
-| `background(item)`                                    | Select one of the five bundled instrumentals, respecting explicit track and pace overrides.                                                                               |
-| `VibeReel.create(media, seconds)`                     | Create a timeline from 1-12 source items. Video items require a finite duration.                                                                                          |
-| `VibeReel.fit(project, seconds)`                      | Distribute 1-180 seconds across available footage; reject impossible lengths without mutating the project. Each clip needs at least 0.25 seconds.                         |
-| `VibeReel.move/split/duplicate/remove`                | Edit clip order and boundaries. At most 60 timeline clips.                                                                                                                |
-| `VibeReel.locate(project, seconds)`                   | Resolve playhead time to a clip, local time, and progress.                                                                                                                |
-| `VibeReel.align(project, beats)`                      | Snap boundaries to nearby estimated beats while preserving total length and source limits.                                                                                |
-| `VibeReel.History`                                    | Transactional editing with up to 40 undo states and redo.                                                                                                                 |
-| `VibeReel.exportBudget(project, native)`              | Estimate encoded size and apply the 128 MiB native or 256 MiB browser memory bound. Actual recording size is also bounded.                                                |
-| `VibeStudio.Renderer`                                 | Shared canvas/Web Audio rendering for preview, seek, playback, original-audio mixing, and real-time recording.                                                            |
-| `Renderer.loadAudio(project, file?)`                  | Decode a supported local file or bundled track, calculate a waveform, and estimate BPM/beat offset.                                                                       |
-| `Renderer.export(project, format)`                    | Return `{ file, metadata }` only after video/audio packets, dimensions, and duration validate. The UI additionally decodes a recorded frame before offering the export.   |
-| `Renderer.stop(reason?)`, `close()`                   | Cancel playback/recording and release audio, video, animation, and decoder resources.                                                                                     |
-| `VibeStudio.drafts.list/save/load/remove`             | Manage local project records and binary media in IndexedDB.                                                                                                               |
+| Interface                                             | Responsibility                                                                                                                                                                                                               |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `analyze(element, signal?)`                           | Sample a decoded image/video; return scene, mood, pace, lighting/colour evidence, numeric `metrics` (light, warmth, vividness, sharpness, motion), an 8×8 luminance `signature`, a `focus` point and possible scene changes. |
+| `VibeDirector.platformSpec(name)`                     | Conservative destination rule (ratio, maximum/recommended seconds, 1080p, 30 FPS) with its review date. Unknown names fall back to Instagram Reel.                                                                           |
+| `VibeDirector.profile(media, occasion?)`              | Aggregate scene/mood/light/motion statistics for a media set.                                                                                                                                                                |
+| `VibeDirector.rankStyles(profile, preferences?)`      | Deterministic scores and reasons for the fifteen inferable styles (Trending pace is request-only).                                                                                                                           |
+| `VibeDirector.curate(media)`                          | Remove near-duplicate and unusable photos with reasons; never removes every file.                                                                                                                                            |
+| `VibeDirector.plan(media, options)`                   | Complete timeline plus style, destination spec, decisions, removed files, captions and beat-cut flag. Options: `platform`, `occasion`, `seconds`, `style`, `beds`, `preferences`, `reducedMotion`, `excludeBeds`.            |
+| `VibeDirector.variants(media, options)`               | VibeSync Pick plus Cinematic, Trending, Emotional, Minimal and Energetic plans with distinct styles and, where possible, distinct instrumentals.                                                                             |
+| `VibeDirector.review(measurements)`                   | Twelve pass/warn/fail checks for an exported file: destination length, framing, resolution, picture, audio, clipping, black frames, beat alignment, transitions, face preservation, music relevance, rights.                 |
+| `VibeDirector.createPreferences(storage)`             | Opt-in learning record with `setConsent`, `record`, `bias`, `bedBias`, `preferredSeconds`, `preferredPlatform`, `summary` and `forget`. Stores counts only.                                                                  |
+| `VibeAuto.start(media, options)`                      | Run the autonomous pipeline on analysed media and render the result page. Options: `platform`, `occasion`, `seconds`, `style`, `bed`, `customAudio`, `customAudioId`.                                                        |
+| `VibeAuto.setRights(boolean)`, `VibeAuto.rights`      | Per-session confirmation that the user may edit and share the media and music; every render is gated on it.                                                                                                                  |
+| `VibeAuto.session`                                    | Current local plan, variants, output and options, or `null`; UI/debug interface, not immutable data.                                                                                                                         |
+| `VibeAuto.dispose()`                                  | Cancel any running creation and release the renderer and object URLs.                                                                                                                                                        |
+| `rank(mood, language, genre, savedIds, pace, query?)` | Deterministic ranking of the bundled catalog. Scores are heuristics, not probabilities or rights checks.                                                                                                                     |
+| `searchTracks(query)`                                 | Search actual title, artist, album, language, genre, and editorial tags.                                                                                                                                                     |
+| `browseTracks({ collection, language, query })`       | Browse the complete local catalog without a media/mood prerequisite. Collections: Indian, Bollywood, Regional, All songs.                                                                                                    |
+| `background(item)`                                    | Select one of the five bundled instrumentals, respecting explicit track and pace overrides.                                                                                                                                  |
+| `VibeReel.create(media, seconds)`                     | Create a timeline from 1-12 source items. Video items require a finite duration.                                                                                                                                             |
+| `VibeReel.fit(project, seconds)`                      | Distribute 0.25-180 seconds across available footage; reject impossible lengths without mutating the project. Each clip needs at least 0.25 seconds.                                                                         |
+| `VibeReel.move/split/duplicate/remove`                | Edit clip order and boundaries. At most 60 timeline clips.                                                                                                                                                                   |
+| `VibeReel.locate(project, seconds)`                   | Resolve playhead time to a clip, local time, and progress.                                                                                                                                                                   |
+| `VibeReel.align(project, beats)`                      | Snap boundaries to nearby estimated beats while preserving total length and source limits.                                                                                                                                   |
+| `VibeReel.History`                                    | Transactional editing with up to 40 undo states and redo.                                                                                                                                                                    |
+| `VibeReel.exportBudget(project, native)`              | Estimate encoded size and apply the 128 MiB native or 256 MiB browser memory bound. Actual recording size is also bounded.                                                                                                   |
+| `VibeStudio.Renderer`                                 | Shared canvas/Web Audio rendering for preview, seek, playback, original-audio mixing, and real-time recording.                                                                                                               |
+| `Renderer.loadAudio(project, file?)`                  | Decode a supported local file or bundled track, calculate a waveform, and estimate BPM/beat offset.                                                                                                                          |
+| `Renderer.export(project, format)`                    | Return `{ file, metadata }` only after video/audio packets, dimensions, and duration validate. The UI additionally decodes a recorded frame before offering the export.                                                      |
+| `Renderer.stop(reason?)`, `close()`                   | Cancel playback/recording and release audio, video, animation, and decoder resources.                                                                                                                                        |
+| `VibeStudio.drafts.list/save/load/remove`             | Manage local project records and binary media in IndexedDB.                                                                                                                                                                  |
 
 `window.reelEditor` exposes the currently open editor's copied project, renderer,
 save, close, and bounded instruction methods for UI integration and regression
 testing. It is not a remote API or authentication boundary.
+
+The current automatic flow also exposes `VibeAuto.suspend()`/`resume()` to retain
+a completed in-memory result across tabs. Its session data is for local UI/test
+integration, not a security boundary or immutable public API. `VibeAuto.start`
+accepts `silent`, `ratio`, `framing`, `captionDraft` and `platformSong` options.
+Music-only regeneration reuses the current timeline and trims rather than
+replanning its visual edit.
+
+`VibeStudio.verifyMusic(index, bytes)` validates a bundled file's SHA-256 digest
+and synchronization/distribution permissions against `music/rights.json`.
+`Renderer.prepare(project)` decodes selected original-video audio with
+Mediabunny's `AudioBufferSink`, capped at 96 MiB, for separate Web Audio scheduling.
+Video frames use Mediabunny's `CanvasSink` with pooled canvases, removing hidden
+video-element autoplay from the renderer. Unsupported codecs/decoders are reported
+as errors, not successful blank or silent output.
+`Renderer.export` requires the loaded audio source to match the requested source;
+the automatic flow will not expose failed quality checks as downloadable files.
 
 ## Project Schema
 
@@ -78,18 +108,39 @@ The timeline schema has `version: 2`. Important fields are:
 ```
 
 Optional project fields include `platform`, `intro`, `outro`, `format`, and
-`quality`. Custom audio adds `audio.assetId`; selecting a segment adds
-`audio.end`. A caption can set `textPosition` to `top`, `center`, or `bottom`.
+`quality`. Director-created projects use `mode: "director"` and record the
+chosen `style` identifier. Custom audio adds `audio.assetId`; selecting a segment
+adds `audio.end`. A caption can set `textPosition` to `top`, `center`, or `bottom`.
 Video `in` and `out` are source times; timeline duration respects playback speed.
+
+Additional optional fields are `framing` (`contain` or `cover`), per-clip `fit`,
+`postCaption` and `platformSong` (catalog ID, metadata only). `audio.silent` produces
+a silent soundtrack. The minimum timeline and clip duration is 0.25 seconds.
+Older projects without `fit` keep their original fill-frame rendering behavior.
+
+## Local Preferences
+
+`localStorage` key `vibesync-preferences` exists only after consent and holds
+bounded counts: `styles`, `beds`, `platforms`, `languages`, the last twenty
+accepted `durations`, and `accepted`/`rejected` totals. It never contains media,
+captions, analysis values or file names. Removing consent deletes the key.
+Other keys (`dark`, `language`, `genre`, `platform`, `saved`, `recent`,
+`draftRetention`) are plain UI preferences.
+`selectedPlatformSong` stores only an explicitly chosen catalog ID. It is not
+an audio licence, download URL or remote music integration. `VibeAuto.selectSong(id)`
+updates that choice in the current in-memory result; Save Project persists it.
+Music navigation uses `#view=music&collection=Bollywood&language=All+languages`
+with an optional `query` parameter. All values are bounded and validated against
+the local catalog; no location, uploaded file or private media appears in the URL.
 
 ## Local Database
 
 Database: `vibesync-studio`, IndexedDB version 1.
 
-| Store      | Key   | Stored data                                                                                                                     |
-| ---------- | ----- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `projects` | `id`  | Timeline, updated timestamp, local thumbnail, source metadata, media keys, and optional soundtrack key.                         |
-| `media`    | `key` | Source ID, name, MIME type, analysis metadata, and media bytes as an ArrayBuffer. Older Blob-backed records are still readable. |
+| Store      | Key   | Stored data                                                                                                                                                                            |
+| ---------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `projects` | `id`  | Timeline, updated timestamp, local thumbnail, source metadata, media keys, and optional soundtrack key.                                                                                |
+| `media`    | `key` | Source ID, name, MIME type, analysis metadata (including metrics, signature, focus and capture time), and media bytes as an ArrayBuffer. Older Blob-backed records are still readable. |
 
 Source keys are `<project-id>/media/<source-id>`; custom soundtracks use
 `<project-id>/audio/<asset-id>`. Save and deletion use transactions spanning both
@@ -100,6 +151,10 @@ Permanent project deletion removes its media and personal project content. A
 content-free `{ id, deleted: true, updated }` marker remains to reject delayed
 autosaves from other tabs. The marker contains no names, captions, thumbnails,
 or media. Other projects are unaffected.
+
+`drafts.expire(days)` applies only supported, user-approved retention periods.
+`drafts.remove(id, olderThan)` rechecks the current timestamp in the deletion
+transaction so a newer save is not removed by a stale expiration candidate.
 
 IndexedDB is origin/device-local storage, not an encrypted application vault.
 Use device access controls and disk encryption for sensitive media. Browser
@@ -123,6 +178,8 @@ The packaged clients retain Capacitor's App and Share plugins and the existing
 
 The browser fallback uses Web Share when supported and otherwise downloads the
 validated file. Service search links convey no synchronization or export rights.
+Native preparations are serialized. Storage failures unlock the editor and offer
+Retry Save; a failed transfer is never described as a successful save.
 
 ## Environment
 
