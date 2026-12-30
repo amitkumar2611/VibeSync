@@ -1,5 +1,10 @@
 const icon = (n) => '<i aria-hidden="true" data-lucide="' + n + '"></i>',
-  draw = () => lucide.createIcons();
+  draw = () => {
+    lucide.createIcons();
+    document
+      .querySelectorAll("svg[data-lucide]")
+      .forEach((element) => element.removeAttribute("data-lucide"));
+  };
 const transientPreferences = new Map();
 function getPreference(key) {
   try {
@@ -42,8 +47,8 @@ function toggleTheme() {
   setPreference("dark", dark);
   document.documentElement.style.colorScheme = dark ? "dark" : "light";
   document.querySelector('meta[name="theme-color"]').content = dark
-    ? "#161320"
-    : "#faf9ff";
+    ? "#171d1b"
+    : "#f6f8f7";
 }
 let saved = trackPreference("saved"),
   recent = trackPreference("recent").slice(0, 20),
@@ -68,10 +73,16 @@ const options = (items, v) =>
 if (getPreference("dark") === "true") {
   document.body.classList.add("dark");
   document.documentElement.style.colorScheme = "dark";
-  document.querySelector('meta[name="theme-color"]').content = "#161320";
+  document.querySelector('meta[name="theme-color"]').content = "#171d1b";
 }
 function nav(n) {
   page = n;
+  const menu = document.getElementById("appMenu");
+  if (menu) {
+    if (menu.contains(document.activeElement))
+      app.focus({ preventScroll: true });
+    menu.open = false;
+  }
   if (
     n !== 1 &&
     new URLSearchParams(location.hash.slice(1)).get("view") === "music"
@@ -116,6 +127,7 @@ function clearMedia() {
     item.el.removeAttribute("src");
     if (item.video) item.el.load();
     if (item.file) URL.revokeObjectURL(item.url);
+    if (item.proxyUrl) URL.revokeObjectURL(item.proxyUrl);
   }
   batch = [];
   current = null;
@@ -127,6 +139,7 @@ function setCurrent(item) {
 function startUpload(auto) {
   pendingAuto = !!auto;
   pendingReel = false;
+  if (auto) VibeStudio.activateAudio();
   files.click();
 }
 function setRights(checked) {
@@ -134,6 +147,24 @@ function setRights(checked) {
 }
 function setLearning(checked) {
   VibeAuto.preferences().setConsent(checked);
+}
+function showPreferences() {
+  VibeAuto.suspend();
+  nav(4);
+  const preferences = VibeAuto.preferences();
+  app.innerHTML = `<section class="wrap preferences-view"><h1>Preferences</h1><label class="auto-learn"><input id="homeLearn" type="checkbox" ${preferences.consent ? "checked" : ""} onchange="setLearning(this.checked)"> Remember my creative choices on this device</label><p class="auto-fine">Optional. Only style, music, language, length and format choices are remembered. Your media is not used for training.</p><button id="forgetPreferences" class="soft">${icon("eraser")} Forget preferences</button><p id="preferenceStatus" role="status"></p></section>`;
+  document.getElementById("forgetPreferences").onclick = () => {
+    preferences.forget();
+    for (const key of ["language", "genre", "platform", "selectedPlatformSong"])
+      removePreference(key);
+    lang = languages[0];
+    genre = genres[0];
+    platform = "Instagram Reel";
+    document.getElementById("homeLearn").checked = false;
+    document.getElementById("preferenceStatus").textContent =
+      "Preferences removed from this device.";
+  };
+  draw();
 }
 function selectedPlatformSong() {
   const value = getPreference("selectedPlatformSong");
@@ -244,34 +275,20 @@ function browseMusic(initial = null, error = "") {
   window.scrollTo(0, 0);
 }
 function home(error = "") {
+  VibeStudio.releaseAudio();
   clearMedia();
   nav(0);
-  const preferences = VibeAuto.preferences();
-  app.innerHTML = `<h1 class="auto-heading">Create a Reel</h1>
- <div class=wrap><ol class="auto-steps"><li class="active">${icon("upload")} Upload your moments</li><li>${icon("sparkles")} VibeSync creates automatically</li><li>${icon("share-2")} Download or share</li></ol>
- <div class=drop><div class=inside>
- <div class=art><img src=Peaks.jpg alt=""><span class=tile>${icon("clapperboard")}</span><img src=Beach.jpg alt=""></div>
- <h2>${window.deviceDelivery ? "Choose photos or videos" : "Drop photos or videos here"}</h2><div class=muted role="status">${reelEscape(error || "Photos, videos, or a mix")}</div>
- <button class=primary id="uploadMedia" onclick="startUpload(true)">${icon("upload")} Upload and create</button><small>JPG, PNG, WebP, MP4, MOV, WebM · up to 12 files, 100 MB each</small></div></div>
- <div class="auto-options"><label>Destination<select id="homePlatform" aria-label="Destination" onchange="platform=this.value;setPreference('platform',platform)">${options(VibeDirector.platforms, platform)}</select></label><label>Occasion (optional)<select id="homeOccasion" aria-label="Occasion" onchange="occasion=this.value">${options(["Not specified", "Family gathering", "Friends", "Romantic", "Wedding", "Birthday", "Festival", "Fitness", "Food", "Pets"], occasion)}</select></label></div>
- <div class="auto-consent"><label><input id="homeRights" type="checkbox" ${VibeAuto.rights ? "checked" : ""} onchange="setRights(this.checked)"> I have permission to edit and share the media I upload and the music I select.</label><label><input id="homeLearn" type="checkbox" ${preferences.consent ? "checked" : ""} onchange="setLearning(this.checked)"> Remember my style and music choices on this device. Photos and videos are never stored for this.</label></div>
- <small class=privacy>${icon("lock-keyhole")} Analysis, music selection, enhancement, editing and rendering all happen on this device. Nothing is uploaded.</small>
- <h2 class=section>Try a sample</h2><div class=examples>${[
-   ["Golden hour", ["Sunset.jpg", "Beach.jpg"], "Sunset"],
-   ["Adventure", ["Peaks.jpg", "Beach.jpg", "City.jpg"], "Peaks"],
-   ["Live music", ["Live.jpg"], "Live"],
-   ["City life", ["City.jpg", "Peaks.jpg"], "City"],
- ]
-   .map(
-     ([label, items, picture]) =>
-       `<button class="auto-sample" style="--pic:url(${picture}.jpg)" onclick="pendingAuto=true;loadMedia(${JSON.stringify(items).replaceAll('"', "'")})">${label} ${icon("wand-sparkles")}</button>`,
-   )
-   .join(
-     "",
-   )}</div><div class="recent-heading"><h2>Recent projects</h2><button onclick="go(2)">View all ${icon("arrow-right")}</button></div><div id="recentProjects" class="project-list"></div>
- <p class="auto-manual">Prefer manual control? <button class=soft onclick="go(1)">${icon("music-2")} Find music and open the studio</button></p></div>`;
+  app.innerHTML = `<section class="wrap upload-workspace inside" aria-labelledby="uploadHeading">
+    <h1 id="uploadHeading" translate="no">VibeSync</h1>
+    <p class="upload-tagline">You capture the moment. <em>AI creates the magic.</em></p>
+    <div class="upload-moments" aria-hidden="true"><img src="Sunset.jpg" width="144" height="176" alt=""><img src="Peaks.jpg" width="144" height="176" alt=""><img src="Beach.jpg" width="144" height="176" alt=""></div>
+    <div class="upload-command"><button class="primary" id="uploadMedia" aria-describedby="uploadNotice" onclick="startUpload(true)">${icon("upload")} Upload Photos &amp; Videos</button><p class="upload-drop">${window.deviceDelivery ? "Camera or gallery" : "or drop your moments here"}</p></div>
+    <p id="uploadError" class="upload-error" role="status">${reelEscape(error)}</p>
+    <small id="uploadNotice">By selecting or dropping media, you confirm you have permission to edit and share it.</small>
+    <button id="tryDemo" class="upload-demo" onclick="VibeStudio.activateAudio();pendingAuto=true;setRights(true);loadMedia(['Sunset.jpg','Beach.jpg'])">${icon("play")} Try a Demo</button>
+    <small class="privacy">${icon("lock-keyhole")} Your media stays on this device.</small>
+  </section>`;
   draw();
-  renderProjects(document.getElementById("recentProjects"), true);
 }
 function musicHome(error = "") {
   clearMedia();
@@ -279,9 +296,11 @@ function musicHome(error = "") {
 }
 files.onchange = () => {
   if (page === 0 && !pendingReel) pendingAuto = true;
+  if (pendingAuto && files.files.length) setRights(true);
   loadMedia([...files.files]);
 };
 files.oncancel = () => {
+  VibeStudio.releaseAudio();
   pendingReel = false;
   pendingAuto = false;
 };
@@ -297,9 +316,12 @@ document.ondrop = (e) => {
   e.preventDefault();
   if (modal.open) return;
   pendingAuto = page === 0;
+  if (pendingAuto && e.dataTransfer.files.length) VibeStudio.activateAudio();
+  if (pendingAuto && e.dataTransfer.files.length) setRights(true);
   loadMedia([...e.dataTransfer.files]);
 };
 async function loadMedia(items, draft) {
+  globalThis.VibeEnhance?.retry();
   const openEditor = pendingReel || !!draft;
   const autoCreate = pendingAuto && !draft;
   const fail = (message) => (autoCreate ? home(message) : musicHome(message));
@@ -316,7 +338,7 @@ async function loadMedia(items, draft) {
   try {
     for (const [index, file] of items.entries()) {
       if (token !== epoch) return;
-      app.innerHTML = `<div class="wrap auto-view">${autoCreate ? `<ol class="auto-steps"><li class="done">${icon("check")} Upload</li><li class="active">${icon("sparkles")} Create automatically</li><li>${icon("share-2")} Download or share</li></ol>` : ""}<h2>${autoCreate ? "Understanding your moments" : "Analyzing media"} · ${batch.length + 1} of ${items.length}</h2><p>Checking the scene, light, colour, detail and movement…</p><button class=soft onclick="${autoCreate ? "home()" : "musicHome()"}">Cancel</button></div>`;
+      app.innerHTML = `<section class="wrap analysis-view"><h1>${autoCreate ? "Understanding your moments" : "Analyzing media"}</h1><div id="analysisPreview" class="analysis-frame"></div><p role="status">${index + 1} of ${items.length}</p><progress id="analysisProgress" value="${index}" max="${items.length}" aria-label="Media analyzed"></progress><button class="soft" onclick="${autoCreate ? "home()" : "musicHome()"}">Cancel</button></section>`;
       draw();
       const sample = typeof file === "string";
       if (
@@ -342,8 +364,11 @@ async function loadMedia(items, draft) {
         captured: sample ? index : file.lastModified,
       };
       batch.push(item);
-      el.controls = true;
+      el.controls = !autoCreate;
       el.playsInline = true;
+      if (video) el.setAttribute("aria-label", "Selected video");
+      else el.alt = "Selected photo";
+      if (autoCreate && video) el.muted = true;
       if (video) el.preload = "auto";
       el.className = "preview";
       await VibeStudio.mediaReady(
@@ -355,18 +380,58 @@ async function loadMedia(items, draft) {
         signal,
       );
       if (token !== epoch) return;
+      if (!video && Math.max(el.naturalWidth, el.naturalHeight) > 2048) {
+        const canvas = document.createElement("canvas");
+        const scale = 2048 / Math.max(el.naturalWidth, el.naturalHeight);
+        canvas.width = Math.max(1, Math.round(el.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(el.naturalHeight * scale));
+        canvas
+          .getContext("2d")
+          .drawImage(el, 0, 0, canvas.width, canvas.height);
+        const proxy = await new Promise((resolve) =>
+          canvas.toBlob(resolve, "image/webp", 0.94),
+        );
+        canvas.width = canvas.height = 1;
+        if (token !== epoch) return;
+        if (!proxy)
+          throw new Error(
+            "The image could not be prepared within the memory budget.",
+          );
+        item.sourceDimensions = {
+          width: el.naturalWidth,
+          height: el.naturalHeight,
+        };
+        item.proxyUrl = URL.createObjectURL(proxy);
+        el.removeAttribute("src");
+        el = document.createElement("img");
+        el.alt = "Selected photo";
+        el.className = "preview";
+        item.el = el;
+        await VibeStudio.mediaReady(
+          el,
+          "load",
+          () => {
+            el.src = item.proxyUrl;
+          },
+          signal,
+        );
+        if (token !== epoch) return;
+      }
+      if (autoCreate) document.getElementById("analysisPreview").append(el);
       if (video && (!Number.isFinite(el.duration) || !el.duration))
         throw Error();
       Object.assign(
         item,
         draft?.media[index]?.analysis || (await analyze(el, signal)),
       );
+      if (token === epoch)
+        document.getElementById("analysisProgress").value = index + 1;
     }
     if (token === epoch) {
       if (autoCreate) {
         current = batch[0];
         await VibeAuto.start(batch, {
-          platform,
+          platform: VibeAuto.preferences().preferredPlatform() || platform,
           occasion,
           platformSong: selectedPlatformSong(),
         });
@@ -389,13 +454,17 @@ function go(n) {
     if (VibeAuto.resume()) return;
     return home();
   }
-  if (!current && batch.length) clearMedia();
+  if (!current && batch.length) {
+    clearMedia();
+    VibeStudio.releaseAudio();
+  }
   current?.el.pause?.();
   if (VibeAuto.session?.output) VibeAuto.suspend();
   else VibeAuto.dispose();
   if (n === 1) return browseMusic();
   if (n === 2) return showProjects();
   if (n === 3) return showCompliance();
+  if (n === 4) return showPreferences();
 }
 function showList(kind) {
   current?.el.pause?.();

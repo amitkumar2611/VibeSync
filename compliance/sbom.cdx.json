@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:6b3c8e24-1e0a-4ff0-b2dd-b02b5d97da7c",
+  "serialNumber": "urn:uuid:6cd3939d-63e2-4f65-9000-858d3858d52e",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-30T14:19:31.716Z",
+    "timestamp": "2026-12-30T17:56:06.093Z",
     "component": {
       "type": "application",
       "name": "vibesync",
@@ -1617,6 +1617,40 @@
         {
           "license": {
             "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "LICENSE"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "@techstark/opencv-js@5.0.0-release.1",
+      "type": "library",
+      "name": "@techstark/opencv-js",
+      "version": "5.0.0-release.1",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "npm dependency"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Approved"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "Permissive declaration; verify upstream terms"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
           }
         }
       ],
@@ -5317,10 +5351,47 @@
       }
     },
     {
-      "bom-ref": "Bundled instrumental tracks@5 tracks",
+      "bom-ref": "YuNet face-region detector@2026may",
+      "type": "library",
+      "name": "YuNet face-region detector",
+      "version": "2026may",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "AI model"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "MIT permits redistribution and commercial use. Model limitations, training-data provenance and commercial deployment still require human review. No identification or relationship inference."
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "notices/yunet"
+          },
+          {
+            "location": "notices/studio-dependencies"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "Bundled instrumental tracks@20 original tracks",
       "type": "library",
       "name": "Bundled instrumental tracks",
-      "version": "5 tracks",
+      "version": "20 original tracks",
       "properties": [
         {
           "name": "vibesync:type",

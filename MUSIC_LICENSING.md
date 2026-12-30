@@ -13,8 +13,9 @@ VibeSync 2.0 currently:
   trims it to the loudest beat-aligned section and normalises its level;
 - does not download or embed commercial recordings, including the songs it
   suggests next to a finished Reel;
-- records the music source in every quality report (bundled instrumental or
-  user-supplied file) and blocks rendering until the user confirms their rights;
+- records the music source in every quality report; the normal media-upload action
+  acknowledges an explicit adjacent rights notice, while embedded original audio
+  is independently checked against its rights manifest;
 - does not claim commercial song availability or a valid synchronization licence.
 
 ## Rights classes
@@ -30,11 +31,18 @@ VibeSync 2.0 currently:
 
 ## Bundled music
 
-The current five instrumentals are new, programmatically composed and synthesized
+The current twenty instrumentals are original, programmatically composed and synthesized
 recordings produced by `scripts/build-music.mjs`. They use mathematical oscillators
 and seeded percussion, not third-party samples, recordings or copied melodies.
 They replace the earlier MP3 files whose provenance was unverified; this statement
 does not grant rights to those historical recordings.
+
+The expanded library includes Indian region-inspired and international instrumental
+arrangements. These descriptions identify creative influences, not licensed covers,
+authentic performances of a tradition, language-specific lyrics or association with
+an artist. The scores are algorithmic compositions, not output from a generative
+music model. Selection uses scene/style evidence, tempo, an optional language hint
+and recent-choice avoidance; only opt-in personalization is persisted.
 
 These generated compositions and masters are distributed under this project's
 ISC licence. Permission includes commercial and noncommercial synchronization in

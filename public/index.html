@@ -6,36 +6,51 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icon192.png" />
     <link rel="apple-touch-icon" href="icon180.png" />
-    <meta name="theme-color" content="#7039e6" />
+    <meta name="theme-color" content="#f6f8f7" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <script src="install.js" defer></script>
-    <title>VibeSync · You capture the moment. We create the magic.</title>
+    <title>VibeSync · You capture the moment. AI creates the magic.</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="studio.css" />
   </head>
   <body>
     <a class="skip-link" href="#app">Skip to content</a>
     <header>
-      <button class="brand" onclick="home()">
-        <b><i data-lucide="audio-lines"></i></b>VibeSync
+      <button class="brand" onclick="go(0)" aria-label="VibeSync home">
+        <b><i data-lucide="audio-lines" aria-hidden="true"></i></b>VibeSync
       </button>
-      <nav>
-        <button onclick="go(0)"><i data-lucide="sparkles"></i>Create</button
-        ><button onclick="go(1)"><i data-lucide="music-2"></i>Music</button
-        ><button onclick="go(2)">
-          <i data-lucide="folder-open"></i>Projects</button
-        ><button onclick="go(3)">
-          <i data-lucide="shield-check"></i>Compliance
-        </button>
-      </nav>
-      <div class="tools">
-        <button class="soft" id="installApp" onclick="installHelp()">
-          Install app
-        </button>
-        <button class="theme" aria-label="Toggle theme" onclick="toggleTheme()">
-          <i data-lucide="moon"></i>
-        </button>
-      </div>
+      <details class="app-menu" id="appMenu">
+        <summary aria-label="Menu" title="Menu">
+          <i data-lucide="menu" aria-hidden="true"></i>
+        </summary>
+        <div class="menu-panel">
+          <nav aria-label="Secondary navigation">
+            <button onclick="go(0)"><i data-lucide="sparkles"></i>Create</button
+            ><button onclick="go(1)"><i data-lucide="music-2"></i>Music</button
+            ><button onclick="go(2)">
+              <i data-lucide="folder-open"></i>Projects</button
+            ><button onclick="go(3)">
+              <i data-lucide="shield-check"></i>Compliance
+            </button>
+          </nav>
+          <button class="menu-preferences" onclick="go(4)">
+            <i data-lucide="sliders-horizontal" aria-hidden="true"></i
+            >Preferences
+          </button>
+          <div class="tools">
+            <button class="soft" id="installApp" onclick="installHelp()">
+              Install app
+            </button>
+            <button
+              class="theme"
+              aria-label="Toggle theme"
+              onclick="toggleTheme()"
+            >
+              <i data-lucide="moon"></i>
+            </button>
+          </div>
+        </div>
+      </details>
     </header>
     <dialog id="installInfo"></dialog>
     <input
@@ -53,6 +68,7 @@
     <script src="reel.js"></script>
     <script src="director.js"></script>
     <script src="catalog.js"></script>
+    <script src="enhance.js"></script>
     <script src="vision.js"></script>
     <script src="studio.js"></script>
     <script src="editor.js"></script>

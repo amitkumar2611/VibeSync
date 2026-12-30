@@ -15,9 +15,13 @@ const moduleName = "ort-wasm-simd-threaded";
 const media = Object.fromEntries(
   [
     ...["City", "Peaks", "Sunset", "Live", "Beach"].map((n) => n + ".jpg"),
-    ...Array.from({ length: 5 }, (_, i) => "music/" + i + ".mp3"),
+    "face-detection.onnx",
+    ...JSON.parse(read("music/rights.json")).tracks.map(
+      (track) => "music/" + track.file,
+    ),
   ].map((f) => [f, base64(f)]),
 );
+const workerRuntime = `${read("opencv.js")}\n;${read("enhance.js")}\n;${read("enhance-worker.js").replace('importScripts("opencv.js", "enhance.js");', "")}`;
 const init = `
 function bytes(s){
  const b=atob(s), a=new Uint8Array(b.length)
@@ -25,8 +29,9 @@ function bytes(s){
  return a
 }
 function localURL(data,type){return URL.createObjectURL(new Blob([bytes(data)],{type}))}
-const bundled=Object.fromEntries(Object.entries(${JSON.stringify(media)}).map(([key,value])=>[key,localURL(value,key.endsWith('jpg')?'image/jpeg':'audio/mpeg')]))
+const bundled=Object.fromEntries(Object.entries(${JSON.stringify(media)}).map(([key,value])=>[key,localURL(value,key.endsWith('jpg')?'image/jpeg':key.endsWith('onnx')?'application/octet-stream':'audio/mpeg')]))
 globalThis.VibeAssets=bundled
+bundled["enhance-worker.js"]=localURL("${Buffer.from(workerRuntime).toString("base64")}","text/javascript")
 globalThis.VibeMusicRights=${read("music/rights.json")}
 globalThis.VibeCompliance=${read("compliance.json")}
 const modelData=()=>bytes("${base64("model.onnx")}")
@@ -48,6 +53,10 @@ const analysis = read("vision.js")
     "classLabels",
   );
 const app = read("app.js")
+  .replace(
+    /src="(Sunset|Peaks|Beach)\.jpg"/g,
+    (_, name) => `src="\${bundled['${name}.jpg']}"`,
+  )
   .replaceAll("src=Peaks.jpg", "src=\"${bundled['Peaks.jpg']}\"")
   .replaceAll("src=Beach.jpg", "src=\"${bundled['Beach.jpg']}\"")
   .replaceAll("url(${x}.jpg)", 'url(${bundled[x+".jpg"]})')
@@ -62,6 +71,7 @@ const code = {
   "reel.js": read("reel.js"),
   "director.js": read("director.js"),
   "catalog.js": read("catalog.js"),
+  "enhance.js": read("enhance.js"),
   "vision.js": init + "\n" + analysis,
   "studio.js": read("studio.js"),
   "app.js": app,

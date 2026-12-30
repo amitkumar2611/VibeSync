@@ -4,8 +4,21 @@
   const model = root.VibeReel;
   let database;
   let musicManifest;
+  let primedAudio;
+  function activateAudio() {
+    try {
+      if (!primedAudio || primedAudio.state === "closed")
+        primedAudio = new (root.AudioContext || root.webkitAudioContext)();
+      primedAudio.resume().catch(() => {});
+    } catch {}
+  }
+  function releaseAudio() {
+    const context = primedAudio;
+    primedAudio = null;
+    if (context && context.state !== "closed") context.close().catch(() => {});
+  }
   async function verifyMusic(index, bytes) {
-    if (!Number.isInteger(index) || index < 0 || index > 4)
+    if (!Number.isInteger(index) || index < 0 || index >= beds.length)
       throw new Error("Choose a valid soundtrack.");
     musicManifest ??= (
       root.VibeMusicRights
@@ -113,6 +126,8 @@
               "track",
               "search",
               "metrics",
+              "faces",
+              "subjectDetection",
               "signature",
               "focus",
               "captured",
@@ -270,14 +285,23 @@
       const audio = await input.getPrimaryAudioTrack();
       if (!video || !audio)
         throw new Error("The export is missing its video or audio track.");
-      const [videoPacket, audioPacket, length, width, height] =
-        await Promise.all([
-          new VibeVendor.EncodedPacketSink(video).getFirstPacket(),
-          new VibeVendor.EncodedPacketSink(audio).getFirstPacket(),
-          input.computeDuration(),
-          video.getDisplayWidth(),
-          video.getDisplayHeight(),
-        ]);
+      const [
+        videoPacket,
+        audioPacket,
+        length,
+        width,
+        height,
+        videoEnd,
+        audioEnd,
+      ] = await Promise.all([
+        new VibeVendor.EncodedPacketSink(video).getFirstPacket(),
+        new VibeVendor.EncodedPacketSink(audio).getFirstPacket(),
+        input.computeDuration(),
+        video.getDisplayWidth(),
+        video.getDisplayHeight(),
+        video.computeDuration(),
+        audio.computeDuration(),
+      ]);
       if (
         !videoPacket?.data?.length ||
         !audioPacket?.data?.length ||
@@ -289,12 +313,29 @@
         throw new Error(
           "The recorded file is incomplete. Keep the app visible and try again.",
         );
+      const startDrift = Math.abs(
+        videoPacket.timestamp - audioPacket.timestamp,
+      );
+      const endDrift = Math.abs(videoEnd - audioEnd);
+      if (
+        !Number.isFinite(startDrift) ||
+        !Number.isFinite(endDrift) ||
+        startDrift > 0.25 ||
+        endDrift > 0.25
+      )
+        throw Object.assign(
+          new Error(
+            `Audio and video timing do not match (${Math.round(startDrift * 1000)} ms at the start, ${Math.round(endDrift * 1000)} ms at the end). Try creating the video again.`,
+          ),
+          { code: "RENDER_TIMING" },
+        );
       return {
         duration: length,
         width,
         height,
         videoCodec: video.codec,
         audioCodec: audio.codec,
+        sync: { startDrift, endDrift },
       };
     } finally {
       input.dispose();
@@ -309,9 +350,15 @@
       this.players = new Map();
       this.playerLoads = new Map();
       this.originalAudio = new Map();
+      this.enhanced = new Map();
+      this.enhancement = null;
       this.originalSources = new Set();
       this.decodingInputs = new Set();
-      this.context = new (root.AudioContext || root.webkitAudioContext)();
+      this.context =
+        primedAudio && primedAudio.state !== "closed"
+          ? primedAudio
+          : new (root.AudioContext || root.webkitAudioContext)();
+      primedAudio = null;
       this.master = this.context.createGain();
       this.time = 0;
       this.playing = false;
@@ -472,6 +519,89 @@
       }
     }
 
+    async prepareVisuals(project) {
+      if (project.mode !== "director") return;
+      if (!this.limiter) {
+        this.master.disconnect();
+        this.master = this.context.createDynamicsCompressor();
+        this.master.threshold.value = -6;
+        this.master.knee.value = 6;
+        this.master.ratio.value = 8;
+        this.master.attack.value = 0.003;
+        this.master.release.value = 0.12;
+        this.limiter = true;
+      }
+      if (!root.VibeEnhance) return;
+      try {
+        this.enhancement = await root.VibeEnhance.ready();
+      } catch {
+        return;
+      }
+      for (const clip of project.clips) {
+        if (this.closed) throw new Error("Creation cancelled.");
+        if (!clip.stabilize || clip.stabilization?.length) continue;
+        const item = this.media.get(clip.mediaId);
+        const end = Math.min(clip.out, clip.in + clip.duration * clip.speed);
+        const span = end - clip.in;
+        if (!item?.file || span < 0.75 || span > 8) continue;
+        const input = new VibeVendor.Input({
+          source: new VibeVendor.BlobSource(item.file),
+          formats: VibeVendor.ALL_FORMATS,
+        });
+        this.decodingInputs.add(input);
+        try {
+          const track = await input.getPrimaryVideoTrack();
+          if (!track) continue;
+          const first = await new VibeVendor.EncodedPacketSink(
+            track,
+          ).getFirstPacket();
+          const sink = new VibeVendor.CanvasSink(track, {
+            width: 192,
+            poolSize: 2,
+          });
+          const count = Math.min(64, Math.max(6, Math.ceil(span * 8) + 1));
+          const path = [];
+          let previous;
+          let horizontal = 0;
+          let vertical = 0;
+          for (let index = 0; index < count; index++) {
+            if (this.closed) throw new Error("Creation cancelled.");
+            const time = Math.max(
+              first.timestamp,
+              clip.in + ((span - 0.04) * index) / (count - 1),
+            );
+            const frame = await sink.getCanvas(time);
+            if (!frame) break;
+            const image = frame.canvas
+              .getContext("2d", { willReadFrequently: true })
+              .getImageData(0, 0, frame.canvas.width, frame.canvas.height);
+            if (previous) {
+              const delta = await this.enhancement.motion(previous, image);
+              if (!delta) {
+                path.length = 0;
+                break;
+              }
+              horizontal += delta.x;
+              vertical += delta.y;
+            }
+            path.push({ time, x: horizontal, y: vertical });
+            previous = image;
+          }
+          clip.stabilization =
+            path.length === count ? root.VibeEnhance.smoothPath(path) : null;
+          clip.stabilizationStatus = clip.stabilization
+            ? "applied"
+            : "unchanged";
+        } catch (error) {
+          if (this.closed) throw error;
+          clip.stabilizationStatus = "unavailable";
+        } finally {
+          this.decodingInputs.delete(input);
+          input.dispose();
+        }
+      }
+    }
+
     async prepare(project) {
       if (!(project.audio.original > 0)) return;
       const wanted = new Set(
@@ -595,11 +725,19 @@
             when + remaining - fade,
           );
           gain.gain.linearRampToValueAtTime(0, when + remaining);
-          source.connect(gain).connect(this.master);
+          let cleanup;
+          if (project.mode === "director") {
+            cleanup = this.context.createBiquadFilter();
+            cleanup.type = "highpass";
+            cleanup.frequency.value = 55;
+            cleanup.Q.value = 0.5;
+            source.connect(cleanup).connect(gain).connect(this.master);
+          } else source.connect(gain).connect(this.master);
           this.originalSources.add(source);
           source.onended = () => {
             source.disconnect();
             gain.disconnect();
+            cleanup?.disconnect();
             this.originalSources.delete(source);
           };
           source.start(when, local * clip.speed);
@@ -612,7 +750,51 @@
     async frame(clip, local, playing, originalVolume) {
       const item = this.media.get(clip.mediaId);
       if (!item) throw new Error("A source file is missing.");
-      if (clip.kind !== "video") return item.el;
+      if (clip.kind !== "video") {
+        if (
+          !this.enhancement ||
+          !clip.cleanup ||
+          (!clip.cleanup.denoise && !clip.cleanup.sharpen)
+        )
+          return item.el;
+        if (this.enhanced.has(clip.mediaId))
+          return this.enhanced.get(clip.mediaId);
+        try {
+          const canvas = document.createElement("canvas");
+          const scale = Math.min(
+            1,
+            1536 / Math.max(item.el.naturalWidth, item.el.naturalHeight),
+          );
+          canvas.width = Math.max(1, Math.round(item.el.naturalWidth * scale));
+          canvas.height = Math.max(
+            1,
+            Math.round(item.el.naturalHeight * scale),
+          );
+          const graphics = canvas.getContext("2d", {
+            willReadFrequently: true,
+          });
+          graphics.drawImage(item.el, 0, 0, canvas.width, canvas.height);
+          const corrected = await this.enhancement.correct(
+            graphics.getImageData(0, 0, canvas.width, canvas.height),
+            { ...clip.cleanup, faces: item.faces || [] },
+          );
+          graphics.putImageData(
+            new ImageData(corrected.data, corrected.width, corrected.height),
+            0,
+            0,
+          );
+          this.enhanced.set(clip.mediaId, canvas);
+          if (this.enhanced.size > 2) {
+            const oldest = this.enhanced.keys().next().value;
+            const released = this.enhanced.get(oldest);
+            released.width = released.height = 1;
+            this.enhanced.delete(oldest);
+          }
+          return canvas;
+        } catch {
+          return item.el;
+        }
+      }
       const player = await this.player(clip);
       const target = model.clamp(
         clip.in + local * clip.speed,
@@ -658,6 +840,10 @@
         ) * zoom;
       const drawnWidth = sourceWidth * scale;
       const drawnHeight = sourceHeight * scale;
+      const containedPan =
+        contain && animation === "pan"
+          ? (progress - 0.5) * Math.max(0, boxWidth - drawnWidth) * 0.5
+          : 0;
       const panX = original
         ? 0
         : model.clamp(
@@ -673,6 +859,8 @@
         const backgroundScale =
           Math.max(boxWidth / sourceWidth, boxHeight / sourceHeight) * 1.08;
         graphics.save();
+        if (clip.parallax && animation !== "none")
+          graphics.translate(-(progress - 0.5) * boxWidth * 0.015, 0);
         graphics.filter = "blur(18px) brightness(0.5)";
         graphics.drawImage(
           element,
@@ -685,9 +873,29 @@
       }
       if (!original)
         graphics.filter = `brightness(${clip.brightness}) contrast(${clip.contrast}) saturate(${clip.saturation})`;
+      if (contain && clip.stabilization?.length) {
+        const correction = root.VibeEnhance.offset(
+          clip.stabilization,
+          clip.in + progress * clip.duration * clip.speed,
+        );
+        graphics.translate(
+          model.clamp(
+            correction.x * drawnWidth,
+            -(boxWidth - drawnWidth) / 2,
+            (boxWidth - drawnWidth) / 2,
+          ),
+          model.clamp(
+            correction.y * drawnHeight,
+            -(boxHeight - drawnHeight) / 2,
+            (boxHeight - drawnHeight) / 2,
+          ),
+        );
+      }
       graphics.drawImage(
         element,
-        -drawnWidth / 2 + (panX * Math.max(0, drawnWidth - boxWidth)) / 2,
+        -drawnWidth / 2 +
+          containedPan +
+          (panX * Math.max(0, drawnWidth - boxWidth)) / 2,
         -drawnHeight / 2 +
           ((original ? 0 : clip.panY) * Math.max(0, drawnHeight - boxHeight)) /
             2,
@@ -845,6 +1053,29 @@
       this.onState();
     }
 
+    async resumeAudio() {
+      if (this.context.state === "running") return;
+      let timer;
+      try {
+        await Promise.race([
+          this.context.resume(),
+          new Promise((_, reject) => {
+            timer = setTimeout(
+              () =>
+                reject(
+                  new Error(
+                    "Your browser paused audio. Tap Try again to continue.",
+                  ),
+                ),
+              5000,
+            );
+          }),
+        ]);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     async play(project, start = 0) {
       if (!this.audio) throw new Error("Wait for the soundtrack to load.");
       if (this.closed) return;
@@ -853,7 +1084,7 @@
       this.failure = null;
       const total = model.duration(project);
       const from = model.clamp(start, 0, total - 0.001);
-      await this.context.resume();
+      await this.resumeAudio();
       if (!this.recording) {
         await this.prepare(project);
         await this.render(project, from);
@@ -965,7 +1196,7 @@
       const generation = this.playGeneration;
       this.original = false;
       this.resize(project, true);
-      await this.context.resume();
+      await this.resumeAudio();
       await this.prepare(project);
       await this.render(project, 0);
       if (this.closed || generation !== this.playGeneration)
@@ -1058,6 +1289,10 @@
       for (const input of this.decodingInputs) input.dispose();
       this.decodingInputs.clear();
       this.originalAudio.clear();
+      for (const canvas of this.enhanced.values())
+        canvas.width = canvas.height = 1;
+      this.enhanced.clear();
+      this.enhancement = null;
       if (this.context.state !== "closed") await this.context.close();
     }
   }
@@ -1068,5 +1303,7 @@
     validateOutput,
     mediaReady,
     verifyMusic,
+    activateAudio,
+    releaseAudio,
   };
 })(globalThis);

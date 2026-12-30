@@ -7,11 +7,20 @@
   const director = root.VibeDirector;
   const stages = [
     ["understand", "Understanding your moments"],
-    ["music", "Finding the perfect soundtrack"],
+    ["music", "Finding the perfect music"],
     ["enhance", "Enhancing your visuals"],
-    ["create", "Creating your Reel"],
+    ["story", "Creating your story"],
+    ["create", "Adding cinematic touches"],
     ["check", "Final quality check"],
   ];
+  const stageWeights = {
+    understand: 15,
+    music: 15,
+    enhance: 10,
+    story: 5,
+    create: 45,
+    check: 10,
+  };
   const checkNames = {
     duration: "Length for the destination",
     framing: "Aspect ratio",
@@ -32,6 +41,7 @@
   let session = null;
   let preferences = null;
   let rightsConfirmed = false;
+  const recentMusic = [];
 
   function storage() {
     return {
@@ -43,8 +53,21 @@
   function prefs() {
     return (preferences ??= director.createPreferences(storage()));
   }
+  function languageHint() {
+    if (lang && lang !== languages[0]) return lang;
+    const learned = prefs().preferredLanguage();
+    if (learned) return learned;
+    try {
+      const names = new Intl.DisplayNames(["en"], { type: "language" });
+      for (const locale of navigator.languages || [navigator.language]) {
+        const name = names.of(locale.split("-")[0]);
+        if (languages.includes(name)) return name;
+      }
+    } catch {}
+    return null;
+  }
 
-  function dispose() {
+  function dispose(retained = []) {
     if (!session) return;
     const old = session;
     session = null;
@@ -60,12 +83,42 @@
     }
     old.renderer?.stop(new Error("Creation cancelled."));
     old.renderer?.close().catch(() => {});
-    for (const url of old.urls) URL.revokeObjectURL(url);
+    for (const url of old.urls)
+      if (!retained.includes(url)) URL.revokeObjectURL(url);
   }
   function suspend() {
     document
       .querySelectorAll("#autoVideo, #autoListen, #listen")
       .forEach((element) => element.pause());
+  }
+
+  function rememberVersion(active) {
+    const version = active.versions.find(
+      (entry) => entry.id === active.versionId,
+    );
+    if (version)
+      Object.assign(version, {
+        captionDraft: active.captionDraft,
+        platformSong: active.platformSong,
+        recordedAcceptance: active.recordedAcceptance,
+      });
+  }
+
+  function restoreVersion(active, id) {
+    const version = active.versions.find((entry) => entry.id === id);
+    if (!version || session !== active) return;
+    rememberVersion(active);
+    active.token++;
+    active.confirmation?.(false);
+    active.renderer?.stop(new Error("Creation cancelled."));
+    active.renderer?.close().catch(() => {});
+    active.renderer = null;
+    active.processing = false;
+    active.customAudioUrl = null;
+    active.pendingAudio = null;
+    Object.assign(active, version, { versionId: version.id });
+    active.options = { ...version.options };
+    result(active);
   }
 
   const reducedMotion = () =>
@@ -83,6 +136,8 @@
       pace: item.pace,
       tone: item.tone,
       metrics: item.metrics,
+      faces: item.faces,
+      subjectDetection: item.subjectDetection,
       signature: item.signature,
       focus: item.focus,
       suggestedStart: item.suggestedStart,
@@ -262,28 +317,116 @@
   }
 
   async function measureAudio(file) {
-    let context;
+    let input;
     try {
-      context = new (root.AudioContext || root.webkitAudioContext)();
-      const buffer = await context.decodeAudioData(await file.arrayBuffer());
+      input = new VibeVendor.Input({
+        source: new VibeVendor.BlobSource(file),
+        formats: VibeVendor.ALL_FORMATS,
+      });
+      const track = await input.getPrimaryAudioTrack();
+      if (!track) return null;
+      const sink = new VibeVendor.AudioBufferSink(track);
       let peak = 0,
         sum = 0,
         count = 0;
-      for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
-        const data = buffer.getChannelData(channel);
-        for (let index = 0; index < data.length; index += 8) {
-          const value = Math.abs(data[index]);
-          if (value > peak) peak = value;
-          sum += value * value;
-          count++;
+      for await (const packet of sink.buffers()) {
+        const buffer = packet.buffer;
+        for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
+          const data = buffer.getChannelData(channel);
+          for (let index = 0; index < data.length; index += 8) {
+            const value = Math.abs(data[index]);
+            if (value > peak) peak = value;
+            sum += value * value;
+            count++;
+          }
         }
       }
-      return { peak: round(peak), rms: round(Math.sqrt(sum / (count || 1))) };
+      return count
+        ? {
+            peak: round(peak),
+            rms: round(Math.sqrt(sum / count)),
+            source: "encoded output",
+          }
+        : null;
     } catch {
       return null;
     } finally {
-      if (context && context.state !== "closed")
-        context.close().catch(() => {});
+      input?.dispose();
+    }
+  }
+
+  async function sampleMotion(file, project, renderer) {
+    if (
+      !project.clips.some((clip) => clip.kind === "video" && clip.duration >= 1)
+    )
+      return { checked: 0, frozen: 0 };
+    const input = new VibeVendor.Input({
+      source: new VibeVendor.BlobSource(file),
+      formats: VibeVendor.ALL_FORMATS,
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 32;
+    const graphics = canvas.getContext("2d", { willReadFrequently: true });
+    const signature = (source) => {
+      graphics.drawImage(source, 0, 0, 32, 32);
+      return graphics.getImageData(0, 0, 32, 32).data;
+    };
+    const difference = (left, right) => {
+      let sum = 0;
+      for (let index = 0; index < left.length; index += 4)
+        sum +=
+          Math.abs(left[index] - right[index]) +
+          Math.abs(left[index + 1] - right[index + 1]) +
+          Math.abs(left[index + 2] - right[index + 2]);
+      return sum / (32 * 32 * 3);
+    };
+    try {
+      const track = await input.getPrimaryVideoTrack();
+      const sink = new VibeVendor.CanvasSink(track, { width: 96, poolSize: 2 });
+      let start = 0;
+      let checked = 0;
+      let frozen = 0;
+      for (const clip of project.clips) {
+        if (clip.kind === "video" && clip.duration >= 1) {
+          const begin = Math.max(
+            clip.transitionDuration || 0,
+            clip.duration * 0.35,
+          );
+          const end = clip.duration * 0.75;
+          if (end > begin) {
+            const sourceFirst = signature(
+              await renderer.frame(clip, begin, false, 0),
+            );
+            const sourceLast = signature(
+              await renderer.frame(clip, end, false, 0),
+            );
+            if (difference(sourceFirst, sourceLast) > 3) {
+              const first = await sink.getCanvas(start + begin);
+              const last = await sink.getCanvas(start + end);
+              if (first && last) {
+                checked++;
+                if (
+                  difference(signature(first.canvas), signature(last.canvas)) <
+                  0.3
+                )
+                  frozen++;
+              }
+            }
+          }
+        }
+        const player = renderer.players.get(clip.id);
+        if (player) {
+          player.input.dispose();
+          renderer.players.delete(clip.id);
+        }
+        start += clip.duration;
+      }
+      return { checked, frozen };
+    } catch {
+      return null;
+    } finally {
+      input.dispose();
+      canvas.width = canvas.height = 1;
     }
   }
 
@@ -302,10 +445,11 @@
 
   function stageView(media) {
     return `<div class="wrap wide auto-view"><ol class="auto-steps"><li class="done">${icon("check")} Upload</li><li class="active">${icon("sparkles")} Create automatically</li><li>${icon("share-2")} Download or share</li></ol>
-      <section class="auto-stage card"><div class="auto-canvas-wrap"><canvas id="autoCanvas" aria-label="Reel being created"></canvas></div>
-      <div class="auto-progress"><h2>VibeSync Creative Engine</h2><ul id="autoStages" aria-live="polite">${stages.map(([id, label]) => `<li data-stage="${id}"><span class="auto-dot"></span><span>${label}</span><small></small></li>`).join("")}</ul>
-      <div id="autoRights" class="auto-rights" hidden><label><input id="autoRightsCheck" type="checkbox"> I have permission to edit and share these ${media.length} file${media.length === 1 ? "" : "s"} and the selected music.</label><button class="primary" id="autoRightsContinue">Continue</button></div>
-      <progress id="autoProgress" max="100" value="0" aria-label="Creation progress" hidden></progress><small id="autoNote" role="status"></small><label class="auto-monitor"><input id="autoMonitor" type="checkbox" checked> Play the soundtrack out loud while the Reel renders</label><button class="soft" id="autoCancel">Cancel</button></div></section></div>`;
+      <section class="auto-stage"><div id="autoCanvasWrap" class="auto-canvas-wrap" ${rightsConfirmed ? "" : "hidden"}><canvas id="autoCanvas" aria-label="Reel being created"></canvas></div>
+      <div class="auto-progress"><h1 id="autoHeading" class="auto-heading">${rightsConfirmed ? "Creating your Reel" : "Confirm media permissions"}</h1>
+      <div id="autoRights" class="auto-rights" hidden><label><input id="autoRightsCheck" type="checkbox" aria-describedby="autoNote"> I have permission to edit and share these ${media.length} file${media.length === 1 ? "" : "s"} and the selected music.</label></div>
+      <ul id="autoStages" aria-live="polite" ${rightsConfirmed ? "" : "hidden"}>${stages.map(([id, label]) => `<li data-stage="${id}"><span class="auto-dot"></span><span>${label}</span><small></small></li>`).join("")}</ul>
+      <progress id="autoProgress" max="100" value="0" aria-label="Creation progress" ${rightsConfirmed ? "" : "hidden"}></progress><small id="autoNote" role="status"></small><button class="soft" id="autoCancel">Cancel</button></div></section></div>`;
   }
 
   function setStage(id, state, detail = "") {
@@ -313,6 +457,14 @@
     if (!row) return;
     row.dataset.state = state;
     row.querySelector("small").textContent = detail;
+    const progress = document.getElementById("autoProgress");
+    if (progress)
+      progress.value = [
+        ...document.querySelectorAll('#autoStages [data-state="done"]'),
+      ].reduce(
+        (total, element) => total + stageWeights[element.dataset.stage],
+        0,
+      );
   }
   const note = (text) => {
     const element = document.getElementById("autoNote");
@@ -325,18 +477,28 @@
     if (!panel) return false;
     panel.hidden = false;
     const check = document.getElementById("autoRightsCheck");
-    const button = document.getElementById("autoRightsContinue");
-    button.disabled = true;
-    check.onchange = () => {
-      button.disabled = !check.checked;
-    };
+    const stage = panel.closest(".auto-stage");
+    stage.style.gridTemplateColumns = "minmax(0, 1fr)";
+    note(
+      "Waiting for your confirmation. Checking the box starts your Reel automatically.",
+    );
+    check.focus({ preventScroll: true });
+    panel.scrollIntoView({ block: "center", behavior: "auto" });
     return new Promise((resolve) => {
       active.confirmation = (confirmed) => {
         active.confirmation = null;
         panel.hidden = true;
+        if (confirmed && session === active) {
+          stage.style.removeProperty("grid-template-columns");
+          document.getElementById("autoHeading").textContent =
+            "Creating your Reel";
+          for (const id of ["autoCanvasWrap", "autoStages", "autoProgress"])
+            document.getElementById(id).hidden = false;
+          note("");
+        }
         resolve(confirmed);
       };
-      button.onclick = () => {
+      check.onchange = () => {
         if (!check.checked) return;
         rightsConfirmed = true;
         active.confirmation(true);
@@ -404,16 +566,18 @@
           : "No soundtrack"
         : `${customFile ? customFile.name : beds[project.audio.bed][0]} · ${segment} · ${beatNote}`,
     );
+    await renderer.prepareVisuals(project);
+    if (token !== active.token) throw new Error("Creation cancelled.");
     setStage(
       "enhance",
       "done",
-      `${project.clips.length} clips prepared · ${project.clips.filter((clip) => clip.kind === "video").length} video segment${project.clips.filter((clip) => clip.kind === "video").length === 1 ? "" : "s"} selected · ${project.framing === "contain" ? "whole frame retained" : "fill-frame crop"}`,
+      `${project.clips.length} clips prepared · ${project.clips.filter((clip) => clip.stabilization?.length).length} stabilized · ${project.framing === "contain" ? "whole frame retained" : "fill-frame crop"}`,
     );
     renderer.resize(project);
     await renderer.render(project, Math.min(0.5, model.duration(project) / 2));
-    setStage("create", "active");
-    if (!(await confirmRights(active)) || token !== active.token)
+    if (!rightsConfirmed || token !== active.token)
       throw new Error("Creation cancelled.");
+    setStage("create", "active");
     await renderer.prepare(project);
     if (token !== active.token) throw new Error("Creation cancelled.");
     if (!root.MediaRecorder || !renderer.canvas.captureStream)
@@ -430,6 +594,19 @@
       measured = null;
     try {
       result = await exporting;
+    } catch (error) {
+      if (
+        error.code === "RENDER_TIMING" &&
+        !attempt &&
+        token === active.token
+      ) {
+        meter.finish();
+        note("Optimizing the video for this device and checking timing again…");
+        const adjusted = model.copy(plan.project);
+        adjusted.resolution = 720;
+        return await produce(active, { ...plan, project: adjusted }, 1);
+      }
+      throw error;
     } finally {
       measured = meter.finish();
     }
@@ -444,11 +621,13 @@
     const url = URL.createObjectURL(result.file);
     active.urls.push(url);
     const picture = await hasPicture(url);
-    const [frames, decoded] = await Promise.all([
+    const [frames, decoded, motion] = await Promise.all([
       picture ? sampleFrames(url, project) : null,
-      measured ? null : measureAudio(result.file),
+      measureAudio(result.file),
+      picture ? sampleMotion(result.file, project, renderer) : null,
     ]);
-    const audio = measured || decoded;
+    const audio =
+      decoded || (measured ? { ...measured, source: "pre-encoder mix" } : null);
     if (token !== active.token) throw new Error("Creation cancelled.");
     const review = director.review({
       platform: project.platform,
@@ -459,7 +638,7 @@
       framing: project.framing,
       width: result.metadata.width,
       height: result.metadata.height,
-      hasPicture: picture,
+      hasPicture: picture && !motion?.frozen,
       audioCodec: result.metadata.audioCodec,
       audioPeak: audio?.peak ?? null,
       audioRms: audio?.rms ?? null,
@@ -475,7 +654,7 @@
       licence: licence(project, customFile?.name),
     });
     const correctable = review.failed.filter((id) =>
-      ["clipping", "frames"].includes(id),
+      ["clipping", "frames", "duration"].includes(id),
     );
     if (
       !review.passed &&
@@ -485,6 +664,7 @@
       note(`Correcting ${correctable.join(" and ")} and rendering again…`);
       setStage("check", "active", "Automatic correction in progress");
       const corrected = model.copy(plan.project);
+      if (correctable.includes("duration")) corrected.resolution = 720;
       if (correctable.includes("clipping")) {
         corrected.audio.volume = round(project.audio.volume * 0.75);
         corrected.audio.original = round((project.audio.original || 0) * 0.75);
@@ -519,6 +699,8 @@
       beatScore,
       level,
       levels: audio,
+      motion,
+      sync: result.metadata.sync,
       segment,
       attempts: attempt + 1,
     };
@@ -532,8 +714,10 @@
       modal.addEventListener("close", () => home(), { once: true });
   }
 
-  async function start(media, options = {}) {
-    dispose();
+  async function start(media, options = {}, retained = null) {
+    const versions = retained?.versions || [];
+    const retainedUrls = versions.map((version) => version.output.url);
+    dispose(retainedUrls);
     if (!media?.length) throw new Error("Choose photos or videos first.");
     nav(0);
     const app = document.getElementById("app");
@@ -542,7 +726,10 @@
     const active = {
       token: 0,
       media,
-      urls: [],
+      urls: retainedUrls,
+      versions,
+      returnVersionId: retained?.returnVersionId,
+      generation: retained?.generation || 0,
       options: {
         platform:
           options.platform || prefs().preferredPlatform() || "Instagram Reel",
@@ -564,6 +751,7 @@
       processing: true,
     };
     session = active;
+    const runToken = active.token;
     active.visibility = () => {
       if (!document.hidden || session !== active) return;
       document
@@ -578,10 +766,18 @@
     };
     document.addEventListener("visibilitychange", active.visibility);
     document.getElementById("autoCancel").onclick = () => {
+      if (active.versions.length) {
+        restoreVersion(
+          active,
+          active.returnVersionId || active.versions.at(-1).id,
+        );
+        return;
+      }
       dispose();
       home();
     };
     try {
+      if (!(await confirmRights(active)) || session !== active) return;
       setStage("understand", "active");
       const analysed = directorMedia(media);
       const summary = director.profile(analysed, active.options.occasion);
@@ -594,9 +790,18 @@
         reducedMotion: reducedMotion(),
         ratio: active.options.ratio,
         framing: active.options.framing,
+        excludeBeds: [
+          ...recentMusic.slice(-4),
+          ...versions.map((version) => version.output.project.audio.bed),
+        ],
+        excludeStyles: versions.map((version) => version.plan.style.id),
+        variation: active.generation,
+        language: languageHint(),
       };
       const variants = director.variants(analysed, planOptions);
-      let plan = variants[0];
+      let plan = active.generation
+        ? director.plan(analysed, planOptions)
+        : variants[0];
       if (active.options.style) {
         plan =
           variants.find(
@@ -642,6 +847,12 @@
       active.plan = plan;
       active.summary = summary;
       setStage(
+        "story",
+        "done",
+        `${plan.project.clips.length} moments arranged`,
+      );
+      setStage("enhance", "active");
+      setStage(
         "understand",
         "done",
         `${summary.dominantScene === "Uncertain" ? "Mixed scenes" : summary.dominantScene} · ${summary.photos} photo${summary.photos === 1 ? "" : "s"}, ${summary.videos} video${summary.videos === 1 ? "" : "s"} · ${plan.style.label} style${plan.removed.length ? ` · ${plan.removed.length} file${plan.removed.length === 1 ? "" : "s"} set aside` : ""}`,
@@ -652,14 +863,17 @@
       );
       active.renderer.onUpdate = (time, total) => {
         const bar = document.getElementById("autoProgress");
-        if (bar) bar.value = Math.min(100, (time / total) * 100);
-        if (active.renderer.recording)
+        if (bar && active.renderer?.recording)
+          bar.value = 45 + Math.min(45, (time / total) * 45);
+        if (active.renderer?.recording)
           note(
             `Rendering ${Math.round((time / total) * 100)}% · ${Math.max(0, total - time).toFixed(0)}s remaining · keep this tab visible`,
           );
       };
+      active.renderer.resize(plan.project);
+      await active.renderer.render(plan.project, 0);
       const output = await produce(active, plan);
-      if (session !== active) return;
+      if (session !== active || active.token !== runToken) return;
       active.output = output;
       if (active.options.seconds)
         active.options.seconds = model.duration(output.project);
@@ -669,9 +883,26 @@
         style: plan.style.id,
         platform: output.project.platform,
       });
+      if (!output.project.audio.silent && !output.project.audio.assetId) {
+        recentMusic.push(output.project.audio.bed);
+        if (recentMusic.length > 8) recentMusic.shift();
+      }
+      active.versionId = model.id();
+      active.versions.push({
+        id: active.versionId,
+        plan,
+        summary,
+        output,
+        options: { ...active.options },
+        captionDraft: active.captionDraft,
+        platformSong: active.platformSong,
+        recordedAcceptance: false,
+      });
+      await active.renderer.close();
+      active.renderer = null;
       result(active);
     } catch (error) {
-      if (session !== active) return;
+      if (session !== active || active.token !== runToken) return;
       note("");
       const failed = document.querySelector(
         '#autoStages [data-state="active"]',
@@ -681,14 +912,25 @@
         .querySelector(".auto-progress")
         .insertAdjacentHTML(
           "beforeend",
-          `<p class="auto-error">${escape(error.message)}</p><div class="row"><button class="primary" id="autoRetry">Try again</button><button class="soft" id="autoStudio">Open the studio instead</button></div>`,
+          `<p class="auto-error">${escape(error.message)}</p><div class="row"><button class="primary" id="autoRetry">Try again</button>${versions.length ? '<button class="soft" id="autoPrevious">Return to previous version</button>' : '<button class="soft" id="autoStudio">Open the studio instead</button>'}</div>`,
         );
-      document.getElementById("autoRetry").onclick = () =>
-        start(media, active.options);
-      document.getElementById("autoStudio").onclick = () => {
-        const plan = active.plan;
-        openStudio(media, plan?.project, active.options.customAudio);
+      document.getElementById("autoRetry").onclick = () => {
+        VibeStudio.activateAudio();
+        return start(media, active.options, {
+          versions: active.versions,
+          generation: active.generation,
+        });
       };
+      const previous = document.getElementById("autoPrevious");
+      if (previous)
+        previous.onclick = () =>
+          restoreVersion(active, active.returnVersionId || versions.at(-1).id);
+      const studio = document.getElementById("autoStudio");
+      if (studio)
+        studio.onclick = () => {
+          const plan = active.plan;
+          openStudio(media, plan?.project, active.options.customAudio);
+        };
       document.getElementById("autoCancel").hidden = true;
       draw();
     } finally {
@@ -770,30 +1012,10 @@
             `<li class="${!silent && !custom && index === project.audio.bed ? "current" : ""}"><div><strong>${escape(bed[0])}</strong><small>${escape(bed[1])} · ${escape(bed[2])} pace</small></div><button type="button" class="icon-button" data-listen="${index}" title="Listen to ${escape(bed[0])}" aria-label="Listen to ${escape(bed[0])}" aria-pressed="false">${icon("play")}</button>${!silent && !custom && index === project.audio.bed ? `<span class="auto-tag">Selected</span>` : `<button type="button" class="soft" data-use-bed="${index}">Use this</button>`}</li>`,
         )
         .join("")}</ul></details>
-      <div class="row"><button type="button" id="autoOwnAudio" class="soft">${icon("upload")} Use my own audio file</button><button type="button" id="autoSilent" class="soft" ${silent ? "disabled" : ""}>${icon("volume-x")} Silent version</button></div>
+      <div class="row"><button type="button" id="autoOwnAudio" class="soft" aria-describedby="audioRightsNotice">${icon("upload")} Use licensed audio</button><button type="button" id="autoSilent" class="soft" ${silent ? "disabled" : ""}>${icon("volume-x")} Silent version</button></div><small id="audioRightsNotice">Selecting your own audio confirms your permission to include it in exported videos.</small>
       <h3 id="autoSongHeading">Indian & Bollywood songs</h3><div class="paired-fields"><label>Song collection<select id="autoSongCollection">${songCollections.map((collection) => `<option ${collection === (active.songCollection || "Indian") ? "selected" : ""}>${collection}</option>`).join("")}</select></label><label>Song language<select id="autoSongLanguage">${languages.map((name) => `<option ${name === lang ? "selected" : ""}>${escape(name)}</option>`).join("")}</select></label></div><label>Search songs<input id="autoSongQuery" type="search" autocomplete="off" placeholder="Bollywood, title or artist…"></label><p id="autoSongSelection" class="auto-fine" role="status"></p><div id="autoSongResults"></div><button class="soft" type="button" onclick="browseMusic({collection:'Bollywood'})">Browse Bollywood catalog</button>
       <small class="auto-fine">Platform-only songs; not embedded in this file. Availability and permitted uses depend on the destination account and region.</small>
     </section>`;
-  }
-
-  async function covers(active) {
-    const renderer = active.renderer;
-    const output = {};
-    for (const variant of active.variants) {
-      if (session !== active) return output;
-      if (variant.style.id === active.plan.style.id) continue;
-      try {
-        renderer.resize(variant.project);
-        await renderer.render(
-          variant.project,
-          model.duration(variant.project) * 0.4,
-        );
-        output[variant.style.id] = renderer.canvas.toDataURL("image/jpeg", 0.7);
-      } catch {}
-    }
-    renderer.resize(active.output.project);
-    await renderer.render(active.output.project, 0).catch(() => {});
-    return output;
   }
 
   function result(active) {
@@ -830,45 +1052,33 @@
       active.urls.push(active.customAudioUrl);
     }
     const app = document.getElementById("app");
-    app.innerHTML = `<div class="wrap wide auto-view"><h1 class="auto-heading">Your Reel</h1><ol class="auto-steps"><li class="done">${icon("check")} Upload</li><li class="done">${icon("check")} Create automatically</li><li class="active">${icon("share-2")} Download or share</li></ol>
+    app.innerHTML = `<div class="wrap wide auto-view autonomous-result"><h1 class="auto-heading">Your Reel</h1>
     <div class="auto-result">
       <section id="autoDelivery" class="auto-player"><span class="auto-pick">${icon(plan.pick && active.options.bed === null && !active.options.customAudio ? "award" : "sliders-horizontal")} ${plan.pick && active.options.bed === null && !active.options.customAudio ? "VibeSync Pick" : "Your version"} · ${escape(plan.style.label)}</span>
-        <div class="row auto-shortcuts"><button type="button" id="autoPlay" class="soft" aria-label="Play reel with sound" title="Play reel with sound">${icon("play")} Play</button><a class="soft" href="#soundtrackOptions">${icon("music-2")} Soundtrack</a><a class="soft" href="#autoAdjust">${icon("sliders-horizontal")} Style</a></div>
         <video id="autoVideo" controls playsinline preload="metadata" src="${output.url}" poster="${output.cover}" aria-label="Your finished reel"></video>
-        <p class="auto-meta">${escape(spec.name)} · ${escape(project.ratio)} · ${output.metadata.width} × ${output.metadata.height} · ${output.metadata.duration.toFixed(1)}s · ${(output.file.size / 1000000).toFixed(1)} MB · ${escape(output.file.type === "video/mp4" ? "MP4 H.264/AAC" : "WebM")}</p>
+        <p class="auto-meta">${output.metadata.duration.toFixed(1)}s · ${project.resolution >= 1080 ? "Full HD" : "HD"} · ${project.audio.silent ? "No soundtrack" : escape(active.options.customAudio?.name || beds[project.audio.bed][0])}</p>
         <p class="auto-quality ${output.review.passed ? "pass" : "fail"}">${icon(output.review.passed ? "shield-check" : "shield-alert")} ${output.review.passed ? `${output.review.checks.filter((check) => check.status === "pass").length} checks passed${output.review.warnings.length ? ` · ${output.review.warnings.length} need review` : ""}` : "Quality check found problems"}${output.attempts > 1 ? " · corrected automatically once" : ""}</p>
-        <div class="row auto-actions"><a id="downloadMix" class="primary" href="${output.url}" download="${escape(output.file.name)}">${icon("download")} Download</a><button id="shareMix" class="soft">${icon("share-2")} Share</button><a id="autoCoverLink" class="soft" href="${output.cover}" download="VibeSync-cover.jpg">${icon("image-down")} Cover</a><button id="autoOpenStudio" class="soft">${icon("sliders-horizontal")} Fine-tune in studio</button><button id="autoReset" class="soft">${icon("rotate-ccw")} Start over</button></div>
-        <div class="row"><button type="button" id="autoSaveProject" class="soft">${icon("save")} Save project</button><span id="autoSaveStatus" role="status" class="auto-fine"></span></div><p id="shareStatus" role="status"></p><small id="instructions"></small>
+        <div class="row auto-actions"><a id="downloadMix" class="primary" href="${output.url}" download="${escape(output.file.name)}">${icon("download")} Download</a><button id="shareMix" class="soft">${icon("share-2")} Share</button><button id="autoRegenerate" class="soft">${icon("refresh-cw")} Regenerate</button><button id="autoReset" class="soft">${icon("plus")} Create Another</button></div>
+        <div class="auto-version-picker" ${active.versions.length < 2 ? "hidden" : ""}><label>Version<select id="autoVersion">${active.versions.map((version, index) => `<option value="${version.id}" ${version.id === active.versionId ? "selected" : ""}>${index + 1} · ${escape(version.plan.style.label)} · ${escape(version.options.customAudio?.name || beds[version.output.project.audio.bed][0])}</option>`).join("")}</select></label><button id="autoRemoveVersion" class="soft icon-button" aria-label="Remove current version" title="Remove current version">${icon("trash-2")}</button></div>
+        <p id="shareStatus" role="status"></p>
+        <details id="autoMore" class="auto-details"><summary>Details &amp; extras</summary><div class="row"><a id="autoCoverLink" class="soft" href="${output.cover}" download="VibeSync-cover.jpg">${icon("image-down")} Cover</a><button id="autoOpenStudio" class="soft">${icon("sliders-horizontal")} Open studio</button><button type="button" id="autoSaveProject" class="soft">${icon("save")} Save project</button><span id="autoSaveStatus" role="status" class="auto-fine"></span></div><small id="instructions"></small>
         <div class="row">${["Instagram", "Facebook", "WhatsApp Status", "YouTube Shorts"].map((name) => `<button class="soft" data-destination="${name}">${name}</button>`).join("")}</div>
         <details class="auto-details"><summary>Why this edit</summary><ul>${plan.decisions.map((line) => `<li>${escape(line)}</li>`).join("")}<li>Soundtrack: ${escape(output.segment)}${output.level ? `, level set to ${Math.round(output.level.volume * 100)}%` : ""}</li></ul><small>Ranked styles: ${plan.ranked.map((row) => `${escape(row.label)} ${row.score.toFixed(1)}`).join(" · ")}</small></details>
         <details class="auto-details"><summary>Quality report</summary><ul class="auto-checks">${output.review.checks.map((check) => `<li data-status="${check.status}"><b>${escape(checkNames[check.id] || check.id)}</b><span>${escape(check.detail)}</span></li>`).join("")}</ul><small>${escape(spec.verification)}${spec.source ? ` · <a href="${spec.source}" target="_blank" rel="noreferrer">Official specifications</a>` : ""}. Camera metadata is not copied into the export.</small></details>
+        </details>
       </section>
-      ${soundtrackCard(active)}
       <section class="auto-caption"><h2>Caption and hashtags</h2><textarea id="autoCaption" rows="4" maxlength="2200" aria-label="Post caption">${escape(captionText)}</textarea>
-        <div class="row"><button id="autoCopyCaption" class="soft">${icon("copy")} Copy caption</button><select id="autoCaptionStyle" aria-label="Caption alternatives"><option value="">Alternatives…</option><option value="${escape(captions.quote)}">Short quote</option><option value="${escape(captions.title)}">Reel title</option><option value="${escape(captions.description)}">Description</option><option value="${escape(captions.story)}">Story text</option>${captions.alternatives.map((entry) => `<option value="${escape(entry.text)}">${escape(entry.language)} · ${escape(entry.text)}</option>`).join("")}</select></div>
-        <small class="auto-fine">Captions describe the detected scene and chosen style. No text or watermark is burned into the video.</small>
+        <div class="row"><button id="autoCopyCaption" class="soft">${icon("copy")} Copy caption</button></div>
       </section>
     </div>
-    <section class="auto-variants"><h2>Other versions</h2><p>Each version uses different pacing, transitions, colour and music. Creating one renders a new video.</p><div id="autoVariantList" class="auto-variant-list">${active.variants
-      .filter((variant) => variant.style.id !== plan.style.id)
-      .map(
-        (variant) =>
-          `<article class="auto-variant" data-style="${variant.style.id}"><div class="auto-cover" data-cover="${variant.style.id}"></div><strong>${escape(variant.label)}</strong><small>${escape(variant.style.label)} · ${model.duration(variant.project).toFixed(0)}s · ${escape(beds[variant.project.audio.bed][0])} · ${escape(variant.style.transition === "cut" ? "hard cuts" : variant.style.transition)}</small><p>${escape(variant.style.summary)}</p><button class="soft" data-create="${variant.style.id}">${icon("wand-sparkles")} Create this version</button></article>`,
-      )
-      .join("")}</div></section>
-    <section id="autoAdjust" class="auto-adjust"><h2>Adjust and regenerate</h2><div class="auto-adjust-grid">
-      <label>Style<select id="autoStyle">${director.styles.map((style) => `<option value="${style.id}" ${style.id === plan.style.id ? "selected" : ""}>${escape(style.label)}</option>`).join("")}</select></label>
-      <label>Music<select id="autoMusic">${beds.map((bed, index) => `<option value="${index}" ${!project.audio.silent && !project.audio.assetId && index === project.audio.bed ? "selected" : ""}>${escape(bed[0])} · ${escape(bed[1])}</option>`).join("")}<option value="custom" ${!project.audio.silent && project.audio.assetId ? "selected" : ""}>Your own audio file…</option><option value="silent" ${project.audio.silent ? "selected" : ""}>No soundtrack</option></select></label>
-      <label>Length<select id="autoSeconds">${durationChoices.map((value) => `<option value="${value}" ${value === (active.options.seconds || 0) ? "selected" : ""}>${value ? `${value} seconds` : `Automatic (${total.toFixed(1)}s)`}</option>`).join("")}</select></label>
-      <label>Destination<select id="autoPlatform">${director.platforms.map((name) => `<option ${name === project.platform ? "selected" : ""}>${escape(name)}</option>`).join("")}</select></label>
-      <label>Aspect ratio<select id="autoRatio"><option value="">Destination default</option>${["9:16", "16:9", "1:1", "4:5"].map((ratio) => `<option ${active.options.ratio === ratio ? "selected" : ""}>${ratio}</option>`).join("")}</select></label>
-      <label>Framing<select id="autoFraming"><option value="contain" ${project.framing === "contain" ? "selected" : ""}>Keep whole frame</option><option value="cover" ${project.framing === "cover" ? "selected" : ""}>Fill frame</option></select></label>
-      <label>Occasion<select id="autoOccasion">${["Not specified", "Family gathering", "Friends", "Romantic", "Wedding", "Birthday", "Festival", "Fitness", "Food", "Pets"].map((name) => `<option ${name === active.options.occasion ? "selected" : ""}>${escape(name)}</option>`).join("")}</select></label>
+    <details id="autoAdjust" class="auto-adjust"><summary>Customize (optional)</summary><div class="auto-adjust-grid">
+      <label>Music<select id="autoMusic"><option value="auto" ${active.options.bed === null && !project.audio.silent && !project.audio.assetId ? "selected" : ""}>AI Recommended</option>${beds.map((bed, index) => `<option value="${index}" ${!project.audio.silent && !project.audio.assetId && index === active.options.bed ? "selected" : ""}>${escape(bed[0])} · ${escape(bed[1])}</option>`).join("")}<option value="custom" ${!project.audio.silent && project.audio.assetId ? "selected" : ""}>Your own audio file…</option><option value="silent" ${project.audio.silent ? "selected" : ""}>No soundtrack</option></select></label>
+      <label>Creative Style<select id="autoStyle"><option value="">AI Recommended</option>${director.styles.map((style) => `<option value="${style.id}" ${style.id === active.options.style ? "selected" : ""}>${escape(style.label)}</option>`).join("")}</select></label>
+      <label>Duration<select id="autoSeconds">${durationChoices.map((value) => `<option value="${value}" ${value === (active.options.seconds || 0) ? "selected" : ""}>${value ? `${value} seconds` : "Automatic"}</option>`).join("")}</select></label>
       <input id="autoCustomAudio" type="file" accept="audio/*,.mp3,.wav,.aac,.m4a" hidden></div>
       <small id="autoCustomName">${active.options.customAudio ? escape(active.options.customAudio.name) : ""}</small>
-      <div class="row"><button id="autoRegenerate" class="primary">${icon("refresh-cw")} Regenerate</button></div>
-      <label class="auto-learn"><input id="autoLearn" type="checkbox" ${prefs().consent ? "checked" : ""}> Remember my style, music, length and destination choices on this device (no photos or videos are stored)</label><button id="autoForget" class="soft" ${prefs().consent ? "" : "hidden"}>Forget my preferences</button>
-    </section></div>`;
+      <details id="autoMusicOptions" class="auto-details"><summary>Music library</summary>${soundtrackCard(active)}</details>
+    </details></div>`;
     draw();
     const panel = document.getElementById("autoDelivery");
     const status = document.getElementById("shareStatus");
@@ -900,9 +1110,10 @@
         bed: project.audio.assetId ? undefined : project.audio.bed,
         seconds: total,
         platform: project.platform,
-        language: lang,
+        language: languageHint(),
       });
     };
+    panel.addEventListener("vibesync:delivery-accepted", accepted);
     guide(project.platform);
     document.getElementById("downloadMix").onclick = () => {
       accepted();
@@ -950,14 +1161,6 @@
     document.getElementById("autoCaption").oninput = (event) => {
       active.captionDraft = event.target.value;
     };
-    document.getElementById("autoCaptionStyle").onchange = (event) => {
-      const value = event.target.value;
-      if (!value) return;
-      const field = document.getElementById("autoCaption");
-      field.value = `${value}\n\n${captions.hashtags.join(" ")}`;
-      active.captionDraft = field.value;
-      event.target.value = "";
-    };
     document.getElementById("autoOpenStudio").onclick = () => {
       project.postCaption = document.getElementById("autoCaption").value;
       project.platformSong = active.platformSong;
@@ -1000,6 +1203,20 @@
       home();
     };
     const regenerate = (overrides) => {
+      if (
+        active.versions.length >= 4 ||
+        active.versions.reduce(
+          (bytes, version) => bytes + version.output.file.size,
+          0,
+        ) >=
+          192 * 1024 * 1024
+      ) {
+        status.textContent =
+          "Version storage is full. Download and remove a version before creating another.";
+        return;
+      }
+      rememberVersion(active);
+      VibeStudio.activateAudio();
       const previous = plan.style.id;
       const options = {
         ...active.options,
@@ -1008,22 +1225,35 @@
         platformSong: active.platformSong,
       };
       if (overrides.musicOnly) options.project = output.project;
-      if (options.style && options.style !== previous)
+      if (
+        !overrides.musicOnly &&
+        (!options.style || options.style !== previous)
+      )
         prefs().record({ type: "rejected", style: previous });
       const media = active.media;
-      dispose();
-      start(media, options);
+      start(media, options, {
+        versions: active.versions,
+        generation: active.generation + 1,
+        returnVersionId: active.versionId,
+      });
     };
-    app.querySelectorAll("[data-create]").forEach((button) => {
-      button.onclick = () =>
-        regenerate({
-          style: button.dataset.create,
-          bed: null,
-          customAudio: null,
-          customAudioId: null,
-          silent: false,
-        });
-    });
+    document.getElementById("autoVersion").onchange = (event) =>
+      restoreVersion(active, event.target.value);
+    document.getElementById("autoRemoveVersion").onclick = () => {
+      if (
+        active.versions.length < 2 ||
+        !confirm(
+          "Remove this version? Download it first if you want to keep a copy.",
+        )
+      )
+        return;
+      active.versions = active.versions.filter(
+        (version) => version.id !== active.versionId,
+      );
+      URL.revokeObjectURL(output.url);
+      active.urls = active.urls.filter((url) => url !== output.url);
+      restoreVersion(active, active.versions.at(-1).id);
+    };
     const music = document.getElementById("autoMusic");
     const fileInput = document.getElementById("autoCustomAudio");
     let applyImmediately = false;
@@ -1035,32 +1265,8 @@
       listen.dataset.track =
         root.VibeAssets?.[`music/${project.audio.bed}.mp3`] ||
         `music/${project.audio.bed}.mp3`;
-    const playbackState = () => {
-      const button = document.getElementById("autoPlay");
-      if (!button || session !== active) return;
-      button.innerHTML =
-        icon(video.paused ? "play" : "pause") +
-        (video.paused ? " Play" : " Pause");
-      button.setAttribute(
-        "aria-label",
-        video.paused ? "Play reel with sound" : "Pause reel",
-      );
-      draw();
-    };
     video.onplay = () => {
       listen.pause();
-      playbackState();
-    };
-    video.onpause = video.onended = playbackState;
-    document.getElementById("autoPlay").onclick = () => {
-      if (!video.paused) video.pause();
-      else {
-        video.muted = false;
-        video.play().catch(() => {
-          status.textContent =
-            "Playback unavailable. Try downloading the video.";
-        });
-      }
     };
     const bedUrl = (index) =>
       root.VibeAssets?.[`music/${index}.mp3`] || `music/${index}.mp3`;
@@ -1171,13 +1377,12 @@
         Number(document.getElementById("autoSeconds").value) || null;
       const custom = music.value === "custom";
       regenerate({
-        style: document.getElementById("autoStyle").value,
+        style: document.getElementById("autoStyle").value || null,
         seconds,
-        platform: document.getElementById("autoPlatform").value,
-        occasion: document.getElementById("autoOccasion").value,
-        ratio: document.getElementById("autoRatio").value || null,
-        framing: document.getElementById("autoFraming").value,
-        bed: custom || music.value === "silent" ? null : Number(music.value),
+        bed:
+          custom || music.value === "silent" || music.value === "auto"
+            ? null
+            : Number(music.value),
         silent: music.value === "silent",
         customAudio: custom
           ? active.pendingAudio || active.options.customAudio
@@ -1189,7 +1394,6 @@
           : null,
       });
     };
-    const learn = document.getElementById("autoLearn");
     const songResults = document.getElementById("autoSongResults");
     const showSongs = () => {
       const collection = document.getElementById("autoSongCollection").value;
@@ -1237,23 +1441,6 @@
     };
     document.getElementById("autoSongQuery").oninput = showSongs;
     showSongs();
-    learn.onchange = () => {
-      prefs().setConsent(learn.checked);
-      document.getElementById("autoForget").hidden = !learn.checked;
-    };
-    document.getElementById("autoForget").onclick = () => {
-      prefs().forget();
-      learn.checked = false;
-      document.getElementById("autoForget").hidden = true;
-      status.textContent = "Saved preferences removed from this device.";
-    };
-    covers(active).then((images) => {
-      if (session !== active) return;
-      for (const [id, image] of Object.entries(images)) {
-        const slot = document.querySelector(`[data-cover="${id}"]`);
-        if (slot) slot.innerHTML = `<img src="${image}" alt="">`;
-      }
-    });
   }
 
   root.VibeAuto = {
@@ -1286,11 +1473,19 @@
             output: session.output,
             options: session.options,
             summary: session.summary,
+            versionId: session.versionId,
+            versions: session.versions.map((version) => ({
+              id: version.id,
+              style: version.plan.style.id,
+              bed: version.output.project.audio.bed,
+              bytes: version.output.file.size,
+            })),
           }
         : null;
     },
     preferences: prefs,
     sampleFrames,
+    sampleMotion,
     measureAudio,
     chooseSegment,
     normalize,

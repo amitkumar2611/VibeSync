@@ -1,4 +1,4 @@
-const version = "vibesync-v5-indian-catalog-20261230-06";
+const version = "vibesync-v6-one-upload-20261230-10";
 const assets = [
   "Beach.jpg",
   "City.jpg",
@@ -10,6 +10,10 @@ const assets = [
   "catalog.js",
   "director.js",
   "editor.js",
+  "enhance.js",
+  "enhance-worker.js",
+  "opencv.js",
+  "face-detection.onnx",
   "icon180.png",
   "icon192.png",
   "icon512.png",
@@ -22,11 +26,7 @@ const assets = [
   "manrope-latin-wght-normal.woff2",
   "mask.png",
   "model.onnx",
-  "music/0.mp3",
-  "music/1.mp3",
-  "music/2.mp3",
-  "music/3.mp3",
-  "music/4.mp3",
+  ...Array.from({ length: 20 }, (_, index) => `music/${index}.mp3`),
   "music/rights.json",
   "ort-wasm-simd-threaded.mjs",
   "ort-wasm-simd-threaded.wasm",
@@ -43,7 +43,7 @@ const assets = [
 // Some Chromium versions cannot put the streamed model or WASM response
 // directly into Cache Storage. Store decoded bytes with their MIME type.
 async function storeAsset(cache, path, response) {
-  if (path === "model.onnx" || path.endsWith(".wasm")) {
+  if (path.endsWith(".onnx") || path.endsWith(".wasm")) {
     const bytes = await response.arrayBuffer();
     const mime = path.endsWith(".wasm")
       ? "application/wasm"
@@ -79,6 +79,7 @@ self.addEventListener("install", (e) =>
         "catalog.js",
         "director.js",
         "editor.js",
+        "enhance.js",
         "reel.js",
         "studio.js",
         "studio-vendor.js",

@@ -1,6 +1,6 @@
 # VibeSync 2.0
 
-**You capture the moment. We create the magic.**
+**You capture the moment. AI creates the magic.**
 
 VibeSync is an autonomous, on-device creative studio. Upload one photo, many
 photos, a video or a mix; VibeSync analyses the content, chooses a creative
@@ -50,47 +50,50 @@ changes. No React/Next.js migration or cloud service is necessary for this phase
 The home page is the whole workflow: **Upload → Create automatically → Download
 or share**.
 
-1. Choose the destination (Instagram Reel by default) and optionally an occasion
-   such as Family gathering or Wedding. Occasions are explicit choices; VibeSync
-   never infers relationships or identities from faces.
-2. Confirm that you have permission to edit and share the files and music. The
-   confirmation lasts for the current session and gates every render.
-3. Drop or choose up to 12 photos/videos (100 MB each, 300 MB combined). Analysis
-   starts immediately: scene group, light, colour temperature, vividness,
-   sharpness, camera movement, possible scene changes, a duplicate signature and
-   a detail-weighted focus point for each file.
-4. The Creative Engine runs the visible stages **Understanding your moments →
-   Finding the perfect soundtrack → Enhancing your visuals → Creating your Reel →
-   Final quality check**. It removes near-duplicate and unusable frames, ranks
-   creative styles from the evidence, orders the story (or keeps upload
-   order for documentary/family styles), chooses the length within the
-   app's destination profile, selects a video segment around detected activity,
-   applies bounded colour correction and whole-frame framing, picks a synthesized
-   instrumental, selects the loudest music section starting on an estimated
-   beat, normalises the music level, lowers it under original video sound, snaps
-   cuts to beats where a usable estimate exists, renders in real time and runs
-   twelve quality checks and advisories. Mandatory failures block delivery.
-5. The **VibeSync Pick** is shown with its caption, hashtags, short multilingual
-   alternatives, searchable commercial song suggestions (platform-only), a
-   plain-language _Why this edit_ list and the full quality report. Play with
-   sound, use the Soundtrack and Style shortcuts, download, share, save the
-   cover, explicitly Save Project, or fine-tune the same project in the studio.
-6. **Other versions** (Cinematic, Trending pace, Emotional, Minimal, Energetic)
-   use genuinely different pacing, transitions, grading, length and music. Each
-   is rendered on request. **Adjust and regenerate** changes the style, music
-   (including your own audio file or a silent version), length, destination,
-   aspect ratio, framing or occasion. The instrumental preview pauses the Reel,
-   and vice versa. Changing only music retains the visual edit, duration and
-   edited caption. Switching tabs retains the current unsaved result in memory.
+1. Choose **Upload Photos & Videos**, or drop up to 12 photos/videos (100 MB each,
+   300 MB combined). The notice beside upload explains that choosing media
+   confirms your permission to edit and share it. There is no later checkbox,
+   Continue button, destination picker or mandatory setting in this journey.
+2. VibeSync creates the video automatically. The real uploaded media appears
+   during analysis, followed by the rendered canvas and six operation-backed
+   stages: **Understanding your moments → Finding the perfect music → Enhancing
+   your visuals → Creating your story → Adding cinematic touches → Final quality
+   check**. Progress is based on finished operations and encoded timeline time,
+   not a simulated countdown. Cancel remains available.
+3. Watch the result, copy its caption/hashtags, then **Download** or **Share**.
+   **Regenerate** creates another suitable version; **Create Another** releases
+   the current media and returns to upload. Nothing posts automatically.
+
+**Customize (optional)** is closed by default and contains only Music (AI
+Recommended), Creative Style (AI Recommended) and Duration (Automatic). Its music
+library retains instrumental previews, custom licensed audio and platform-only
+Indian/international song suggestions. **Details & extras** contains the quality
+report, cover download, explicit Save Project and the existing studio. The menu
+holds Music, Projects, Preferences, Compliance, installation and appearance.
+
+Regeneration excludes recent relevant soundtracks and prior creative directions,
+varies the story sequence and source-bounded highlights, and retains finished
+versions and edited captions. Switch versions without rerendering. Up to four
+versions are retained; new generation is blocked when that count or the 192 MiB
+retained-output threshold is reached, rather than silently discarding an output.
+Download and explicitly remove a version to continue. Cancellation/failure keeps
+the selected previous result recoverable. Reloading or closing the page still
+discards unsaved versions.
 
 Rendering is real time: a 15-second Reel takes about 15 seconds and the tab must
-stay visible. If a check fails for clipping or dark frames, VibeSync corrects the
-mix or exposure and renders once more before reporting the result. Failed outputs
-are never presented as successful.
+stay visible; operating systems do not guarantee background MediaRecorder work.
+Single photos normally use a six-second plan. A timing failure gets one HD retry;
+clipping or dark-frame failures get one bounded correction. The same validation
+still applies to the retry. Failed outputs are never presented as successful.
+Audio is initialized from the upload/regenerate gesture; a browser-blocked resume
+has a bounded, actionable error instead of an indefinite processing screen.
 
 Automatic framing keeps the complete image visible over a softened copy of the
-same image. Fill Frame is optional; its crop requires your review because there
-is no face/subject detector. There is no facial retouching or default watermark.
+same image. Some photo styles use a subtle two-layer parallax effect, not generated
+3D depth. YuNet estimates probable face regions without identification; cleanup
+filters protect those regions and grading stays bounded. The entire source stays
+visible regardless of detector confidence. Manual Fill Frame still requires
+review. There is no facial reshaping, generative retouching or default watermark.
 No live trending feed exists; Trending Pace is a requested editing recipe.
 
 ## The Manual Studio
@@ -151,12 +154,24 @@ Commercial recordings are not downloaded or embedded; use the destination's
 authorized music library, the verified original instrumentals or Silent Version.
 
 The local MobileNetV2 model groups ImageNet outputs and combines them with light,
-colour, detail and sampled video movement. **Analysis evidence** on the Music page
+colour, detail and sampled video movement. A pinned, hash-checked YuNet model adds
+probable portrait/group cues; it does not infer identities or relationships.
+OpenCV runs in a dedicated on-device worker and provides face-protected median/unsharp cleanup and conservative global
+translation stabilization for selected video segments up to eight seconds.
+Stabilization requires coherent feature tracks and measurable jitter; low-confidence
+motion, scene cuts and already-smooth pans are left unchanged. Corrections are
+bounded to the whole-frame margin, without warping or cropping subjects.
+**Analysis evidence** on the Music page
 and **Why this edit** on the result page show the basis of every decision. Possible
 scene changes are sampling heuristics, not exact shot boundaries.
 
-Automatic music selection scores five newly synthesized instrumentals against the chosen
-style's moods and pace (and, with consent, your past choices). Commercial songs
+Automatic music selection scores twenty original synthesized instrumentals against
+the style's moods and pace. Indian region-inspired and international arrangements
+include keys, plucks, flute-like tones, pads and percussion. These are original
+programmatic compositions, not covers or a generative-music model. Browser language
+and explicit language choices can guide ranking; opt-in learned preferences provide
+a bounded bias. A short in-memory recent-track list avoids repeat selections
+without storing media or tracking the user across sessions. Commercial songs
 from the multilingual catalog (Hindi, Telugu, Tamil, Kannada, Malayalam, Punjabi,
 Bengali, Marathi, English and instrumental) are suggested as official service
 search links only. Choose Song records a platform-only suggestion, not an embedded
@@ -177,7 +192,12 @@ in Web Audio, preserving it on Chromium and WebKit. Decoded original audio is
 bounded at 96 MiB per edit. Unsupported codecs and decode failures report errors.
 Video frames are decoded through the same library into pooled canvases; rendering
 does not depend on hidden video elements obtaining autoplay permission.
-Lowering music under original sound is a fixed level adjustment, not speech detection.
+Automatic mixes include gentle low-frequency rumble filtering and a dynamics
+limiter. Lowering music under original sound is a fixed level adjustment, not
+speech detection or general speech denoising. Final QA measures encoded audio
+when decoding is supported, checks audio/video start and end alignment, compares
+source/output motion for sampled video segments, and checks black frames and
+container completeness. Sampling is not exhaustive perceptual certification.
 
 Media matching still offers Fit scores based on mood tags, pace and saved artists.
 The Music toolbar retains Saved Songs, History, media matching and the manual studio.
@@ -185,13 +205,16 @@ The Music toolbar retains Saved Songs, History, media matching and the manual st
 ## Local Drafts, Preferences and Privacy
 
 Automatic creation keeps everything in memory: source files, the rendered file
-and its preview URL are released when you start over, replace the media, regenerate
-or close/reload the page. Switching app tabs preserves the current result.
+and retained versions are released when you Create Another, replace the media,
+remove a version or close/reload the page. Regeneration and app-tab navigation
+retain existing results. Photos larger than 2048 pixels use bounded working
+proxies; the original file remains available for an explicit draft save. Temporary
+proxies, canvas buffers, audio contexts and decoders are released when no longer needed.
 Nothing is written to media storage unless you choose Save Project or open the
 studio, which saves a local draft, or download/save the result yourself. Rendered frames are drawn
 from scratch, so camera metadata such as GPS tags is not copied into exports.
 
-**Remember my choices** is off by default. When enabled it stores only counts of
+**Menu → Preferences → Remember my creative choices** is off by default. When enabled it stores only counts of
 accepted/skipped styles, instrumentals, lengths, destinations and languages in
 `localStorage` to bias future rankings; it never stores photos, videos, captions
 or analysis. **Forget my preferences** or unticking the box deletes the record.
@@ -304,10 +327,17 @@ For PowerShell set `$env:BROWSER = "webkit"` before the command. The studio suit
 covers the autonomous flow (curation of duplicate/dark files, explicit occasion,
 real 1080p export verified with ffprobe, twelve quality checks, variants,
 regeneration, preference consent, studio hand-off, accessibility at 1440 and
-390 px), the 10-photo/2-video studio workflow, drafts, deletion races, storage
+390 px), first-time single/multiple-photo/video/mixed uploads with no extra input,
+version retention and limits, the 10-photo/2-video studio workflow, drafts, deletion races, storage
 failures, model recovery, real exports, cancellation, and accessibility. The
 mobile suite hands an automatically created file to the simulated native bridge.
 Native bridge simulations and WebKit tests do not replace actual phone testing.
+
+Focused studio runs use `STUDIO_CHECK=permission`, `enhancement`, `journeys`,
+`quality`, `audio`, `catalog`, `creation` or `manual`; `STUDIO_WIDTH=390` narrows
+the manual viewport. The complete suite has a twelve-minute watchdog. Enhancement
+tests use a public-domain NASA portrait and deterministic synthetic video/audio,
+with actual encoded-file decoding, not customer media.
 
 ## Compliance and legal review
 
@@ -369,15 +399,18 @@ and deferred features remain documented in [STATUS.md](STATUS.md).
 
 ```mermaid
 flowchart LR
-  Media[Local photos and videos] --> Analysis[ONNX scene groups, light, colour,\nsharpness, motion, signature, focus]
+   Media[One local upload] --> Analysis[MobileNet and YuNet\nscene estimates, probable faces, light, motion]
   Analysis --> Director[Creative Director\nstyle ranking, curation, story order,\nlength, segments, grading, music, captions]
   Director --> Timeline[Versioned mixed-media timeline]
-  Timeline --> Renderer[Canvas and Web Audio renderer]
+   Timeline --> Enhancement[OpenCV cleanup and bounded stabilization\nwhole-frame preservation]
+   Enhancement --> Renderer[Canvas and Web Audio renderer]
   Renderer --> Sync[Beat estimate, music section,\nlevel normalisation, beat-snapped cuts]
   Sync --> Recorder[Real-time MediaRecorder export]
-  Recorder --> QA[Quality review: container, frames,\nlevels, beats, destination rules, rights]
-  QA -->|fail: clipping or dark frames| Director
-  QA --> Delivery[Download, cover, native save or share sheet]
+   Recorder --> QA[Encoded audio, motion, frames, timing,\ncontainer, destination and rights checks]
+   QA -->|one bounded correction| Timeline
+   QA --> Versions[Retained in-memory versions]
+   Versions --> Delivery[Download or user-initiated share]
+   Versions -->|Regenerate| Director
   Timeline <--> Studio[Manual Reel Studio and IndexedDB drafts]
   Director <--> Preferences[Opt-in local preference counts]
    Catalog[Curated song metadata] --> Library[Indian, Bollywood and regional browsing]
@@ -389,6 +422,7 @@ flowchart LR
 | Module                                   | Role                                                                                                   |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | [public/vision.js](public/vision.js)     | On-device analysis: scene group, mood, pace, numeric metrics, duplicate signature, focus point.        |
+| [public/enhance.js](public/enhance.js)   | Integrity-checked YuNet inference, protected photo cleanup and robust translation estimation.          |
 | [public/director.js](public/director.js) | Pure, Node-testable Creative Director: styles, ranking, curation, planning, variants, QA, preferences. |
 | [public/auto.js](public/auto.js)         | Autonomous pipeline UI: stages, music engineering, export, quality review, delivery, regeneration.     |
 | [public/reel.js](public/reel.js)         | Timeline model shared by the director and the studio.                                                  |
@@ -403,7 +437,12 @@ flowchart LR
 
 Assets retain the original sources: ONNX Model Zoo MobileNetV2-7, pytorch/hub
 ImageNet labels, ONNX Runtime Web 1.20.1, Lucide, Manrope, Instrument Serif,
-and five original instrumentals. Studio dependencies are pinned and bundled by
+and twenty original instrumentals. YuNet 2026may is pinned to OpenCV Zoo revision
+`eb9f4f2d4b79b58e5513b5d25d5f0243a8357bf4`, with its MIT notice in
+[notices/yunet](notices/yunet). The model SHA-256 is
+`ebafce4e3c118d6554634be5c27ab333b4c047a9a8c3faf1d7cf93101c22f0f0`.
+OpenCV 5.0.0-release.1 is byte-matched to its pinned npm package.
+Studio dependencies are pinned and bundled by
 [scripts/vendor.mjs](scripts/vendor.mjs), including their notices.
 
 Sample Unsplash photo IDs: Sunset `1470252649378-9c29740c9fa8`, Peaks

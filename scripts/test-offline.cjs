@@ -24,8 +24,14 @@ const { chromium } = require("playwright");
     });
     page.setDefaultTimeout(60000);
     await page.goto("file://" + file);
-    await page.check("#homeRights");
-    await page.getByRole("button", { name: "Adventure" }).click();
+    const menu = async (name) => {
+      if (!(await page.locator("#appMenu").evaluate((element) => element.open)))
+        await page.click("#appMenu > summary");
+      await page.getByRole("button", { name, exact: true }).click();
+    };
+    assert.equal(await page.locator("#app input, #app select").count(), 0);
+    await page.click("#uploadMedia");
+    await page.setInputFiles("#files", path.resolve("public/Peaks.jpg"));
     await page.waitForFunction(
       () =>
         !!document.getElementById("autoVideo") ||
@@ -50,14 +56,14 @@ const { chromium } = require("playwright");
     );
     assert.equal(result.passed, true, "quality review");
     assert(result.bytes > 10000);
-    await page.getByRole("button", { name: "Music", exact: true }).click();
+    await menu("Music");
     await page.locator('[data-collection="Bollywood"]').click();
     assert.equal(await page.locator("[data-catalog-id]").count(), 6);
     await page.fill("#catalogSearch", "Ilahi");
     await page.reload();
     assert.equal(await page.locator("[data-catalog-id]").count(), 1);
     assert.match(await page.locator("#catalogSongs").innerText(), /Ilahi/);
-    await page.getByRole("button", { name: "Compliance", exact: true }).click();
+    await menu("Compliance");
     await page.waitForSelector(".compliance-list");
     assert.match(
       await page.locator("#complianceContent").innerText(),

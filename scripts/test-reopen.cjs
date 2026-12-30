@@ -96,10 +96,11 @@ const server = http.createServer((req, res) => {
       await p.evaluate(async () => (await caches.match("./")).redirected),
       false,
     );
-    await p.waitForSelector(".auto-sample");
+    await p.waitForSelector("#uploadMedia");
     console.log("repeat navigation OK");
     await p.context().setOffline(true);
     await p.reload();
+    await p.click("#appMenu > summary");
     await p.getByRole("button", { name: "Music", exact: true }).click();
     await p.getByRole("button", { name: "Adventure" }).click();
     await p.waitForSelector("article");

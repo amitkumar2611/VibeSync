@@ -1,5 +1,5 @@
 import { build } from "esbuild";
-import { readFile, readdir, writeFile } from "node:fs/promises";
+import { copyFile, readFile, readdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 
@@ -28,6 +28,15 @@ const result = await build({
 });
 
 const packages = new Set();
+const visionPackage = "node_modules/@techstark/opencv-js";
+const visionMetadata = JSON.parse(
+  await readFile(join(root, visionPackage, "package.json"), "utf8"),
+);
+await copyFile(
+  join(root, visionPackage, visionMetadata.main),
+  join(root, "public/opencv.js"),
+);
+packages.add(visionPackage);
 for (const input of Object.keys(result.metafile.inputs)) {
   if (!input.startsWith("node_modules/")) continue;
   const parts = input.split("/");

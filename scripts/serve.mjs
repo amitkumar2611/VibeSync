@@ -30,6 +30,12 @@ const types = {
   ".txt": "text/plain; charset=utf-8",
 };
 
+export function contentSecurityPolicy(pathname) {
+  return pathname === "/enhance-worker.js"
+    ? "default-src 'none'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; connect-src 'none'; object-src 'none'"
+    : "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'";
+}
+
 export function createStaticServer(directory = join(root, "public")) {
   const base = realpathSync(resolve(directory));
   return createServer(async (request, response) => {
@@ -67,8 +73,7 @@ export function createStaticServer(directory = join(root, "public")) {
         "Cache-Control": "no-cache",
         "X-Content-Type-Options": "nosniff",
         "Referrer-Policy": "no-referrer",
-        "Content-Security-Policy":
-          "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'",
+        "Content-Security-Policy": contentSecurityPolicy(pathname),
       });
       if (request.method === "HEAD") response.end();
       else

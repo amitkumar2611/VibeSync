@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-30T14:19:31.716Z",
+  "generatedAt": "2026-12-30T17:56:06.093Z",
   "application": {
     "name": "vibesync",
     "version": "2.0.0-beta.1"
@@ -8,8 +8,8 @@
   "decision": "REVIEW_REQUIRED",
   "summary": {
     "auditAvailable": true,
-    "approved": 124,
-    "reviewRequired": 43,
+    "approved": 125,
+    "reviewRequired": 44,
     "restrictedOrIncompatible": 0,
     "vulnerabilities": {
       "info": 0,
@@ -226,6 +226,11 @@
       "name": "Catalog metadata",
       "status": "Review Required",
       "reason": "Metadata and service links only; no reproduction of recordings"
+    },
+    {
+      "name": "YuNet face-region detector",
+      "status": "Review Required",
+      "reason": "MIT permits redistribution and commercial use. Model limitations, training-data provenance and commercial deployment still require human review. No identification or relationship inference."
     },
     {
       "name": "Unsplash sample photos",
@@ -901,6 +906,19 @@
         "LICENSE"
       ],
       "provenance": "https://registry.npmjs.org/@protobufjs/utf8/-/utf8-1.1.2.tgz"
+    },
+    {
+      "name": "@techstark/opencv-js",
+      "version": "5.0.0-release.1",
+      "type": "npm dependency",
+      "license": "Apache-2.0",
+      "status": "Approved",
+      "commercialUse": "Permissive declaration; verify upstream terms",
+      "direct": true,
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "provenance": "https://registry.npmjs.org/@techstark/opencv-js/-/opencv-js-5.0.0-release.1.tgz"
     },
     {
       "name": "@types/dom-mediacapture-transform",
@@ -2310,8 +2328,22 @@
       "provenance": "titles/artists/albums transcribed into local editorial metadata"
     },
     {
+      "name": "YuNet face-region detector",
+      "version": "2026may",
+      "type": "AI model",
+      "license": "MIT",
+      "status": "Review Required",
+      "commercialUse": "MIT permits redistribution and commercial use. Model limitations, training-data provenance and commercial deployment still require human review. No identification or relationship inference.",
+      "direct": true,
+      "licenseFiles": [
+        "notices/yunet",
+        "notices/studio-dependencies"
+      ],
+      "provenance": "opencv/opencv_zoo revision eb9f4f2d4b79b58e5513b5d25d5f0243a8357bf4; face_detection_yunet_2026may.onnx; SHA-256 ebafce4e3c118d6554634be5c27ab333b4c047a9a8c3faf1d7cf93101c22f0f0; pinned OpenCV runtime byte match"
+    },
+    {
       "name": "Bundled instrumental tracks",
-      "version": "5 tracks",
+      "version": "20 original tracks",
       "type": "audio",
       "license": "ISC",
       "status": "Approved",

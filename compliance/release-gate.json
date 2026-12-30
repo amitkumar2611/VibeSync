@@ -5,7 +5,7 @@
   "critical": 0,
   "high": 0,
   "incompatible": 0,
-  "review": 43,
+  "review": 44,
   "report": "compliance/components.json",
   "sbom": "compliance/sbom.cdx.json"
 }

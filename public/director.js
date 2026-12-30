@@ -323,6 +323,11 @@
     Pets: ["pets", "animals", "furryfriends"],
     "Road travel": ["roadtrip", "drive", "onTheRoad"],
     "Concentrated warm lights": ["lights", "nightlights", "glow"],
+    Portrait: ["portrait", "moments", "cinematic"],
+    "Group portrait": ["together", "moments", "memories"],
+    "Wedding details": ["wedding", "celebration", "details"],
+    Vehicle: ["drive", "motion", "cinematic"],
+    Wildlife: ["nature", "wildlife", "outdoors"],
   };
 
   function metricsOf(item) {
@@ -418,6 +423,7 @@
         };
         switch (style.id) {
           case "cinematic":
+            add(share("Portrait") * 6, "portrait composition");
             add(share("City architecture") * 3, "city architecture");
             add(summary.darkRatio * 2.5, "low-light frames");
             add(summary.videos ? 1 : 0, "video footage");
@@ -453,6 +459,7 @@
             add(mood("Travel") * 3, "travel cues");
             break;
           case "romantic":
+            add(share("Wedding details") * 6, "wedding-detail cues");
             add(
               ["Romantic", "Wedding"].includes(occasion) ? 10 : 0,
               `${occasion} occasion`,
@@ -472,6 +479,10 @@
             add(summary.photos >= 6 ? 1 : 0, "a full set of photos");
             break;
           case "friendship":
+            add(
+              share("Group portrait") * 6,
+              "group composition, without inferring relationships",
+            );
             add(occasion === "Friends" ? 10 : 0, "friends occasion");
             add(share("Celebration objects") * 1.5, "celebration objects");
             break;
@@ -514,6 +525,7 @@
             add(share("Live performance") * 1, "live performance");
             break;
           case "peaceful":
+            add(share("Wildlife") * 5, "nature scene");
             add(share("Coast or water") * 3, "water");
             add(share("Garden or flowers") * 2, "garden");
             add(mood("Peaceful") * 3 + mood("Relaxing") * 2, "calm tones");
@@ -522,6 +534,7 @@
             add(occasion === "Pets" ? 2 : 0, "pets occasion");
             break;
           case "energetic":
+            add(share("Vehicle") * 5, "vehicle scene");
             add(share("Live performance") * 3, "live performance");
             add(share("Concentrated warm lights") * 2, "stage or night lights");
             add(share("Sport") * 3, "sport");
@@ -675,6 +688,18 @@
     clip.brightness = round(clamp(brightness, 0.88, 1.18));
     clip.contrast = round(clamp(contrast, 0.94, 1.15));
     clip.saturation = round(clamp(saturation, 0.75, 1.2));
+    if (item.faces?.length) {
+      clip.brightness = clamp(clip.brightness, 0.9, 1.1);
+      clip.contrast = clamp(clip.contrast, 0.96, 1.07);
+      clip.saturation = clamp(clip.saturation, 0.9, 1.08);
+    }
+    if (clip.kind !== "video")
+      clip.cleanup = {
+        denoise: metrics.light < 90 ? 0.16 : 0,
+        sharpen: metrics.light >= 90 && metrics.sharpness < 0.4 ? 0.12 : 0,
+      };
+    clip.stabilize =
+      clip.kind === "video" && clip.fit === "contain" && metrics.motion > 1;
     if (
       item.focus &&
       Number.isFinite(item.focus.x) &&
@@ -718,7 +743,10 @@
     );
     // Beat-cut styles may legitimately run shorter than the advisory minimum.
     const lower =
-      Math.min(spec.idealSeconds[0], ceiling) * (style.beatCut ? 0.7 : 1);
+      Math.min(
+        summary.count === 1 && summary.photos === 1 ? 6 : spec.idealSeconds[0],
+        ceiling,
+      ) * (style.beatCut ? 0.7 : 1);
     return Math.min(
       ceiling,
       round(
@@ -770,7 +798,15 @@
     return project;
   }
 
-  function musicChoice(style, summary, beds, preferences = null, exclude = []) {
+  function musicChoice(
+    style,
+    summary,
+    beds,
+    preferences = null,
+    exclude = [],
+    language = null,
+  ) {
+    const preferred = language || preferences?.preferredLanguage?.();
     const scored = beds.map((bed, index) => {
       const tags = bed[3].split(" ");
       let score = 0;
@@ -778,14 +814,22 @@
         if (tags.includes(mood)) score += 3 - rank * 0.5;
       if (bed[2] === style.musicPace) score += 2;
       if (tags.includes(summary.dominantMood)) score += 1;
+      if (preferred && bed[4]?.regions?.includes(preferred)) score += 1.5;
       if (preferences) score += preferences.bedBias(index);
-      if (exclude.includes(index)) score -= 4;
-      return { index, score };
+      return {
+        index,
+        score,
+        relevant: style.musicMoods.some((mood) => tags.includes(mood)),
+      };
     });
-    scored.sort(
+    const fresh = scored.filter(
+      (entry) => entry.relevant && !exclude.includes(entry.index),
+    );
+    const candidates = fresh.length ? fresh : scored;
+    candidates.sort(
       (left, right) => right.score - left.score || left.index - right.index,
     );
-    return scored[0].index;
+    return candidates[0]?.index || 0;
   }
 
   const phrases = {
@@ -972,9 +1016,17 @@
     const summary = profile(curated.kept, options.occasion);
     const preferences = options.preferences || null;
     const ranked = rankStyles(summary, preferences);
-    const style = styleById[options.style] || ranked[0].style;
+    const eligible = ranked.filter(
+      (row) => !(options.excludeStyles || []).includes(row.style.id),
+    );
+    const style = styleById[options.style] || (eligible[0] || ranked[0]).style;
+    const variation = Math.max(0, Math.trunc(Number(options.variation) || 0));
     const spec = platformSpec(options.platform);
-    const ordered = order(curated.kept, style);
+    let ordered = order(curated.kept, style);
+    if (variation && !style.chronological && ordered.length > 1) {
+      const offset = 1 + ((variation - 1) % (ordered.length - 1));
+      ordered = [...ordered.slice(offset), ...ordered.slice(0, offset)];
+    }
     const capacity = ordered.reduce(
       (total, item) =>
         total +
@@ -1004,7 +1056,13 @@
       clip.animation =
         options.reducedMotion || clip.kind === "video"
           ? "none"
-          : style.animations[index % style.animations.length];
+          : style.animations[(index + variation) % style.animations.length];
+      clip.parallax =
+        !options.reducedMotion &&
+        clip.kind !== "video" &&
+        ["cinematic", "golden-hour", "romantic", "emotional"].includes(
+          style.id,
+        );
       clip.transition = options.reducedMotion
         ? "cut"
         : index === 0
@@ -1019,8 +1077,13 @@
           available,
           explicitLength ? target : style.videoSeconds,
         );
+        const alternative = variation
+          ? (item.sceneChanges?.[
+              (variation - 1) % Math.max(1, item.sceneChanges?.length || 0)
+            ]?.time ?? (available - wanted) * (((variation % 3) + 1) / 4))
+          : item.suggestedStart;
         const start = clamp(
-          Number(item.suggestedStart) || 0,
+          Number(alternative) || 0,
           0,
           Math.max(0, available - wanted),
         );
@@ -1064,6 +1127,7 @@
           beds,
           preferences,
           options.excludeBeds || [],
+          options.language,
         )
       : 0;
     project.mode = "director";
@@ -1104,7 +1168,9 @@
     decisions.push(
       style.chronological
         ? "Order: upload order preserved"
-        : "Order: scenery first, activity in the middle, warm light to close",
+        : variation
+          ? "Order: alternative opening and story sequence"
+          : "Order: scenery first, activity in the middle, warm light to close",
     );
     decisions.push(
       `Length: ${model.duration(project).toFixed(1)}s for ${spec.name} (app limit ${spec.maximumSeconds}s). ${spec.verification}`,
@@ -1157,7 +1223,7 @@
       ["Energetic", "energetic"],
     ];
     const used = new Set();
-    const usedBeds = [];
+    const usedBeds = [...(options.excludeBeds || [])];
     const results = [];
     for (const [label, requested] of named) {
       let styleId = requested;
@@ -1368,7 +1434,9 @@
           state.styles = counts(parsed.styles, (name) =>
             Object.hasOwn(styleById, name),
           );
-          state.beds = counts(parsed.beds, (name) => /^[0-4]$/.test(name));
+          state.beds = counts(parsed.beds, (name) =>
+            /^(?:[0-9]|1[0-9])$/.test(name),
+          );
           state.platforms = counts(parsed.platforms, (name) =>
             Object.hasOwn(platforms, name),
           );
@@ -1426,7 +1494,7 @@
           event.type === "accepted" ? 1 : event.type === "rejected" ? -1 : 0;
         if (Object.hasOwn(styleById, event.style))
           bump(state.styles, event.style, delta);
-        if (Number.isInteger(event.bed) && event.bed >= 0 && event.bed < 5)
+        if (Number.isInteger(event.bed) && event.bed >= 0 && event.bed < 20)
           bump(state.beds, event.bed, delta);
         if (Object.hasOwn(platforms, event.platform))
           bump(state.platforms, event.platform, delta);

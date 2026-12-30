@@ -101,6 +101,7 @@ async function prepareDelivery(file, panel) {
         status.textContent = androidDevice
           ? "Saved to Movies/VibeSync."
           : "Saved to Photos.";
+        panel.dispatchEvent(new Event("vibesync:delivery-accepted"));
       } catch (e) {
         status.textContent = e.message || "Try Share instead.";
       } finally {
@@ -113,6 +114,7 @@ async function prepareDelivery(file, panel) {
       try {
         await nativeShare.share({ files: [uri], dialogTitle: "Share video" });
         status.textContent = "Check the destination app to confirm posting.";
+        panel.dispatchEvent(new Event("vibesync:delivery-accepted"));
         return true;
       } catch {
         status.textContent =

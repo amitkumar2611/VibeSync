@@ -21,6 +21,9 @@ required before commercial launch.
 - Unsplash sample photo IDs are Review Required until photographer-specific terms
   and provenance are attached.
 - ONNX model and weights require commercial-use, dataset and redistribution review.
+- The new YuNet face-region model has a pinned MIT notice and verified SHA-256.
+  Its training provenance and limitations remain Review Required; it is not an
+  identification service. OpenCV is pinned and its vendored bytes are verified.
 - Native social sharing is supported through platform APIs/sheets only. Direct
   publishing and scheduled posting are not implemented.
 
@@ -41,7 +44,7 @@ cannot provide evidence. Review-required items prevent an assertion of final
 commercial readiness but may not independently block an unsigned beta.
 
 The December 30 local gate returned REVIEW_REQUIRED with zero npm advisories,
-zero restricted/incompatible components, 124 approved declarations and 43 entries
+zero restricted/incompatible components, 125 approved declarations and 44 entries
 requiring human review. A successful gate is not permission to publish commercially.
 
 ## Required before store/commercial release

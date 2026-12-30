@@ -10,8 +10,10 @@ backend account database or media-upload API.
 
 - Local media selected for analysis, preview, automatic creation or export. The
   autonomous flow keeps media and the current result in memory across app tabs.
-  Replaced output buffers are released on regeneration; source media is released
-  on start-over, replacement or page closure. Save Project explicitly stores the
+  Up to four completed versions are retained across regeneration, with a
+  retained-output threshold of 192 MiB before further generation is blocked.
+  Source media and versions are released on Create Another, replacement or page
+  closure; explicit version removal releases that output. Save Project stores the
   media and edit in the local draft database.
 - Project names, clip properties, captions and custom audio references when a
   draft is saved from the studio.
@@ -21,18 +23,27 @@ backend account database or media-upload API.
   automatic choices. No photos, videos, captions, analysis values or file names
   are stored for this, and the record is deleted when consent is withdrawn.
 - Browser IndexedDB records for local drafts.
+- Probable face-region coordinates from local detection, not biometric identity
+  embeddings. They are temporary unless included in an explicitly saved draft.
+- Bounded image proxies and temporary optical-flow measurements used locally for
+  enhancement; original files are not overwritten.
 - Files explicitly downloaded or saved to Photos/Movies remain outside drafts.
   Exported frames are re-rendered, so source camera metadata (such as location
   tags) is not copied into the output.
 
 ## Consent and use
 
-Users must confirm that they have permission to edit and export media and audio
-before any Reel is rendered. Uploaded media is not used for model training in the
+The upload screen explains that selecting or dropping media confirms permission
+to edit and share it. Normal upload proceeds automatically without a later rights
+checkbox. Custom music remains subject to the user's rights, and bundled original
+music is checked against its hash-bound usage manifest. Uploaded media is not used for model training in the
 current application. Scene analysis detects objects, light, colour, detail and
 movement; the app does not claim identity recognition or relationship profiling,
-and it does not perform facial recognition. Occasions such as family or wedding
-are explicit user selections.
+and it does not perform identity-based facial recognition. YuNet only estimates
+probable face regions; it cannot establish identities, family relationships,
+emotional state or consent. Scene/creative-style estimates may be wrong.
+Browser language settings can guide music selection without IP/location lookup;
+cross-session learning remains separately opt-in in Menu > Preferences.
 
 ## Sharing and third-party links
 

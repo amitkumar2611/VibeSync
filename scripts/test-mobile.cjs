@@ -73,11 +73,17 @@ async function run() {
         };
       }, platform);
       await p.goto("http://127.0.0.1:" + server.address().port);
+      const menu = async (name) => {
+        if (!(await p.locator("#appMenu").evaluate((element) => element.open)))
+          await p.click("#appMenu > summary");
+        await p.getByRole("button", { name, exact: true }).click();
+      };
       assert.equal(await p.locator("head script[src*=install]").count(), 0);
+      await p.click("#appMenu > summary");
       await p.click("#installApp");
       await p.click("#sendApp");
       await p.click("#installInfo button:first-child");
-      await p.getByRole("button", { name: "Music", exact: true }).click();
+      await menu("Music");
       await p.click(".example:nth-child(2)");
       await p.waitForSelector("article");
       assert.equal(await p.evaluate(() => current.mood), "Travel");
@@ -112,9 +118,8 @@ async function run() {
       } else await p.keyboard.press("Escape");
       await p.waitForSelector("#modal", { state: "hidden" });
       // Autonomous creation hands the finished file to the same native bridge.
-      await p.getByRole("button", { name: "Create", exact: true }).click();
-      await p.check("#homeRights");
-      await p.getByRole("button", { name: "Live music" }).click();
+      await menu("Create");
+      await p.click("#tryDemo");
       await p.waitForSelector("#autoVideo", { timeout: 90000 });
       await p.waitForSelector('#autoDelivery #downloadMix[href="#"]');
       assert.match(
@@ -122,8 +127,17 @@ async function run() {
         platform === "ios" ? /Photos/ : /Movies/,
       );
       const before = await p.evaluate(() => window.testState.calls.length);
+      assert.equal(
+        await p.evaluate(() => VibeAuto.preferences().consent),
+        false,
+      );
+      await p.evaluate(() => VibeAuto.preferences().setConsent(true));
       await p.click("#autoDelivery #downloadMix");
-      await p.click('#autoDelivery button:has-text("Instagram")');
+      await p.click("#shareMix");
+      assert.equal(
+        await p.evaluate(() => VibeAuto.preferences().summary().accepted),
+        1,
+      );
       const auto = await p.evaluate(() => window.testState);
       assert.equal(auto.saved, true);
       assert.equal(auto.calls.length, before + 1);

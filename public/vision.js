@@ -1,6 +1,8 @@
 ort.env.wasm.numThreads = 1;
 let model;
 async function analyze(el, signal) {
+  const enhancement = globalThis.VibeEnhance?.ready().catch(() => null);
+  const faceSamples = [];
   let canvas = document.createElement("canvas"),
     ctx = canvas.getContext("2d", { willReadFrequently: true });
   canvas.width = canvas.height = 224;
@@ -46,6 +48,26 @@ async function analyze(el, signal) {
         else el.currentTime = frameTime;
       });
     ctx.drawImage(el, 0, 0, 224, 224);
+    if (f === 0 || f === Math.floor(frames / 2) || f === frames - 1) {
+      const subject = document.createElement("canvas");
+      subject.width = subject.height = 320;
+      const graphics = subject.getContext("2d", { willReadFrequently: true });
+      const sourceWidth = el.videoWidth || el.naturalWidth;
+      const sourceHeight = el.videoHeight || el.naturalHeight;
+      const scale = Math.min(320 / sourceWidth, 320 / sourceHeight);
+      const width = sourceWidth * scale;
+      const height = sourceHeight * scale;
+      const left = (320 - width) / 2;
+      const top = (320 - height) / 2;
+      graphics.drawImage(el, left, top, width, height);
+      faceSamples.push({
+        image: graphics.getImageData(0, 0, 320, 320),
+        left,
+        top,
+        width,
+        height,
+      });
+    }
     let pixels = ctx.getImageData(0, 0, 224, 224).data;
     if (f % 2 === 0) samples.push(pixels);
     let frameVariation = 0;
@@ -119,6 +141,17 @@ async function analyze(el, signal) {
     : { x: 0.5, y: 0.5 };
   let scene = "Uncertain",
     groups = [
+      ["Wedding details", /wedding gown|groom/, "Romantic"],
+      [
+        "Vehicle",
+        /sports car|convertible|motorcycle|motor scooter|mountain bike/,
+        "Energetic",
+      ],
+      [
+        "Wildlife",
+        /\b(?:elephant|antelope|gazelle|zebra|giraffe|brown bear|polar bear|eagle|macaw|toucan|tiger(?! cat)|lion|cheetah)\b/,
+        "Peaceful",
+      ],
       [
         "Live performance",
         /stage|spotlight|microphone|electric guitar|drumstick|disco/,
@@ -229,6 +262,39 @@ async function analyze(el, signal) {
     scene = "Concentrated warm lights";
     detected = "Energetic";
   }
+  let faces = [];
+  let subjectDetection = "unavailable";
+  try {
+    const engine = await enhancement;
+    if (signal?.aborted)
+      throw new DOMException("Analysis cancelled", "AbortError");
+    if (engine) {
+      subjectDetection = "verified";
+      for (const sample of faceSamples) {
+        const detectedFaces = (await engine.detect(sample.image))
+          .map((face) => ({
+            ...face,
+            x: Math.max(0, (face.x * 320 - sample.left) / sample.width),
+            y: Math.max(0, (face.y * 320 - sample.top) / sample.height),
+            width: Math.min(1, (face.width * 320) / sample.width),
+            height: Math.min(1, (face.height * 320) / sample.height),
+          }))
+          .filter((face) => face.x < 1 && face.y < 1);
+        if (detectedFaces.length > faces.length) faces = detectedFaces;
+      }
+      if (
+        faces.length &&
+        (["Uncertain", "Color analysis only"].includes(scene) ||
+          (!video && faces.some((face) => face.width * face.height > 0.025)))
+      ) {
+        scene = faces.length === 1 ? "Portrait" : "Group portrait";
+        detected = faces.length === 1 ? "Cinematic" : "Emotional";
+      }
+    }
+  } catch (error) {
+    if (error.name === "AbortError") throw error;
+    subjectDetection = "unavailable";
+  }
   let pace = motion > 38 ? "Fast" : motion > 15 ? "Medium" : "Gentle";
   let mood =
     pace === "Fast"
@@ -264,6 +330,8 @@ async function analyze(el, signal) {
     pace,
     autoPace: pace,
     sceneChanges,
+    faces,
+    subjectDetection,
     suggestedStart: video && activity ? Math.max(0, activity.time - 1.5) : 0,
     metrics: {
       light: Number(lum.toFixed(1)),
@@ -275,6 +343,9 @@ async function analyze(el, signal) {
     signature,
     focus,
     evidence: [
+      subjectDetection === "verified"
+        ? `${faces.length} probable face${faces.length === 1 ? "" : "s"}; no identity or relationship inference`
+        : "Subject detector unavailable; whole-frame preservation retained",
       scene === "Color analysis only"
         ? "Scene model unavailable; using lighting and colour only"
         : `${scene === "Uncertain" ? "No confident scene group" : scene} · ${samples.length} classified frame${samples.length === 1 ? "" : "s"}`,

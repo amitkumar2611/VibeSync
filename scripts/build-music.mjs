@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
+import { runInNewContext } from "node:vm";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const output = join(root, "public", "music");
@@ -61,12 +62,171 @@ const scores = [
     voice: "pad",
     drive: 0.35,
   },
+  {
+    title: "Monsoon courtyard",
+    bpm: 84,
+    root: 62,
+    chords: [0, 5, 0, 7],
+    melody: [0, 2, 7, 9, 12, 9, 7, 2],
+    voice: "pluck",
+    drive: 0.35,
+    tuned: true,
+    rhythm: [1, 0.3, 0.6, 0.9, 0.3, 0.6, 1, 0.4],
+  },
+  {
+    title: "Festival streets",
+    bpm: 126,
+    root: 57,
+    chords: [0, 7, 0, 5],
+    melody: [0, 4, 7, 12, 7, 9, 4, 2],
+    voice: "bright",
+    drive: 0.95,
+    tuned: true,
+    rhythm: [1, 0.4, 0.7, 1, 0.5, 0.9, 0.6, 1],
+  },
+  {
+    title: "Southern skies",
+    bpm: 102,
+    root: 60,
+    chords: [0, 5, 7, 0],
+    melody: [0, 2, 4, 7, 9, 12, 9, 4],
+    voice: "pluck",
+    drive: 0.55,
+    tuned: true,
+    rhythm: [1, 0.5, 0.8, 0.3, 1, 0.7, 0.4, 0.8],
+  },
+  {
+    title: "Saffron dawn",
+    bpm: 72,
+    root: 62,
+    chords: [0, 0, 5, 0],
+    melody: [0, 7, 9, 12, 14, 9, 7, 2],
+    voice: "flute",
+    drive: 0.12,
+    rhythm: [1, 0, 0.4, 0, 0.8, 0, 0.4, 0],
+  },
+  {
+    title: "Coastal groove",
+    bpm: 112,
+    root: 65,
+    chords: [0, 7, 9, 5],
+    melody: [7, 9, 12, 4, 2, 7, 4, 0],
+    voice: "pluck",
+    drive: 0.6,
+    tuned: true,
+    rhythm: [0.8, 0.3, 0.7, 1, 0.5, 0.4, 0.9, 0.6],
+  },
+  {
+    title: "Marigold waltz",
+    bpm: 90,
+    root: 60,
+    chords: [0, 5, 9, 7],
+    melody: [0, 4, 7, 12, 9, 7],
+    voice: "keys",
+    drive: 0.22,
+    meter: 3,
+    bars: 16,
+    rhythm: [1, 0.2, 0.5, 0.3, 0.5, 0.2],
+  },
+  {
+    title: "Neon avenue",
+    bpm: 124,
+    root: 59,
+    chords: [9, 0, 5, 7],
+    melody: [12, 7, 4, 9, 2, 4, 7, 14],
+    voice: "bright",
+    drive: 0.9,
+    rhythm: [1, 0.7, 1, 0.4, 1, 0.7, 1, 0.9],
+  },
+  {
+    title: "Paper lanterns",
+    bpm: 92,
+    root: 65,
+    chords: [0, 5, 0, 9],
+    melody: [0, 2, 7, 9, 7, 12, 2, 0],
+    voice: "keys",
+    drive: 0.3,
+    rhythm: [0.8, 0.2, 0.4, 0.7, 0.9, 0.2, 0.6, 0.3],
+  },
+  {
+    title: "Cedar room",
+    bpm: 80,
+    root: 58,
+    chords: [0, 9, 5, 0],
+    melody: [4, 12, 7, 2, 9, 7, 4, 0],
+    voice: "keys",
+    drive: 0.18,
+    rhythm: [0.6, 0.2, 0.4, 0.2, 0.7, 0.4, 0.3, 0.2],
+  },
+  {
+    title: "Atlas trails",
+    bpm: 116,
+    root: 55,
+    chords: [0, 5, 7, 9],
+    melody: [0, 7, 12, 14, 9, 7, 4, 12],
+    voice: "strings",
+    drive: 0.75,
+    rhythm: [1, 0.4, 0.8, 0.7, 1, 0.6, 0.8, 0.9],
+  },
+  {
+    title: "Ocean air",
+    bpm: 88,
+    root: 64,
+    chords: [0, 7, 5, 0],
+    melody: [0, 4, 9, 7, 12, 9, 2, 4],
+    voice: "flute",
+    drive: 0.15,
+    rhythm: [0.6, 0.1, 0.3, 0.2, 0.8, 0.2, 0.5, 0.1],
+  },
+  {
+    title: "Porcelain light",
+    bpm: 76,
+    root: 57,
+    chords: [9, 5, 0, 9],
+    melody: [0, 12, 7, 4, 2, 9, 7, 0],
+    voice: "keys",
+    drive: 0.1,
+    rhythm: [0.5, 0, 0.2, 0, 0.6, 0, 0.2, 0],
+  },
+  {
+    title: "Silver screen",
+    bpm: 104,
+    root: 60,
+    chords: [9, 0, 7, 5],
+    melody: [0, 4, 7, 12, 14, 12, 9, 7],
+    voice: "strings",
+    drive: 0.55,
+    rhythm: [1, 0.4, 0.5, 0.7, 1, 0.6, 0.8, 0.4],
+  },
+  {
+    title: "Sunday table",
+    bpm: 98,
+    root: 62,
+    chords: [0, 5, 7, 0],
+    melody: [4, 7, 9, 4, 12, 7, 2, 0],
+    voice: "keys",
+    drive: 0.32,
+    rhythm: [0.7, 0.3, 0.6, 0.2, 0.8, 0.4, 0.6, 0.3],
+  },
+  {
+    title: "Firefly dance",
+    bpm: 132,
+    root: 64,
+    chords: [0, 9, 7, 5],
+    melody: [12, 4, 7, 14, 9, 12, 7, 2],
+    voice: "bright",
+    drive: 0.85,
+    tuned: true,
+    rhythm: [1, 0.5, 0.8, 1, 0.4, 0.9, 1, 0.7],
+  },
 ];
 
 function synthesize(score) {
   const sampleRate = 48000;
   const beat = 60 / score.bpm;
-  const duration = beat * 48;
+  const meter = score.meter || 4;
+  const bars = score.bars || 12;
+  const duration = beat * meter * bars;
   const frames = Math.ceil(duration * sampleRate);
   const samples = new Float32Array(frames * 2);
   const voice = (note, start, length, volume, kind, pan = 0) => {
@@ -84,9 +244,13 @@ function synthesize(score) {
         -time * (kind === "pad" ? 0.7 : kind === "pluck" ? 3.5 : 2),
       );
       const waveform =
-        Math.sin(phase) +
-        0.22 * Math.sin(phase * 2) +
-        (kind === "bright" ? 0.16 : 0.06) * Math.sin(phase * 3);
+        kind === "flute"
+          ? Math.sin(phase + 0.012 * Math.sin(2 * Math.PI * 5 * time)) +
+            0.035 * Math.sin(phase * 3)
+          : Math.sin(phase) +
+            0.22 * Math.sin(phase * 2) +
+            (kind === "bright" || kind === "strings" ? 0.16 : 0.06) *
+              Math.sin(phase * 3);
       const value = waveform * attack * release * decay * volume;
       samples[(offset + frame) * 2] += value * left;
       samples[(offset + frame) * 2 + 1] += value * right;
@@ -106,26 +270,31 @@ function synthesize(score) {
           ? Math.sin(
               2 * Math.PI * (52 * time + 2 * (1 - Math.exp(-30 * time))),
             ) * Math.exp(-20 * time)
-          : noise * Math.exp(-time * (kind === "hat" ? 80 : 35)));
+          : kind === "tuned"
+            ? (Math.sin(2 * Math.PI * 180 * time) +
+                0.3 * Math.sin(2 * Math.PI * 290 * time)) *
+              Math.exp(-35 * time)
+            : noise * Math.exp(-time * (kind === "hat" ? 80 : 35)));
       samples[(offset + frame) * 2] += value;
       samples[(offset + frame) * 2 + 1] += value;
     }
   };
-  for (let bar = 0; bar < 12; bar++) {
+  for (let bar = 0; bar < bars; bar++) {
     const chord = score.chords[bar % score.chords.length];
     const notes = [0, chord === 9 ? 3 : 4, 7];
     notes.forEach((interval, index) =>
       voice(
         score.root + chord + interval,
-        (bar * 4 + index * 0.06) * beat,
-        beat * 3.8,
+        (bar * meter + index * 0.06) * beat,
+        beat * (meter - 0.2),
         0.12,
         "pad",
         (index - 1) * 0.35,
       ),
     );
-    for (let step = 0; step < 8; step++) {
-      const time = (bar * 4 + step / 2) * beat;
+    for (let step = 0; step < meter * 2; step++) {
+      const time = (bar * meter + step / 2) * beat;
+      const accent = score.rhythm?.[step] ?? 1;
       voice(
         score.root + 12 + score.melody[(bar * 3 + step) % score.melody.length],
         time,
@@ -136,9 +305,16 @@ function synthesize(score) {
       );
       if (step % 2 === 0)
         voice(score.root - 12 + chord, time, beat * 0.8, 0.19, "keys");
-      percussion(time, "hat", score.drive * 0.035);
-      if (step % 4 === 0) percussion(time, "kick", score.drive * 0.28);
-      if (step % 4 === 2) percussion(time, "snare", score.drive * 0.07);
+      percussion(time, "hat", score.drive * 0.035 * accent);
+      if (step % 4 === 0) percussion(time, "kick", score.drive * 0.28 * accent);
+      if (step % 4 === 2)
+        percussion(
+          time,
+          score.tuned ? "tuned" : "snare",
+          score.drive * 0.07 * accent,
+        );
+      if (score.tuned && step % 2 === 1)
+        percussion(time, "tuned", score.drive * 0.045 * accent);
     }
   }
   let peak = 0;
@@ -183,7 +359,16 @@ function verify() {
     digest(readFileSync(fileURLToPath(import.meta.url))),
   );
   assert.equal(manifest.tracks.length, scores.length);
+  const beds = runInNewContext(
+    readFileSync(join(root, "public/catalog.js"), "utf8") + "\nbeds",
+  );
+  assert.equal(beds.length, scores.length);
+  assert.equal(
+    new Set(manifest.tracks.map((track) => track.sha256)).size,
+    scores.length,
+  );
   for (const [index, track] of manifest.tracks.entries()) {
+    assert.equal(track.title, beds[index][0]);
     assert.equal(track.file, `${index}.mp3`);
     assert.equal(track.sha256, digest(readFileSync(join(output, track.file))));
     assert.equal(track.license, "ISC");
@@ -224,6 +409,7 @@ if (!process.argv.includes("--verify")) {
       return {
         id: index,
         title: score.title,
+        composition: "Original instrumental; region-inspired, without lyrics",
         file,
         bpm: score.bpm,
         duration: source.duration,

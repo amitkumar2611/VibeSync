@@ -122,6 +122,23 @@ test("explicit occasions, requested lengths and destinations change the plan", (
 });
 
 test("short video-only uploads never request more footage than exists", () => {
+  for (const [scene, mood, expected] of [
+    ["Wedding details", "Romantic", "romantic"],
+    ["Vehicle", "Energetic", "energetic"],
+    ["Wildlife", "Peaceful", "peaceful"],
+    ["Portrait", "Cinematic", "cinematic"],
+    ["Group portrait", "Emotional", "friendship"],
+  ]) {
+    const planned = director.plan(
+      [photo("subject", { scene, mood, autoMood: mood })],
+      { beds: catalog.beds },
+    );
+    assert.equal(planned.style.id, expected);
+  }
+  const single = director.plan([photo("single")], { beds: catalog.beds });
+  assert(
+    reel.duration(single.project) >= 4 && reel.duration(single.project) <= 8,
+  );
   const result = director.plan([video("short", 2)], { beds: catalog.beds });
   assert(reel.duration(result.project) <= 2.001);
   assert(reel.duration(result.project) >= 1);
@@ -195,6 +212,198 @@ test("variants make genuinely different editing decisions", () => {
   assert(
     new Set(variants.map((variant) => variant.project.audio.bed)).size >= 3,
   );
+});
+
+test("soundtracks stay relevant while rotating recent choices and respecting optional language", () => {
+  assert.equal(catalog.beds.length, 20);
+  const summary = director.profile([photo("coast", { mood: "Peaceful" })]);
+  const style = director.styleById.peaceful;
+  const recent = [];
+  for (let index = 0; index < 6; index++) {
+    const bed = director.musicChoice(
+      style,
+      summary,
+      catalog.beds,
+      null,
+      recent,
+      "Hindi",
+    );
+    assert(!recent.includes(bed));
+    assert(
+      style.musicMoods.some((mood) =>
+        catalog.beds[bed][3].split(" ").includes(mood),
+      ),
+    );
+    recent.push(bed);
+  }
+  assert(catalog.beds[recent[0]][4]?.regions.includes("Hindi"));
+  const variants = director.variants([photo("new")], {
+    beds: catalog.beds,
+    excludeBeds: recent,
+  });
+  assert(!recent.includes(variants[0].project.audio.bed));
+  const storage = new Map();
+  const preferences = director.createPreferences({
+    getItem: (key) => storage.get(key),
+    setItem: (key, value) => storage.set(key, value),
+    removeItem: (key) => storage.delete(key),
+  });
+  assert.equal(preferences.record({ type: "accepted", bed: 19 }), false);
+  assert.equal(storage.size, 0);
+  preferences.setConsent(true);
+  preferences.record({ type: "accepted", bed: 19, language: "Telugu" });
+  assert(preferences.bedBias(19) > 0);
+  assert.equal(preferences.preferredLanguage(), "Telugu");
+});
+
+test("regeneration selects another relevant direction, sequence and bounded highlight", () => {
+  const media = [photo("first"), video("action", 14), photo("last")];
+  const original = director.plan(media, { beds: catalog.beds });
+  const alternative = director.plan(media, {
+    beds: catalog.beds,
+    excludeStyles: [original.style.id],
+    excludeBeds: [original.project.audio.bed],
+    variation: 1,
+  });
+  assert.notEqual(alternative.style.id, original.style.id);
+  assert.notEqual(alternative.project.audio.bed, original.project.audio.bed);
+  assert.notDeepEqual(
+    alternative.project.clips.map((clip) => clip.mediaId),
+    original.project.clips.map((clip) => clip.mediaId),
+  );
+  const clip = alternative.project.clips.find((item) => item.kind === "video");
+  assert(clip.in >= 0 && clip.out <= 14);
+  assert(clip.duration <= reel.capacity(clip) + 0.001);
+  assert.equal(alternative.project.framing, "contain");
+  assert.equal(
+    alternative.project.clips.some((item) => item.fit === "cover"),
+    false,
+  );
+  const reduced = director.plan(media, {
+    beds: catalog.beds,
+    variation: 2,
+    reducedMotion: true,
+  });
+  assert(
+    reduced.project.clips.every(
+      (item) => item.animation === "none" && item.transition === "cut",
+    ),
+  );
+});
+
+test("on-device face detection, protected cleanup and global motion have real positive and negative controls", async () => {
+  const cv = await require("@techstark/opencv-js");
+  const enhance = require("../public/enhance.js");
+  const engine = enhance.create(
+    cv,
+    fs.readFileSync(require.resolve("../public/face-detection.onnx")),
+  );
+  const { execFileSync } = require("node:child_process");
+  const image = {
+    width: 320,
+    height: 320,
+    data: new Uint8ClampedArray(
+      execFileSync("ffmpeg", [
+        "-nostdin",
+        "-v",
+        "error",
+        "-i",
+        require.resolve("./fixtures/astronaut.png"),
+        "-vf",
+        "scale=320:320",
+        "-f",
+        "rawvideo",
+        "-pix_fmt",
+        "rgba",
+        "pipe:1",
+      ]),
+    ),
+  };
+  const faces = engine.detect(image);
+  assert.equal(faces.length, 1);
+  assert(faces[0].confidence > 0.9);
+  assert.equal(
+    engine.detect({ ...image, data: new Uint8ClampedArray(image.data.length) })
+      .length,
+    0,
+  );
+  const corrected = engine.correct(image, {
+    denoise: 0.2,
+    sharpen: 0.15,
+    faces,
+  });
+  const face = faces[0];
+  const centre =
+    (Math.floor((face.y + face.height / 2) * image.height) * image.width +
+      Math.floor((face.x + face.width / 2) * image.width)) *
+    4;
+  assert.deepEqual(
+    corrected.data.slice(centre, centre + 4),
+    image.data.slice(centre, centre + 4),
+  );
+  const scene = (shift = 0) => {
+    const data = new Uint8ClampedArray(128 * 96 * 4);
+    for (let row = 0; row < 96; row++)
+      for (let column = 0; column < 128; column++) {
+        const value =
+          35 +
+          ((((Math.floor((column - shift) / 12) * 47 +
+            Math.floor(row / 12) * 73) %
+            180) +
+            180) %
+            180);
+        const index = (row * 128 + column) * 4;
+        data.set([value, value, value, 255], index);
+      }
+    return { width: 128, height: 96, data };
+  };
+  const movement = engine.motion(scene(), scene(2));
+  assert(
+    movement && Math.abs(movement.x * 128 - 2) < 0.4,
+    JSON.stringify(movement),
+  );
+  assert(movement.confidence >= 0.75);
+  const blank = {
+    width: 128,
+    height: 96,
+    data: new Uint8ClampedArray(128 * 96 * 4),
+  };
+  assert.equal(engine.motion(blank, blank), null);
+  const still = Array.from({ length: 12 }, (_, index) => ({
+    time: index / 8,
+    x: index * 0.01,
+    y: 0,
+  }));
+  assert.equal(enhance.smoothPath(still), null);
+  const jittered = still.map((sample, index) => ({
+    ...sample,
+    x: sample.x + (index % 2 ? 0.012 : -0.012),
+  }));
+  const correction = enhance.smoothPath(jittered);
+  assert(
+    correction &&
+      correction.every(
+        (sample) => Math.abs(sample.x) <= 0.027 && Math.abs(sample.y) <= 0.027,
+      ),
+  );
+  assert(Math.abs(correction[6].x) > 0.004);
+  const noisy = {
+    width: 32,
+    height: 32,
+    data: new Uint8ClampedArray(32 * 32 * 4).fill(128),
+  };
+  for (let index = 0; index < noisy.data.length; index += 4) {
+    noisy.data[index + 3] = 255;
+    if (index % 28 === 0) noisy.data[index] = 220;
+  }
+  const clean = engine.correct(noisy, { denoise: 0.2 });
+  const deviation = (data) =>
+    data.reduce(
+      (sum, value, index) => sum + (index % 4 === 0 ? (value - 128) ** 2 : 0),
+      0,
+    );
+  assert(deviation(clean.data) < deviation(noisy.data));
+  engine.close();
 });
 
 test("the quality review fails incomplete or illegal outputs and passes sound ones", () => {

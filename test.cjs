@@ -20,6 +20,12 @@ const artifacts = process.env.VIBESYNC_TEST_DIR || require("node:os").tmpdir();
     await p.evaluate(async () => {
       await navigator.serviceWorker.ready;
     });
+    const menu = async (name) => {
+      if (!(await p.locator("#appMenu").evaluate((element) => element.open)))
+        await p.click("#appMenu > summary");
+      await p.getByRole("button", { name, exact: true }).click();
+    };
+    await p.click("#appMenu > summary");
     await p.click("#installApp");
     if (await p.locator("#installInfo").isVisible())
       await p.keyboard.press("Escape");
@@ -40,7 +46,7 @@ const artifacts = process.env.VIBESYNC_TEST_DIR || require("node:os").tmpdir();
     for (let width of [1440, 768, 375]) {
       await p.setViewportSize({ width, height: 900 });
       await p.screenshot({ path: path.join(artifacts, width + ".png") });
-      await p.locator("nav button").nth(1).click();
+      await menu("Music");
       await p.locator(".example").first().click();
       await p.waitForSelector("article");
       console.log(await p.locator(".grid p").first().innerText());
@@ -51,15 +57,15 @@ const artifacts = process.env.VIBESYNC_TEST_DIR || require("node:os").tmpdir();
       await p.locator(".wide button").first().click();
       await p.getByRole("button", { name: "Saved songs" }).click();
       assert.match(await p.locator("h1").innerText(), /Saved/);
-      await p.locator("nav button").first().click();
-      await p.waitForSelector(".auto-sample");
+      await menu("Create");
+      await p.waitForSelector("#uploadMedia");
     }
     await p.evaluate(() => {
       localStorage.clear();
       location.reload();
     });
-    await p.waitForSelector(".auto-sample");
-    await p.locator("nav button").nth(1).click();
+    await p.waitForSelector("#uploadMedia");
+    await menu("Music");
     await p.waitForSelector(".example");
     const choices = [];
     for (let i = 0; i < 4; i++) {
@@ -92,7 +98,17 @@ const artifacts = process.env.VIBESYNC_TEST_DIR || require("node:os").tmpdir();
       let [download] = await Promise.all([
         p.waitForEvent("download"),
         p.click("#renderMix"),
-      ]);
+      ]).catch(async (error) => {
+        console.error(
+          "Web export state:",
+          await p.evaluate(() => ({
+            note: document.getElementById("note")?.textContent,
+            recording: window.reelEditor?.renderer.recording,
+            time: window.reelEditor?.renderer.time,
+          })),
+        );
+        throw error;
+      });
       await download.saveAs(path.join(artifacts, "out" + i + ".webm"));
       await p.click("#delivery button:text('WhatsApp Status')");
       assert.match(await p.innerText("#instructions"), /Updates/);

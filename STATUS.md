@@ -7,6 +7,64 @@ or store release is complete. The web release is hosted on
 main-branch Deploy Website workflow. Native-build limitations
 and deferred capabilities are tracked separately below.
 
+## One Upload Release
+
+The primary experience is now **Upload Media → Automatic Processing → Download
+or Share**. Upload acknowledges the adjacent media-rights notice; no subsequent
+permission checkbox, music/style/duration selection or manual edit is required.
+The home contains the brand, requested tagline, upload/drop target, demo and
+privacy notice. Secondary features are in a compact menu. Results expose four
+primary actions and three collapsed optional customization choices.
+
+| Gap                            | Implemented correction                                                                                                         |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| Post-upload interruption       | Disclosed upload acknowledgement; direct automatic creation; manual/internal rights guard retained                             |
+| Crowded interface              | Minimal home, actual-media processing preview, four result actions, collapsed Music/Style/Duration                             |
+| Five repetitive soundtracks    | Twenty original sample-free instrumentals, relevant recent-track exclusion and language-aware ranking                          |
+| Regeneration discarded output  | Up to four retained versions, explicit removal, 192 MiB threshold before further generation, cancellation/error recovery       |
+| Limited portrait understanding | Pinned local YuNet probable-face detection, portrait/group composition cues, no identity or relationship inference             |
+| Enhancement gaps               | Face-protected cleanup, bounded grading, two-layer photo parallax, conservative OpenCV translation stabilization               |
+| Weak final measurements        | Encoded audio levels, audio/video packet timing, source/output motion comparison, existing black-frame/container/rights checks |
+| Transient encoder failures     | One HD timing retry with unchanged validation; no failed file released                                                         |
+| Oversized photo working sets   | 2048-pixel proxies retaining original files for explicit saves; released temporary URLs and canvases                           |
+| Optional learning navigation   | Normal cancellation path, opt-in learning, retained result on return, explicit forgetting                                      |
+
+No paid service, cloud storage, training pipeline or automatic publishing was added.
+Music is generated programmatically, not by a generative music model. Commercial
+Indian/international songs remain searchable metadata and official service links;
+they are never silently embedded. Existing saved projects, manual studio, native
+bridge and offline formats remain supported.
+
+### Current Verification
+
+The final complete `npm run verify` and full WebKit studio suite pass, including
+28 unit tests, Chromium web/studio, Android/iOS bridge simulations and standalone
+offline creation. Upload, regeneration, media-matrix, enhancement, quality,
+navigation and privacy checks pass. The media matrix covers
+single/multiple photos, single/multiple videos, mixed media, drag-and-drop,
+large-image proxies and independently decoded output. A frozen-video negative
+control is detected. A synthetic jitter fixture showed reduced residual motion
+after export; this is not an arbitrary-camera stabilization guarantee.
+
+Earlier complete runs encountered a mobile manual-studio 4K export timeout and a
+legacy one-second web export timeout; unchanged isolated reruns passed. Their
+causes are not established, and diagnostics remain in the tests. Both paths passed
+the final fresh full run. WebKit also exposed an unstable pointer target:
+repeated icon redraws replaced existing SVGs during control updates. Rendered
+icons now retain identity, with a regression that refreshes controls between
+pointer-down and pointer-up while requiring the duplicate action to succeed.
+
+The final deterministic jitter fixture measured average normalized residual motion
+from `0.019252` before correction to `0.007437` in Chromium and `0.006575` in WebKit
+after encoding. Audio/video start/end drift stayed within the 250 ms guard.
+These are synthetic functional measurements, not production performance guarantees.
+Actual local-preview creation and mobile frame pixels/geometry were also checked.
+
+Publication is through the existing main-branch Pages workflow and must be checked
+against its deployment run. Signed native builds, physical-device qualification,
+arbitrary-camera restoration and final commercial legal clearance remain outside
+this beta's verified scope. Earlier checks below are historical context.
+
 ## Indian Catalog Audit
 
 Scope: VibeSync's local upload-to-share application. The supplied GPS, map,
@@ -42,18 +100,18 @@ were introduced. This remains a beta requiring the legal/device review below.
 
 ## Current Feature Map
 
-| Workflow              | Implemented                                                                                                                         | Boundary                                                                                    |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Upload and understand | Mixed uploads; local scene/light/detail/movement analysis; curation                                                                 | Sampled MobileNet groups, not exhaustive semantic understanding or identity inference       |
-| Create                | Evidence-ranked recipes, safe source segments, bounded enhancement, whole-frame default, optional fill/ratios                       | No stabilization, super-resolution, face detector or generative video                       |
-| Soundtrack            | Five reproducibly synthesized ISC beds, hash/rights verification, previews, music-only replacement, custom audio, silent fallback   | Custom audio permissions are user-confirmed; no copyright-immunity claim                    |
-| Original audio        | Bounded segment decoding and Web Audio scheduling, independently tested with music muted                                            | Fixed music reduction under source audio, not voice-aware ducking                           |
-| Song suggestions      | Direct Indian/Bollywood/regional catalog, full-list search, language filters, official links and a retained platform-only selection | No commercial recordings, live chart feed or platform-account licence verification          |
-| Result                | Visible playback/Soundtrack/Style controls, edited captions retained, tab-safe in-memory result, explicit Save Project              | Reload/closing the tab discards unsaved results                                             |
-| Regenerate            | Alternate styles, music, actual bounded length, destination, framing, ratio                                                         | A variant renders on demand; no live trending feed                                          |
-| Validate              | Mandatory file/frame/duration failures block delivery; one bounded clipping/dark-frame correction                                   | Sampling and pre-encoder level metering are not exhaustive output or facial QA              |
-| Store/share           | IndexedDB drafts, guarded expiry/deletion, browser/native save/share, native retry                                                  | No automatic posting, cloud backup, accounts or cross-device sync                           |
-| Ship                  | Updated PWA/offline/native web assets, tests and source packaging                                                                   | Native physical devices, signed store builds and commercial legal review remain unqualified |
+| Workflow              | Implemented                                                                                                                          | Boundary                                                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Upload and understand | Mixed uploads; local scene/light/detail/movement analysis; curation                                                                  | Sampled MobileNet groups, not exhaustive semantic understanding or identity inference       |
+| Create                | Evidence-ranked recipes, portrait/scene cues, source-safe highlights, protected cleanup, bounded stabilization, whole-frame default  | No identity inference, arbitrary-camera guarantee, super-resolution or generative video     |
+| Soundtrack            | Twenty reproducibly synthesized ISC beds, hash/rights verification, recent-choice avoidance, previews, custom audio, silent fallback | Region-inspired instrumentals, not commercial-song covers or generative-model output        |
+| Original audio        | Bounded segment decoding and Web Audio scheduling, independently tested with music muted                                             | Fixed music reduction under source audio, not voice-aware ducking                           |
+| Song suggestions      | Direct Indian/Bollywood/regional catalog, full-list search, language filters, official links and a retained platform-only selection  | No commercial recordings, live chart feed or platform-account licence verification          |
+| Result                | Large preview, Download/Share/Regenerate/Create Another, caption copy, optional extras and explicit Save Project                     | Reload/closing the tab discards unsaved results                                             |
+| Regenerate            | Alternate direction/music/order/highlights; retained versions and edited captions; cancellation/error recovery                       | At most four versions; new generation blocked at the retained-output threshold              |
+| Validate              | Mandatory file/frame/timing failures block delivery; encoded audio and source/output motion checks; bounded correction               | Sampling and model confidence are not exhaustive perceptual or facial QA                    |
+| Store/share           | IndexedDB drafts, guarded expiry/deletion, browser/native save/share, native retry                                                   | No automatic posting, cloud backup, accounts or cross-device sync                           |
+| Ship                  | Updated PWA/offline/native web assets, tests and source packaging                                                                    | Native physical devices, signed store builds and commercial legal review remain unqualified |
 
 The December 30 regression checks include failed-QA blocking, effective correction,
 cancel/navigation races, previews, edit/caption preservation, music tampering and
@@ -64,24 +122,24 @@ part of this update. Deployment success must be checked against its workflow run
 
 ## Autonomous creation
 
-| Area                 | Behavior                                                                                                                                                                                                                                                                                                                                                   |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Workflow             | Upload → Understanding your moments → Finding the perfect soundtrack → Enhancing your visuals → Creating your Reel → Final quality check → Download or share. Three visible steps, no mandatory settings beyond the rights confirmation.                                                                                                                   |
-| Media understanding  | Per file: scene group, mood, pace, light, warmth, vividness, sharpness, movement, possible scene changes, activity start, 8×8 luminance signature and a contrast-weighted focus point. No identity, relationship or sensitive-attribute inference.                                                                                                         |
-| Curation             | Near-duplicate photos (signature distance) keep the sharper copy; almost black/blown-out or far-softer photos are set aside when more than two files exist. At least one file is always kept and every removal is explained.                                                                                                                               |
-| Creative Director    | Sixteen complete recipes (cinematic, golden hour, travel vlog, romantic, emotional, family memories, friendship, adventure, festival, luxury, vintage, documentary, peaceful, energetic, minimal, trending pace). Deterministic scoring from evidence; explicit occasions dominate; opt-in preference bias is bounded. Reasons are shown.                  |
-| Story order          | Scenery → activity → detail → warm/low-light close, or original upload order for documentary and family styles. File modification timestamps are not treated as capture chronology.                                                                                                                                                                        |
-| Length and format    | Per-style pacing within conservative app profiles and actual source bounds; optional 9:16, 16:9, 1:1 or 4:5. Default 1080p/30 FPS. Official YouTube and Instagram guidance is distinguished from unverified account-specific limits.                                                                                                                       |
-| Video segments       | A per-style segment (2.6–6 s) is cut around the detected activity start; slow motion (0.5×) is used for cinematic/romantic/emotional styles when footage and movement allow. Video clips keep motion effects off.                                                                                                                                          |
-| Enhancement          | Bounded exposure/contrast/saturation corrections. Whole-frame default preserves the complete image over a softened copy; optional fill-frame crops use a detail-weighted centre, not a face detector.                                                                                                                                                      |
-| Music                | Style moods/pace select one of the five bundled instrumentals (variants avoid repeats). The loudest section long enough for the reel is chosen, starting on an estimated beat; level is normalised toward −17 dBFS RMS and halved under original video sound. Your own audio file can replace the bed. Commercial songs are links only.                    |
-| Beat synchronisation | web-audio-beat-detector estimate; cuts are snapped to beats when a usable estimate exists, otherwise edit timing is kept and the report says so.                                                                                                                                                                                                           |
-| Captions             | Style/scene/occasion-based caption, short quote, title, description, story line, up to 12 hashtags and short alternatives in Hindi, Telugu, Tamil, Kannada, Malayalam, Punjabi, Bengali and Marathi. Nothing is burned into the video.                                                                                                                     |
-| Variants             | VibeSync Pick plus Cinematic, Trending pace, Emotional, Minimal and Energetic with different pacing, transitions, grade, length and music; covers are rendered from the real timelines and each version renders on request.                                                                                                                                |
-| Quality review       | Twelve checks/advisories: file duration/dimensions/packets/decodability, sampled dark frames, live outgoing-mix levels, estimated beats, source bounds, whole-frame behavior and music rights records. Not every check measures encoded bytes; warnings remain visible. Required failures block delivery; clipping/dark frames get one bounded correction. |
-| Delivery             | Download, cover JPEG, Web Share or the native bridge, destination guidance, editable caption. Nothing posts automatically.                                                                                                                                                                                                                                 |
-| Learning             | Opt-in, device-local counts of accepted/skipped styles, instrumentals, lengths, destinations and languages; forgettable; never media.                                                                                                                                                                                                                      |
-| Fine-tuning          | The same project opens in the studio (VibeSync Director mode); regenerate with another style, music, length, destination or occasion.                                                                                                                                                                                                                      |
+| Area                 | Behavior                                                                                                                                                                                                                                                                                                                                  |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Workflow             | One disclosed upload → six operation-backed processing stages → download/share; no post-upload interaction required                                                                                                                                                                                                                       |
+| Media understanding  | Per file: scene group, mood, pace, light, warmth, vividness, sharpness, movement, possible scene changes, activity start, 8×8 luminance signature and a contrast-weighted focus point. No identity, relationship or sensitive-attribute inference.                                                                                        |
+| Curation             | Near-duplicate photos (signature distance) keep the sharper copy; almost black/blown-out or far-softer photos are set aside when more than two files exist. At least one file is always kept and every removal is explained.                                                                                                              |
+| Creative Director    | Sixteen complete recipes (cinematic, golden hour, travel vlog, romantic, emotional, family memories, friendship, adventure, festival, luxury, vintage, documentary, peaceful, energetic, minimal, trending pace). Deterministic scoring from evidence; explicit occasions dominate; opt-in preference bias is bounded. Reasons are shown. |
+| Story order          | Scenery → activity → detail → warm/low-light close, or original upload order for documentary and family styles. File modification timestamps are not treated as capture chronology.                                                                                                                                                       |
+| Length and format    | Per-style pacing within conservative app profiles and actual source bounds; optional 9:16, 16:9, 1:1 or 4:5. Default 1080p/30 FPS. Official YouTube and Instagram guidance is distinguished from unverified account-specific limits.                                                                                                      |
+| Video segments       | A per-style segment (2.6–6 s) is cut around the detected activity start; slow motion (0.5×) is used for cinematic/romantic/emotional styles when footage and movement allow. Video clips keep motion effects off.                                                                                                                         |
+| Enhancement          | Bounded grading, protected face regions, low-light photo cleanup, restrained sharpening, whole-frame two-layer motion; coherent global translation stabilization for selected source segments up to eight seconds                                                                                                                         |
+| Music                | Twenty original instrumentals scored by style/mood/tempo and optional language; fresh relevant choices preferred, verified rights, energetic beat-aligned segment, normalized level, limiter and source-audio rumble filtering; commercial songs remain links                                                                             |
+| Beat synchronisation | web-audio-beat-detector estimate; cuts are snapped to beats when a usable estimate exists, otherwise edit timing is kept and the report says so.                                                                                                                                                                                          |
+| Captions             | Style/scene/occasion-based caption, short quote, title, description, story line, up to 12 hashtags and short alternatives in Hindi, Telugu, Tamil, Kannada, Malayalam, Punjabi, Bengali and Marathi. Nothing is burned into the video.                                                                                                    |
+| Variants             | Regenerate chooses another suitable direction, track and sequence. Existing outputs remain switchable without rendering; explicit choices remain available in the collapsed controls                                                                                                                                                      |
+| Quality review       | Twelve checks/advisories plus container timing and source/output motion checks. Encoded levels are measured when supported, otherwise the pre-encoder fallback is labeled. Required failures block delivery; correction is bounded to one retry                                                                                           |
+| Delivery             | Download, cover JPEG, Web Share or the native bridge, destination guidance, editable caption. Nothing posts automatically.                                                                                                                                                                                                                |
+| Learning             | Opt-in, device-local counts of accepted/skipped styles, instrumentals, lengths, destinations and languages; forgettable; never media.                                                                                                                                                                                                     |
+| Fine-tuning          | The same project opens in the studio (VibeSync Director mode); regenerate with another style, music, length, destination or occasion.                                                                                                                                                                                                     |
 
 ## Manual studio (retained)
 
@@ -95,7 +153,7 @@ part of this update. Deployment success must be checked against its workflow run
 | Timeline          | Photo/video thumbnails, audio waveform, caption track, seeking, touch drag sorting and keyboard move buttons, split, duplicate, delete, and 40-step undo/redo.                                                                                                                                             |
 | Clip editing      | Trim, 0.5-4x video speed, crop positioning, zoom, 90-degree rotation, brightness, contrast, saturation, and caption text/colour/position.                                                                                                                                                                  |
 | Animation         | Zoom in/out, pan, cut, crossfade, slide, zoom dissolve, configurable transition duration, and opening/closing fade. Reduced-motion defaults are respected.                                                                                                                                                 |
-| Music             | Five bundled instrumentals or supported MP3/WAV/AAC/M4A and other browser-decodable audio, start/end selection, looping, independent music/original-video volume, and fades. Replacing music keeps clip edits.                                                                                             |
+| Music             | Twenty original instrumentals or supported local audio, segment selection, looping, independent volumes and fades. Existing track IDs and saved projects are preserved                                                                                                                                     |
 | Beat alignment    | Local BPM/offset estimation using web-audio-beat-detector; boundaries snap to nearby estimated beats when source limits allow. No fabricated tempo on silent or unanalyzable audio.                                                                                                                        |
 | Preview           | Play, pause/resume, restart, seek, scene selection, original/edited comparison, full screen where supported, and safe-area guides. Same renderer as export.                                                                                                                                                |
 | Bounded assistant | Actual undoable duration, cinematic/memories/beat, aspect-ratio, quoted-caption, music-volume, and original-audio commands. Unsupported instructions report no action. Not an LLM.                                                                                                                         |
@@ -105,7 +163,7 @@ part of this update. Deployment success must be checked against its workflow run
 | Sharing           | Native bridge or Web Share; download fallback; destination guidance and editable post captions. Nothing posts automatically.                                                                                                                                                                               |
 | Offline           | PWA cache and repeat-navigation repair preserved. Single-file offline HTML includes the new studio, model, libraries, fonts, music, and samples.                                                                                                                                                           |
 
-## Verified During Development
+## Earlier Capability Checks
 
 - Creative Director unit tests: platform-legal plans from mixed media, occasion
   precedence, short-footage safety, duplicate/dark curation, six distinct
@@ -164,33 +222,38 @@ unavailable native builds or physical-device tests passed.
 
 ## Dependencies, Licensing and Operating Cost
 
-- Runtime dependencies are unchanged: ONNX Runtime Web with MobileNetV2-7, idb,
+- Runtime dependencies include ONNX Runtime Web with MobileNetV2-7, idb,
   mediabunny, sortablejs, web-audio-beat-detector, Lucide and two fonts, all
-  bundled and inventoried in `compliance/components.json`. The Creative Director
-  and autonomous pipeline add no dependency, model download or network call.
+  bundled and inventoried in `compliance/components.json`. OpenCV 5.0.0-release.1
+  and the small MIT YuNet 2026may model add local enhancement. Browser runtime
+  loading is lazy; the PWA and standalone bundle include these assets for offline use.
 - Operating cost is the user's device; analysis time varies with files and hardware.
   Rendering is real time, and the exported file stays in memory until released.
   There is no server, inference bill, storage bill or API key.
 - The five old, unverified instrumentals were replaced with new synthesized
   recordings and a source/hash/permission manifest. The current dependency audit
   reports zero advisories, and the compliance gate is REVIEW_REQUIRED rather
-  than BLOCKED: 124 approved declarations, 43 review-required entries, zero
+  than BLOCKED: 125 approved declarations, 44 review-required entries, zero
   restricted/incompatible entries at the recorded check. This is not final legal
   clearance. See [MUSIC_LICENSING.md](MUSIC_LICENSING.md).
 
 ## Deferred, Not Simulated
 
-- Video stabilisation, noise reduction, resolution upscaling, background
-  enhancement, parallax/depth effects and generative frames are not implemented;
-  Canvas 2D offers colour, framing, speed and transitions only.
+- Stabilization is translation-only, confidence-gated and limited to selected
+  segments up to eight seconds. Rotation/rolling-shutter correction, severe shake,
+  resolution upscaling, true 3D depth, generative background replacement and
+  generated frames are not implemented. Two-layer parallax is not depth estimation.
+- Photo cleanup and source-audio rumble filtering are bounded deterministic
+  operations, not general restoration or speech denoising.
 - Speech detection is not implemented; music is reduced by a fixed factor when
   original video sound is kept.
 - Live destination specifications: the table is reviewed by hand and dated.
 - Trending data: the Trending pace variant is a format, not a feed.
 - Caption generation is template-based from detected scenes; multilingual
   alternatives are a short verified vocabulary, not translation.
-- Model-based face detection is not used. Whole-frame mode keeps the complete
-  image visible with no facial retouching. Fill-frame crops need manual review.
+- YuNet estimates probable face regions but can miss subjects and has not been
+  certified across all demographics/conditions. Whole-frame mode does not depend
+  on its success. Fill-frame crops still need review; no facial reshaping is used.
 
 Phase 2 includes the full editable template catalog with animated previews,
 voice-over recording, subtitles/transcription, speech-aware music ducking,
@@ -201,7 +264,7 @@ collaboration/cross-device sync, authorized commercial music feeds, verified
 trending data, generative music/video services, official direct/scheduled social
 publishing, monitoring, and store release readiness.
 
-Other unimplemented roadmap items include parallax/background removal, GIF
+Other unimplemented roadmap items include semantic background removal, GIF
 export, automatic WhatsApp splitting based on changing platform rules,
 voice-over/STT, brand assets, and semantically selected highlights from long
 videos (segments are chosen from frame-variation activity, not content

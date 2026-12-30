@@ -24,7 +24,7 @@ and production nginx container serve static files using GET and HEAD.
 | `rank(mood, language, genre, savedIds, pace, query?)` | Deterministic ranking of the bundled catalog. Scores are heuristics, not probabilities or rights checks.                                                                                                                     |
 | `searchTracks(query)`                                 | Search actual title, artist, album, language, genre, and editorial tags.                                                                                                                                                     |
 | `browseTracks({ collection, language, query })`       | Browse the complete local catalog without a media/mood prerequisite. Collections: Indian, Bollywood, Regional, All songs.                                                                                                    |
-| `background(item)`                                    | Select one of the five bundled instrumentals, respecting explicit track and pace overrides.                                                                                                                                  |
+| `background(item)`                                    | Select one of twenty verified original instrumentals, respecting explicit track and pace overrides.                                                                                                                          |
 | `VibeReel.create(media, seconds)`                     | Create a timeline from 1-12 source items. Video items require a finite duration.                                                                                                                                             |
 | `VibeReel.fit(project, seconds)`                      | Distribute 0.25-180 seconds across available footage; reject impossible lengths without mutating the project. Each clip needs at least 0.25 seconds.                                                                         |
 | `VibeReel.move/split/duplicate/remove`                | Edit clip order and boundaries. At most 60 timeline clips.                                                                                                                                                                   |
@@ -49,6 +49,35 @@ accepts `silent`, `ratio`, `framing`, `captionDraft` and `platformSong` options.
 Music-only regeneration reuses the current timeline and trims rather than
 replanning its visual edit.
 
+The normal home upload acknowledges the adjacent media-rights notice on file
+selection/drop and immediately starts creation. `setRights` remains an internal
+guard for compatibility/manual entry points; it is not an authorization service.
+`VibeAuto.session` additionally returns `versionId` and bounded version descriptors
+(`id`, `style`, `bed`, `bytes`). Completed URLs survive regeneration; cancellation
+restores the previously selected version. No database schema change is required.
+
+`VibeEnhance.ready()` lazily starts a dedicated worker and checks the pinned
+YuNet model digest. Its engine exposes `detect(ImageData)`, `correct(ImageData,
+options)` and `motion(previous, current)` as asynchronous operations; `smoothPath(samples)` and
+`offset(samples, sourceTime)` provide bounded translation correction. A failed
+optional model/runtime keeps whole-frame creation available without claiming a
+detection succeeded. `analyze` adds normalized `faces` and `subjectDetection`,
+not identity embeddings. Region data is retained only with explicitly saved media.
+
+In the development/nginx server configuration, the main-page CSP remains unchanged.
+Only the worker response permits the dynamic
+bindings required by the pinned OpenCV build; its `connect-src 'none'` policy
+denies network access. Initialization accepts only the pinned model and operations
+accept bounded typed pixel arrays, not scripts or URLs. The standalone offline
+file embeds the same worker/runtime without remote requests.
+GitHub Pages does not supply these custom server headers; the interface restrictions
+and model integrity checks still apply there.
+
+`VibeDirector.plan` also accepts `excludeStyles`, `variation` and `language`.
+Music scoring excludes recent compatible beds before falling back to repeats.
+The UI starts with no manual style/music/duration override. A browser-language
+hint is not a location lookup and is not stored as a learned preference without consent.
+
 `VibeStudio.verifyMusic(index, bytes)` validates a bundled file's SHA-256 digest
 and synchronization/distribution permissions against `music/rights.json`.
 `Renderer.prepare(project)` decodes selected original-video audio with
@@ -58,6 +87,17 @@ video-element autoplay from the renderer. Unsupported codecs/decoders are report
 as errors, not successful blank or silent output.
 `Renderer.export` requires the loaded audio source to match the requested source;
 the automatic flow will not expose failed quality checks as downloadable files.
+
+`Renderer.prepareVisuals(project)` prepares optional automatic-mode corrections:
+photo cleanup uses at most two 1536-pixel working canvases; global-motion sampling
+uses 192-pixel video frames at up to eight samples/second, capped at 64 samples and
+eight-second source segments. Inconsistent motion leaves the clip unchanged.
+Automatic audio uses a limiter and a 55 Hz high-pass filter for source sound.
+`metadata.sync` contains measured audio/video start/end drift; drift above 250 ms
+rejects an export. `RENDER_TIMING` permits one automatic retry at 720p.
+`VibeAuto.measureAudio` streams decoded output audio; `sampleMotion` compares
+source-video motion with the encoded file. An unavailable decoder is not reported
+as a completed measurement.
 
 ## Project Schema
 
@@ -117,6 +157,9 @@ Additional optional fields are `framing` (`contain` or `cover`), per-clip `fit`,
 `postCaption` and `platformSong` (catalog ID, metadata only). `audio.silent` produces
 a silent soundtrack. The minimum timeline and clip duration is 0.25 seconds.
 Older projects without `fit` keep their original fill-frame rendering behavior.
+New optional clip fields are `cleanup`, `stabilize`, `stabilization` (normalized
+source-time translation samples), `stabilizationStatus` and `parallax` (two-layer
+photo motion, not a depth map). Existing version-2 projects remain readable.
 
 ## Local Preferences
 

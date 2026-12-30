@@ -118,6 +118,33 @@ components.push({
   licenseFiles: ["public/catalog.js"],
   provenance: "titles/artists/albums transcribed into local editorial metadata",
 });
+let visionVerified = false;
+try {
+  visionVerified =
+    createHash("sha256")
+      .update(readFileSync(join(root, "public/face-detection.onnx")))
+      .digest("hex") ===
+      "ebafce4e3c118d6554634be5c27ab333b4c047a9a8c3faf1d7cf93101c22f0f0" &&
+    readFileSync(join(root, "notices/yunet"), "utf8").includes("MIT License") &&
+    readFileSync(join(root, "public/opencv.js")).equals(
+      readFileSync(
+        join(root, "node_modules/@techstark/opencv-js/dist/opencv.js"),
+      ),
+    );
+} catch {}
+components.push({
+  name: "YuNet face-region detector",
+  version: "2026may",
+  type: "AI model",
+  license: visionVerified ? "MIT" : "Unverified provenance",
+  status: visionVerified ? "Review Required" : "Restricted",
+  commercialUse:
+    "MIT permits redistribution and commercial use. Model limitations, training-data provenance and commercial deployment still require human review. No identification or relationship inference.",
+  direct: true,
+  licenseFiles: ["notices/yunet", "notices/studio-dependencies"],
+  provenance:
+    "opencv/opencv_zoo revision eb9f4f2d4b79b58e5513b5d25d5f0243a8357bf4; face_detection_yunet_2026may.onnx; SHA-256 ebafce4e3c118d6554634be5c27ab333b4c047a9a8c3faf1d7cf93101c22f0f0; pinned OpenCV runtime byte match",
+});
 let musicVerified = false;
 try {
   const rights = JSON.parse(
@@ -125,7 +152,7 @@ try {
   );
   musicVerified =
     rights.schemaVersion === 1 &&
-    rights.tracks.length === 5 &&
+    rights.tracks.length === 20 &&
     rights.sourceSha256 ===
       createHash("sha256")
         .update(readFileSync(join(root, "scripts/build-music.mjs")))
@@ -147,7 +174,7 @@ try {
 } catch {}
 components.push({
   name: "Bundled instrumental tracks",
-  version: "5 tracks",
+  version: "20 original tracks",
   type: "audio",
   license: musicVerified ? "ISC" : "Unverified provenance",
   status: musicVerified ? "Approved" : "Restricted",
