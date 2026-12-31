@@ -7,6 +7,56 @@ or store release is complete. The web release is hosted on
 main-branch Deploy Website workflow. Native-build limitations
 and deferred capabilities are tracked separately below.
 
+## Cinematic Homepage
+
+The December 31 redesign keeps one upload action and the existing creation
+pipeline. It adds twelve locally bundled photographic scenes across seven
+coordinated palettes, slow background crossfades, layered portrait previews,
+a transparent header, updated PWA mark, an optional real-audio waveform and a
+real **Try a Demo** handoff. Sound is off by default. Motion can be paused;
+reduced-motion/data-saving/low-memory modes remain static and hidden pages stop
+optional playback. No particles, flashing effects or artificial processing bars
+are used. This is a deterministic, preference-aware presentation engine, not
+emotion inference about a visitor or generative video.
+
+Source/license URLs and SHA-256 records cover the twelve scenes and their
+VibeSync-rendered preview files. The full optional visual set is about 10.8 MB;
+the PWA precaches the opening scene and caches subsequent assets on demand.
+The standalone offline build embeds all scenes. Credits remain available from
+the compact menu. No image-provider calls occur while using the app.
+
+Focused Chromium/WebKit checks cover all scene previews, real muted demo
+creation, explicit sound, reduced motion, five viewport sizes, keyboard-accessible
+controls, credits and optional-media failures. The static server now supplies
+single byte ranges for Safari video playback, with existing path protections.
+The complete `npm run verify` and full WebKit studio suite pass for this candidate,
+including 30 unit tests, all twelve preview videos, real muted demo creation,
+five accessible viewport sizes, hidden-tab cleanup, failed-media fallbacks,
+framing/music workflows, 4K export, native bridge simulations and standalone
+offline creation. Desktop and phone screenshots are retained under
+`docs/screenshots`. Publication is checked against the exact commit's existing
+Pages and Regression Tests workflows, not inferred from a successful push.
+
+## Framing And Song Actions
+
+December 31 local follow-up: the result player matches its encoded aspect ratio
+and restores the cover after playback. New automatic edits use subject-aware
+fill-frame crops, retaining the full image if detected faces cannot fit the crop.
+Existing exports and explicitly whole-image projects are not silently rewritten.
+
+Selecting a catalog song now exposes **Prepare for platform song**, **Use licensed
+recording** and **Copy song name**. Preparation renders a silent version and keeps
+the original; the selected commercial song is added in the destination's licensed
+library. A licensed local recording can instead be embedded. Selection before
+upload, picker cancellation, version retention and mobile layout are covered by
+focused Chromium/WebKit tests. No commercial-audio download or platform posting
+integration is claimed. The complete `npm run verify` and full WebKit studio
+suite pass for this follow-up: 29 unit tests, actual filled portrait output,
+crop-aware stabilization, video-aspect geometry, poster restoration, silent and
+licensed-audio versions, cancellation, accessibility, offline creation and native
+bridge simulations. These fixes are retained in the cinematic-home release
+candidate; publication is verified through the exact revision's deployment run.
+
 ## One Upload Release
 
 The primary experience is now **Upload Media → Automatic Processing → Download
@@ -35,7 +85,7 @@ Indian/international songs remain searchable metadata and official service links
 they are never silently embedded. Existing saved projects, manual studio, native
 bridge and offline formats remain supported.
 
-### Current Verification
+### December 30 Verification
 
 The final complete `npm run verify` and full WebKit studio suite pass, including
 28 unit tests, Chromium web/studio, Android/iOS bridge simulations and standalone
@@ -111,18 +161,18 @@ were introduced. This remains a beta requiring the legal/device review below.
 
 ## Current Feature Map
 
-| Workflow              | Implemented                                                                                                                          | Boundary                                                                                    |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| Upload and understand | Mixed uploads; local scene/light/detail/movement analysis; curation                                                                  | Sampled MobileNet groups, not exhaustive semantic understanding or identity inference       |
-| Create                | Evidence-ranked recipes, portrait/scene cues, source-safe highlights, protected cleanup, bounded stabilization, whole-frame default  | No identity inference, arbitrary-camera guarantee, super-resolution or generative video     |
-| Soundtrack            | Twenty reproducibly synthesized ISC beds, hash/rights verification, recent-choice avoidance, previews, custom audio, silent fallback | Region-inspired instrumentals, not commercial-song covers or generative-model output        |
-| Original audio        | Bounded segment decoding and Web Audio scheduling, independently tested with music muted                                             | Fixed music reduction under source audio, not voice-aware ducking                           |
-| Song suggestions      | Direct Indian/Bollywood/regional catalog, full-list search, language filters, official links and a retained platform-only selection  | No commercial recordings, live chart feed or platform-account licence verification          |
-| Result                | Large preview, Download/Share/Regenerate/Create Another, caption copy, optional extras and explicit Save Project                     | Reload/closing the tab discards unsaved results                                             |
-| Regenerate            | Alternate direction/music/order/highlights; retained versions and edited captions; cancellation/error recovery                       | At most four versions; new generation blocked at the retained-output threshold              |
-| Validate              | Mandatory file/frame/timing failures block delivery; encoded audio and source/output motion checks; bounded correction               | Sampling and model confidence are not exhaustive perceptual or facial QA                    |
-| Store/share           | IndexedDB drafts, guarded expiry/deletion, browser/native save/share, native retry                                                   | No automatic posting, cloud backup, accounts or cross-device sync                           |
-| Ship                  | Updated PWA/offline/native web assets, tests and source packaging                                                                    | Native physical devices, signed store builds and commercial legal review remain unqualified |
+| Workflow              | Implemented                                                                                                                                                | Boundary                                                                                    |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Upload and understand | Mixed uploads; local scene/light/detail/movement analysis; curation                                                                                        | Sampled MobileNet groups, not exhaustive semantic understanding or identity inference       |
+| Create                | Evidence-ranked recipes, portrait/scene cues, source-safe highlights, protected cleanup, bounded stabilization, fill-frame crops with whole-image fallback | No identity inference, arbitrary-camera guarantee, super-resolution or generative video     |
+| Soundtrack            | Twenty reproducibly synthesized ISC beds, hash/rights verification, recent-choice avoidance, previews, custom audio, silent fallback                       | Region-inspired instrumentals, not commercial-song covers or generative-model output        |
+| Original audio        | Bounded segment decoding and Web Audio scheduling, independently tested with music muted                                                                   | Fixed music reduction under source audio, not voice-aware ducking                           |
+| Song suggestions      | Direct Indian/Bollywood/regional catalog, full-list search, language filters, official links and a retained platform-only selection                        | No commercial recordings, live chart feed or platform-account licence verification          |
+| Result                | Large preview, Download/Share/Regenerate/Create Another, caption copy, optional extras and explicit Save Project                                           | Reload/closing the tab discards unsaved results                                             |
+| Regenerate            | Alternate direction/music/order/highlights; retained versions and edited captions; cancellation/error recovery                                             | At most four versions; new generation blocked at the retained-output threshold              |
+| Validate              | Mandatory file/frame/timing failures block delivery; encoded audio and source/output motion checks; bounded correction                                     | Sampling and model confidence are not exhaustive perceptual or facial QA                    |
+| Store/share           | IndexedDB drafts, guarded expiry/deletion, browser/native save/share, native retry                                                                         | No automatic posting, cloud backup, accounts or cross-device sync                           |
+| Ship                  | Updated PWA/offline/native web assets, tests and source packaging                                                                                          | Native physical devices, signed store builds and commercial legal review remain unqualified |
 
 The December 30 regression checks include failed-QA blocking, effective correction,
 cancel/navigation races, previews, edit/caption preservation, music tampering and

@@ -1,0 +1,93 @@
+{
+  "license": "Unsplash License",
+  "licenseUrl": "https://unsplash.com/license",
+  "verifiedOn": "2026-12-31",
+  "usage": "Local application scenery and edited demonstration videos. No endorsement is implied. Not a stock-photo redistribution service.",
+  "photos": [
+    {
+      "id": "romantic",
+      "photo": "1511285560929-80b456fea0bc",
+      "subject": "A couple celebrating their wedding",
+      "style": "romantic",
+      "bed": 1,
+      "portraitCrop": 0.7
+    },
+    {
+      "id": "adventure",
+      "photo": "1551632811-561732d1e306",
+      "subject": "Friends on a mountain trail",
+      "style": "adventure",
+      "bed": 14
+    },
+    {
+      "id": "energetic",
+      "photo": "1470229722913-7c0e2dbbafd3",
+      "subject": "Concert lights and music",
+      "style": "energetic",
+      "bed": 11
+    },
+    {
+      "id": "cinematic",
+      "photo": "1519501025264-65ba15a82390",
+      "subject": "City lights after dark",
+      "style": "cinematic",
+      "bed": 17
+    },
+    {
+      "id": "emotional",
+      "photo": "1511895426328-dc8714191300",
+      "subject": "Family memories outdoors",
+      "style": "emotional",
+      "bed": 18
+    },
+    {
+      "id": "celebration",
+      "photo": "1522673607200-164d1b6ce486",
+      "subject": "An outdoor wedding celebration setting",
+      "style": "festival",
+      "bed": 19
+    },
+    {
+      "id": "dreamy",
+      "photo": "1516589178581-6cd7833ae3b2",
+      "subject": "A heart framed against the sunset",
+      "style": "golden-hour",
+      "bed": 8
+    },
+    {
+      "id": "journey",
+      "photo": "1492144534655-ae79c964c9d7",
+      "subject": "A cinematic vehicle detail",
+      "style": "cinematic",
+      "bed": 17
+    },
+    {
+      "id": "ride",
+      "photo": "1558981806-ec527fa84c39",
+      "subject": "A motorcycle journey",
+      "style": "adventure",
+      "bed": 2
+    },
+    {
+      "id": "waterfall",
+      "photo": "1432405972618-c60b0225b8f9",
+      "subject": "A waterfall landscape",
+      "style": "peaceful",
+      "bed": 15
+    },
+    {
+      "id": "portrait",
+      "photo": "1524504388940-b1c1722653e1",
+      "subject": "A portrait with soft lighting",
+      "style": "golden-hour",
+      "bed": 16
+    },
+    {
+      "id": "friends",
+      "photo": "1529156069898-49953e39b3ac",
+      "subject": "A group sharing a moment outdoors",
+      "style": "friendship",
+      "bed": 9
+    }
+  ]
+}

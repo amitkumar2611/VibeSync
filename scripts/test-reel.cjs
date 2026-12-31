@@ -262,6 +262,31 @@ test("development server accepts canonical roots while blocking outside and priv
     const home = await fetch(base + "/");
     assert.equal(home.status, 200);
     assert.equal(await home.text(), "VibeSync test");
+    const prefix = await fetch(base + "/", { headers: { Range: "bytes=0-1" } });
+    assert.equal(prefix.status, 206);
+    assert.equal(prefix.headers.get("content-range"), "bytes 0-1/13");
+    assert.equal(await prefix.text(), "Vi");
+    const suffix = await fetch(base + "/", { headers: { Range: "bytes=-4" } });
+    assert.equal(suffix.status, 206);
+    assert.equal(await suffix.text(), "test");
+    const head = await fetch(base + "/", {
+      method: "HEAD",
+      headers: { Range: "bytes=9-" },
+    });
+    assert.equal(head.status, 206);
+    assert.equal(head.headers.get("content-length"), "4");
+    assert.equal(await head.text(), "");
+    for (const value of [
+      "bytes=99-",
+      "bytes=3-1",
+      "bytes=-0",
+      "bytes=0-1,3-4",
+      "bytes=99999999999999999999-",
+    ])
+      assert.equal(
+        (await fetch(base + "/", { headers: { Range: value } })).status,
+        416,
+      );
     assert.equal((await fetch(base + "/.env")).status, 403);
     assert.equal((await fetch(base + "/outside.txt")).status, 404);
     assert.equal((await fetch(base + "/", { method: "POST" })).status, 405);

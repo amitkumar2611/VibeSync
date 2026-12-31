@@ -100,6 +100,7 @@ function archive(name, files) {
 
 const directories = [
   "public",
+  "docs",
   "mobile",
   "android",
   "ios",

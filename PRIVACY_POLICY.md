@@ -47,6 +47,14 @@ cross-session learning remains separately opt-in in Menu > Preferences.
 
 ## Sharing and third-party links
 
+Homepage photos and small demo videos are bundled application assets, not
+visitor media. The automatic theme rotation does not infer a visitor's emotions
+or identity. Existing consented style preferences may choose an initial theme;
+no new tracking record is created. Sound is muted until explicitly enabled and
+stops when hidden or navigating away. Audio visualization uses playback samples,
+not the microphone. Asset/credit records are local; only an explicitly opened
+source/license link visits the photo provider.
+
 The app opens official search URLs for song discovery and invokes the native or
 browser share sheet only after a user action. It does not publish automatically.
 Following a third-party link is subject to that service's own privacy policy.

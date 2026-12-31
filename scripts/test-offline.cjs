@@ -24,11 +24,23 @@ const { chromium } = require("playwright");
     });
     page.setDefaultTimeout(60000);
     await page.goto("file://" + file);
+    await page.waitForFunction(() => VibeHome.state && !VibeHome.state.loading);
+    assert.equal(await page.evaluate(() => VibeHome.state.sound), false);
+    assert.equal(
+      await page
+        .locator("#homeOriginal")
+        .evaluate((image) => image.complete && image.naturalWidth > 0),
+      true,
+    );
     const menu = async (name) => {
       if (!(await page.locator("#appMenu").evaluate((element) => element.open)))
         await page.click("#appMenu > summary");
       await page.getByRole("button", { name, exact: true }).click();
     };
+    await menu("Visual credits");
+    await page.waitForSelector("#homeCreditsBody li");
+    assert.equal(await page.locator("#homeCreditsBody li").count(), 12);
+    await page.click("#homeCreditsClose");
     assert.equal(await page.locator("#app input, #app select").count(), 0);
     await page.click("#uploadMedia");
     await page.setInputFiles("#files", path.resolve("public/Peaks.jpg"));

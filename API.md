@@ -6,6 +6,21 @@ and production nginx container serve static files using GET and HEAD.
 
 ## Browser Modules
 
+`VibeHome.start()`/`stop()` own the homepage's timers, image transitions, video
+decoder, Web Audio nodes and visibility listeners. `advance()` chooses the next
+curated scene only while visible and motion is permitted. `state` exposes bounded
+theme/loading/pause/sound diagnostics; it is not a remote API or user profile.
+`demo()` hands the current licensed scene to the existing creation pipeline;
+`credits()` displays local provenance records. Scene choice never analyzes a
+visitor's identity or emotional state. Previously consented style preferences may
+choose an initial theme; the homepage creates no new tracking record.
+
+`demo` and `demoSound` are optional `VibeAuto.start` flags. They control the result
+label and playback monitoring, not export audio bytes. Demo playback is muted by
+default. Motion/data-saving settings suppress the automatic MP4 preview; explicit
+sound remains a user action. Only one preview, one audio source and two backdrop
+image layers are active at a time.
+
 | Interface                                             | Responsibility                                                                                                                                                                                                               |
 | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `analyze(element, signal?)`                           | Sample a decoded image/video; return scene, mood, pace, lighting/colour evidence, numeric `metrics` (light, warmth, vividness, sharpness, motion), an 8×8 luminance `signature`, a `focus` point and possible scene changes. |
@@ -48,6 +63,16 @@ integration, not a security boundary or immutable public API. `VibeAuto.start`
 accepts `silent`, `ratio`, `framing`, `captionDraft` and `platformSong` options.
 Music-only regeneration reuses the current timeline and trims rather than
 replanning its visual edit.
+
+Automatic UI creation now defaults to `framing: "cover"`; explicit `contain`
+remains supported. Source dimensions and probable-face bounds guide the crop,
+with a whole-image per-clip fallback when detected faces cannot all fit. The
+lower-level `VibeDirector.plan` default is unchanged for existing callers.
+`VibeAuto.preparePlatformSong(id)` prepares a silent version of a completed Reel
+or returns false when media must be uploaded first. `useLicensedSong(id)` opens
+the existing local audio picker from the user's action. Neither method fetches
+commercial audio. `session.platformSong` identifies the selected catalog entry;
+its metadata never substitutes for audio bytes or proof of rights.
 
 The normal home upload acknowledges the adjacent media-rights notice on file
 selection/drop and immediately starts creation. `setRights` remains an internal

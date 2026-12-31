@@ -26,6 +26,10 @@ required before commercial launch.
   identification service. OpenCV is pinned and its vendored bytes are verified.
 - Native social sharing is supported through platform APIs/sheets only. Direct
   publishing and scheduled posting are not implemented.
+- Twelve new homepage scenes have recorded Unsplash source/license URLs and
+  per-file hashes, including locally rendered demo clips. Integrity mismatches
+  block the gate. Identifiable-person, trademark and redistribution questions
+  remain Review Required; images are not claimed to endorse the application.
 
 ## Release gate
 
@@ -43,8 +47,8 @@ restricted/incompatible components remain unresolved, or required legal owners
 cannot provide evidence. Review-required items prevent an assertion of final
 commercial readiness but may not independently block an unsigned beta.
 
-The December 30 local gate returned REVIEW_REQUIRED with zero npm advisories,
-zero restricted/incompatible components, 125 approved declarations and 44 entries
+The December 31 local gate returned REVIEW_REQUIRED with zero npm advisories,
+zero restricted/incompatible components, 125 approved declarations and 45 entries
 requiring human review. A successful gate is not permission to publish commercially.
 
 ## Required before store/commercial release

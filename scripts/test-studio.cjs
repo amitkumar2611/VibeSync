@@ -2,7 +2,6 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
-const http = require("node:http");
 const { execFileSync, spawnSync } = require("node:child_process");
 const { chromium, webkit } = require("playwright");
 const AxeBuilder = require("@axe-core/playwright").default;
@@ -21,7 +20,7 @@ execFileSync("ffmpeg", [
   "-f",
   "lavfi",
   "-i",
-  "testsrc=size=384x288:rate=24,loop=loop=-1:size=1:start=0",
+  "testsrc=size=384x288:rate=24,drawgrid=width=24:height=24:thickness=2:color=white@0.7,loop=loop=-1:size=1:start=0",
   "-f",
   "lavfi",
   "-i",
@@ -96,43 +95,7 @@ execFileSync("ffmpeg", [
   "3",
   audioFile,
 ]);
-const mime = {
-  ".html": "text/html",
-  ".js": "text/javascript",
-  ".mjs": "text/javascript",
-  ".css": "text/css",
-  ".wasm": "application/wasm",
-  ".jpg": "image/jpeg",
-  ".png": "image/png",
-  ".mp3": "audio/mpeg",
-  ".woff2": "font/woff2",
-};
-let contentSecurityPolicy;
-const server = http.createServer((request, response) => {
-  const pathname = new URL(request.url, "http://localhost").pathname;
-  response.setHeader(
-    "Content-Security-Policy",
-    contentSecurityPolicy(pathname),
-  );
-  const file = path.resolve(
-    publicRoot,
-    "." + (pathname === "/" ? "/index.html" : pathname),
-  );
-  if (
-    !file.startsWith(publicRoot + path.sep) ||
-    !fs.existsSync(file) ||
-    !fs.statSync(file).isFile()
-  ) {
-    response.writeHead(404);
-    response.end();
-    return;
-  }
-  response.setHeader(
-    "Content-Type",
-    mime[path.extname(file)] || "application/octet-stream",
-  );
-  fs.createReadStream(file).pipe(response);
-});
+let server;
 
 async function waitForCreation(page) {
   await page.waitForFunction(
@@ -161,7 +124,8 @@ async function musicOptions(page) {
 }
 
 async function main() {
-  ({ contentSecurityPolicy } = await import("./serve.mjs"));
+  const { createStaticServer } = await import("./serve.mjs");
+  server = createStaticServer(publicRoot);
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const base = `http://127.0.0.1:${server.address().port}/`;
   const safari = process.env.BROWSER === "webkit";
@@ -184,6 +148,301 @@ async function main() {
     browser.close().catch(() => {});
   }, 12 * 60000);
   try {
+    if (!process.env.STUDIO_CHECK || process.env.STUDIO_CHECK === "home") {
+      checking("cinematic home lifecycle and reduced motion");
+      for (const [reducedMotion, economy] of [
+        ["no-preference", false],
+        ["reduce", false],
+        ["no-preference", true],
+      ]) {
+        const context = await browser.newContext({
+          viewport: { width: 390, height: 844 },
+          serviceWorkers: "block",
+          reducedMotion,
+        });
+        if (economy)
+          await context.addInitScript(() =>
+            Object.defineProperty(navigator, "connection", {
+              configurable: true,
+              value: { saveData: true },
+            }),
+          );
+        const page = await context.newPage();
+        const errors = [];
+        const external = [];
+        page.on("pageerror", (error) => errors.push(error.message));
+        page.on("request", (request) => {
+          if (/^https?:/.test(request.url()) && !request.url().startsWith(base))
+            external.push(request.url());
+        });
+        await page.goto(base);
+        await page.waitForFunction(
+          () => VibeHome.state && !VibeHome.state.loading,
+        );
+        const initial = await page.evaluate(() => VibeHome.state);
+        assert(initial);
+        assert.equal(initial.reduced, reducedMotion === "reduce" || economy);
+        assert.equal(initial.sound, false);
+        assert.equal(initial.audioPlaying, false);
+        assert.equal(
+          await page.locator("#homeReel").evaluate((video) => video.muted),
+          true,
+        );
+        assert.equal(await page.locator("#uploadMedia").count(), 1);
+        assert.equal(await page.locator("#app input, #app select").count(), 0);
+        if (initial.reduced) {
+          assert.equal(await page.evaluate(() => VibeHome.advance()), false);
+          assert.equal(
+            await page.locator("#homeReel").getAttribute("src"),
+            null,
+          );
+        } else {
+          await page.waitForFunction(() => {
+            const video = document.getElementById("homeReel");
+            return video.readyState >= 2 && video.currentTime > 0;
+          });
+          await page.click("#homeSound");
+          await page.waitForFunction(
+            () => VibeHome.state.audioPlaying && VibeHome.state.level > 0,
+          );
+          await page.evaluate(() => {
+            Object.defineProperty(document, "hidden", {
+              configurable: true,
+              get: () => true,
+            });
+            document.dispatchEvent(new Event("visibilitychange"));
+          });
+          assert.equal(
+            await page.evaluate(() => VibeHome.state.audioPlaying),
+            false,
+          );
+          assert.equal(
+            await page.locator("#homeReel").evaluate((video) => video.paused),
+            true,
+          );
+          await page.evaluate(() => {
+            delete document.hidden;
+            document.dispatchEvent(new Event("visibilitychange"));
+          });
+          await page.waitForFunction(() => VibeHome.state.audioPlaying);
+          await page.click("#homeSound");
+          assert.equal(
+            await page.evaluate(() => VibeHome.state.audioPlaying),
+            false,
+          );
+          assert.equal(await page.evaluate(() => VibeHome.advance()), true);
+          await page.waitForFunction(
+            (theme) => VibeHome.state.theme !== theme,
+            initial.theme,
+          );
+          assert.notEqual(
+            await page.evaluate(() => VibeHome.state.theme),
+            initial.theme,
+          );
+          await page.click("#homeMotion");
+          assert.equal(await page.evaluate(() => VibeHome.advance()), false);
+        }
+        await clickMenu(page, "Music");
+        assert.equal(await page.evaluate(() => VibeHome.state), null);
+        assert.equal(
+          await page
+            .locator("body")
+            .evaluate((body) => body.classList.contains("cinematic-home")),
+          false,
+        );
+        await clickMenu(page, "Create");
+        assert(await page.evaluate(() => !!VibeHome.state));
+        await page.waitForFunction(
+          () => VibeHome.state && !VibeHome.state.loading,
+        );
+        if (!initial.reduced) {
+          await page.emulateMedia({ reducedMotion: "reduce" });
+          await page.waitForFunction(() => VibeHome.state.reduced);
+          assert.equal(
+            await page.locator("#homeReel").getAttribute("src"),
+            null,
+          );
+          await page.emulateMedia({ reducedMotion: "no-preference" });
+          await page.waitForFunction(
+            () => !VibeHome.state.reduced && !VibeHome.state.loading,
+          );
+        }
+        for (const viewport of [
+          { width: 320, height: 640 },
+          { width: 390, height: 844 },
+          { width: 768, height: 1024 },
+          { width: 1440, height: 900 },
+          { width: 844, height: 390 },
+        ]) {
+          await page.setViewportSize(viewport);
+          await page.evaluate(
+            () =>
+              new Promise((resolve) =>
+                requestAnimationFrame(() => requestAnimationFrame(resolve)),
+              ),
+          );
+          await page.evaluate(() => window.scrollTo(0, 0));
+          await page.evaluate(() => document.fonts.ready);
+          const geometry = await page.evaluate(() => {
+            const button = document
+              .getElementById("uploadMedia")
+              .getBoundingClientRect();
+            const heading = document
+              .getElementById("uploadHeading")
+              .getBoundingClientRect();
+            const label = document
+              .querySelector(".upload-tagline")
+              .getBoundingClientRect();
+            return {
+              overflow: document.documentElement.scrollWidth > innerWidth,
+              buttonVisible: button.top >= 0 && button.bottom <= innerHeight,
+              textSeparated: heading.bottom <= label.top + 1,
+            };
+          });
+          assert.deepEqual(
+            geometry,
+            { overflow: false, buttonVisible: true, textSeparated: true },
+            JSON.stringify(viewport),
+          );
+          const access = await new AxeBuilder({ page })
+            .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+            .analyze();
+          assert.deepEqual(
+            access.violations.map((violation) => ({
+              id: violation.id,
+              targets: violation.nodes.map((node) => ({
+                target: node.target,
+                reason: node.failureSummary,
+              })),
+            })),
+            [],
+            JSON.stringify(viewport),
+          );
+          if (!initial.reduced)
+            await page.screenshot({
+              path: path.join(
+                work,
+                `home-cinema-${viewport.width}x${viewport.height}.png`,
+              ),
+              fullPage: true,
+            });
+        }
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await clickMenu(page, "Visual credits");
+        await page.waitForSelector("#homeCreditsBody li");
+        assert.equal(await page.locator("#homeCreditsBody li").count(), 12);
+        await page.click("#homeCreditsClose");
+        if (!initial.reduced) {
+          await page.bringToFront();
+          await page.waitForFunction(
+            () =>
+              !document.hidden &&
+              !document.getElementById("installInfo").open &&
+              !VibeHome.state.paused,
+          );
+          const seen = new Set();
+          for (let index = 0; index < 12; index++) {
+            await page.waitForFunction(
+              () => VibeHome.state && !VibeHome.state.loading,
+            );
+            const before = await page.evaluate(() => VibeHome.state.theme);
+            seen.add(before);
+            await page.waitForFunction(() => {
+              const video = document.getElementById("homeReel");
+              return video.readyState >= 2 && video.currentTime > 0.15;
+            });
+            assert.equal(
+              await page.evaluate(() => VibeHome.advance()),
+              true,
+              JSON.stringify(
+                await page.evaluate(() => ({
+                  state: VibeHome.state,
+                  hidden: document.hidden,
+                })),
+              ),
+            );
+            await page.waitForFunction(
+              (theme) => VibeHome.state.theme !== theme,
+              before,
+            );
+          }
+          assert.equal(seen.size, 12);
+          const selected = await page.evaluate(() =>
+            VibeHome.scenes.find((scene) => scene.id === VibeHome.state.theme),
+          );
+          await page.click("#tryDemo");
+          await waitForCreation(page);
+          assert.equal(
+            await page.locator(".auto-error").count(),
+            0,
+            (await page.locator(".auto-error").allTextContents()).join(" "),
+          );
+          assert.equal(await page.evaluate(() => VibeHome.state), null);
+          assert.equal(
+            await page.evaluate(() => VibeAuto.session.options.demo),
+            true,
+          );
+          assert.equal(
+            await page.evaluate(() => VibeAuto.session.output.project.style),
+            selected.style,
+          );
+          assert.equal(
+            await page.locator("#autoVideo").evaluate((video) => video.muted),
+            true,
+          );
+          assert(
+            await page.evaluate(
+              () => VibeAuto.session.output.levels.rms > 0.01,
+            ),
+          );
+        }
+        assert.deepEqual(errors, []);
+        assert.deepEqual(external, []);
+        await context.close();
+        results.push({
+          homeLifecycle: true,
+          reducedMotion,
+          economy,
+          accessibleViewports: 5,
+          scenes: initial.reduced ? "static" : 12,
+          realMutedDemo: !initial.reduced,
+        });
+      }
+      const fallback = await browser.newContext({ serviceWorkers: "block" });
+      await fallback.route("**/home/*.mp4", (route) =>
+        route.fulfill({ status: 503, body: "Preview unavailable" }),
+      );
+      await fallback.route("**/music/*.mp3", (route) =>
+        route.fulfill({ status: 503, body: "Sound unavailable" }),
+      );
+      const fallbackPage = await fallback.newPage();
+      await fallbackPage.goto(base);
+      await fallbackPage.waitForFunction(
+        () => VibeHome.state && !VibeHome.state.loading,
+      );
+      assert.equal(
+        await fallbackPage.locator("#uploadMedia").isEnabled(),
+        true,
+      );
+      await fallbackPage.click("#homeSound");
+      await fallbackPage.waitForFunction(() => !VibeHome.state.sound);
+      assert.match(
+        await fallbackPage.locator("#homeStatus").innerText(),
+        /Sound preview unavailable/,
+      );
+      assert.equal(
+        await fallbackPage.locator("#uploadMedia").isEnabled(),
+        true,
+      );
+      await clickMenu(fallbackPage, "Music");
+      assert.equal(await fallbackPage.evaluate(() => VibeHome.state), null);
+      await fallback.close();
+      if (process.env.STUDIO_CHECK === "home") {
+        console.log(JSON.stringify({ evidence: work, results }, null, 2));
+        return;
+      }
+    }
     if (
       !process.env.STUDIO_CHECK ||
       process.env.STUDIO_CHECK === "enhancement"
@@ -220,7 +479,7 @@ async function main() {
       assert.equal(portrait.faces, 1);
       assert.equal(portrait.subject, "verified");
       assert.equal(portrait.style, "cinematic");
-      assert.equal(portrait.fit, "contain");
+      assert.equal(portrait.fit, "cover");
       assert(portrait.audio > 0.01 && portrait.review);
       assert.equal(portrait.measuredFrom, "encoded output");
       const security = await page.evaluate(async () => ({
@@ -263,6 +522,8 @@ async function main() {
         width: VibeAuto.session.output.metadata.width,
         height: VibeAuto.session.output.metadata.height,
         duration: VibeAuto.session.output.project.clips[0].duration,
+        panX: VibeAuto.session.output.project.clips[0].panX,
+        panY: VibeAuto.session.output.project.clips[0].panY,
       }));
       assert.equal(stabilization.status, "applied");
       assert(stabilization.points >= 6);
@@ -321,13 +582,21 @@ async function main() {
         assert(motions.length >= 8, `Only ${motions.length} measurable frames`);
         return motions.reduce((sum, value) => sum + value, 0) / motions.length;
       };
-      const frameWidth = Math.floor((stabilization.width * 0.94) / 2) * 2;
-      const frameHeight = Math.floor((frameWidth * 0.75) / 2) * 2;
-      const sourceMotion = measureMotion(shakyVideoFile);
-      const exportedMotion = measureMotion(
-        stabilizedFile,
-        `crop=${frameWidth}:${frameHeight}:${Math.floor((stabilization.width - frameWidth) / 2)}:${Math.floor((stabilization.height - frameHeight) / 2)},`,
+      const fillScale =
+        Math.max(stabilization.width / 320, stabilization.height / 240) * 1.06;
+      const cropWidth = Math.floor(stabilization.width / fillScale / 2) * 2;
+      const cropHeight = Math.floor(stabilization.height / fillScale / 2) * 2;
+      const cropLeft = Math.floor(
+        ((320 - cropWidth) * (1 - stabilization.panX)) / 2,
       );
+      const cropTop = Math.floor(
+        ((240 - cropHeight) * (1 - stabilization.panY)) / 2,
+      );
+      const sourceMotion = measureMotion(
+        shakyVideoFile,
+        `crop=${cropWidth}:${cropHeight}:${cropLeft}:${cropTop},`,
+      );
+      const exportedMotion = measureMotion(stabilizedFile);
       motionEngine.close();
       assert(
         exportedMotion < sourceMotion * 0.85,
@@ -436,6 +705,33 @@ async function main() {
           await page.evaluate(() => VibeAuto.session.output.review.passed),
           true,
         );
+        await page.waitForFunction(() => {
+          const video = document.getElementById("autoVideo");
+          return video.videoWidth > 0 && video.videoHeight > 0;
+        });
+        const geometry = await page.locator("#autoVideo").evaluate((video) => {
+          const bounds = video.getBoundingClientRect();
+          return {
+            shown: bounds.width / bounds.height,
+            encoded: video.videoWidth / video.videoHeight,
+          };
+        });
+        assert(
+          Math.abs(geometry.shown - geometry.encoded) < 0.01,
+          JSON.stringify(geometry),
+        );
+        await page.locator("#autoVideo").evaluate((video) => {
+          video.pause();
+          video.currentTime = video.duration - 0.12;
+        });
+        await page.locator("#autoVideo").evaluate((video) => video.play());
+        await page.waitForFunction(() => {
+          const video = document.getElementById("autoVideo");
+          return (
+            video.paused && video.currentTime === 0 && video.readyState >= 1
+          );
+        });
+        assert(await page.locator("#autoVideo").getAttribute("poster"));
         assert.equal(
           await page.locator("#autoAdjust").getAttribute("open"),
           null,
@@ -833,6 +1129,194 @@ async function main() {
         await context.close();
       }
       if (process.env.STUDIO_CHECK === "journeys") {
+        console.log(JSON.stringify({ evidence: work, results }, null, 2));
+        return;
+      }
+    }
+    if (!process.env.STUDIO_CHECK || process.env.STUDIO_CHECK === "platform") {
+      checking("selected-song preparation and licensed audio import");
+      for (const width of [1440, 390]) {
+        const context = await browser.newContext({
+          viewport: { width, height: 960 },
+          serviceWorkers: "block",
+        });
+        const page = await context.newPage();
+        const errors = [];
+        const external = [];
+        page.on("pageerror", (error) => errors.push(error.message));
+        page.on("request", (request) => {
+          if (/^https?:/.test(request.url()) && !request.url().startsWith(base))
+            external.push(request.url());
+        });
+        await page.goto(base);
+        await page.click("#uploadMedia");
+        await page.setInputFiles("#files", path.join(publicRoot, "Peaks.jpg"));
+        await waitForCreation(page);
+        const original = await page.evaluate(() => ({
+          id: VibeAuto.session.versionId,
+          url: VibeAuto.session.output.url,
+          clips: VibeAuto.session.output.project.clips,
+        }));
+        await clickMenu(page, "Music");
+        await page.locator('[data-collection="Bollywood"]').click();
+        await page.locator('[data-catalog-song="10"]').click();
+        await page.waitForSelector("#preparePlatformSong");
+        assert.equal(
+          await page.evaluate(() => VibeAuto.session.output.url),
+          original.url,
+        );
+        await page.click("#preparePlatformSong");
+        await page.waitForSelector("#autoStages");
+        await waitForCreation(page);
+        assert.equal(
+          await page.evaluate(
+            () => VibeAuto.session.output.project.audio.silent,
+          ),
+          true,
+        );
+        assert.equal(
+          await page.evaluate(() => VibeAuto.session.platformSong),
+          10,
+        );
+        assert.equal(
+          await page.evaluate(() => VibeAuto.session.output.levels.rms),
+          0,
+        );
+        assert.deepEqual(
+          await page.evaluate(() => VibeAuto.session.output.project.clips),
+          original.clips,
+        );
+        assert.match(
+          await page.locator("#autoSongHandoff").innerText(),
+          /Silent Reel ready/,
+        );
+        await page.evaluate(() => {
+          navigator.clipboard.writeText = async (text) => {
+            window.copiedSong = text;
+          };
+        });
+        await page.click("#copyPlatformSong");
+        assert.match(
+          await page.evaluate(() => window.copiedSong),
+          /Ilahi.*Arijit Singh/,
+        );
+        const chooser = page.waitForEvent("filechooser");
+        await page.click("#useLicensedSong");
+        await (await chooser).setFiles(audioFile);
+        await page.waitForSelector("#autoStages");
+        await waitForCreation(page);
+        assert(
+          await page.evaluate(
+            () => !!VibeAuto.session.output.project.audio.assetId,
+          ),
+        );
+        assert(
+          await page.evaluate(() => VibeAuto.session.output.levels.rms > 0.01),
+        );
+        assert.equal(
+          await page.evaluate(() => VibeAuto.session.versions.length),
+          3,
+        );
+        await page.selectOption("#autoVersion", original.id);
+        assert.equal(
+          await page.locator("#downloadMix").getAttribute("href"),
+          original.url,
+        );
+        await page.click("#autoReset");
+        await clickMenu(page, "Music");
+        assert.match(
+          await page.locator("#preparePlatformSong").innerText(),
+          /Upload media/,
+        );
+        const cancelled = page.waitForEvent("filechooser");
+        await page.click("#preparePlatformSong");
+        await cancelled;
+        await page
+          .locator("#files")
+          .evaluate((input) => input.dispatchEvent(new Event("cancel")));
+        assert.equal(await page.evaluate(() => pendingPlatformMusic), null);
+        const upload = page.waitForEvent("filechooser");
+        await page.click("#preparePlatformSong");
+        await (await upload).setFiles(path.join(publicRoot, "Peaks.jpg"));
+        await waitForCreation(page);
+        assert.equal(
+          await page.evaluate(
+            () => VibeAuto.session.output.project.audio.silent,
+          ),
+          true,
+        );
+        assert.equal(
+          await page.evaluate(() => VibeAuto.session.platformSong),
+          10,
+        );
+        assert.equal(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth > innerWidth,
+          ),
+          false,
+        );
+        const accessibility = await new AxeBuilder({ page })
+          .include("#app")
+          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+          .analyze();
+        assert.deepEqual(
+          accessibility.violations.map((violation) => ({
+            id: violation.id,
+            targets: violation.nodes.map((node) => node.target),
+          })),
+          [],
+        );
+        await page.locator("#autoVideo").evaluate(async (video) => {
+          video.pause();
+          await VibeStudio.mediaReady(video, "seeked", () => {
+            video.currentTime = 1;
+          });
+        });
+        await page.waitForFunction(() => {
+          const video = document.getElementById("autoVideo");
+          return (
+            !video.seeking &&
+            video.readyState >= 2 &&
+            Math.abs(video.currentTime - 1) < 0.05
+          );
+        });
+        const frameSpread = await page
+          .locator("#autoVideo")
+          .evaluate((video) => {
+            const canvas = document.createElement("canvas");
+            canvas.width = canvas.height = 32;
+            const graphics = canvas.getContext("2d");
+            graphics.drawImage(video, 0, 0, 32, 32);
+            const pixels = graphics.getImageData(0, 0, 32, 32).data;
+            const light = [];
+            for (let index = 0; index < pixels.length; index += 4)
+              light.push(
+                (pixels[index] + pixels[index + 1] + pixels[index + 2]) / 3,
+              );
+            return Math.max(...light) - Math.min(...light);
+          });
+        assert(
+          frameSpread > 30,
+          "The prepared Reel preview must contain the actual image, not a flat frame",
+        );
+        await page.screenshot({
+          path: path.join(work, `platform-song-${width}.png`),
+          fullPage: true,
+        });
+        assert.deepEqual(errors, []);
+        assert.deepEqual(external, []);
+        results.push({
+          platformSongWidth: width,
+          selectionHasNextAction: true,
+          originalPreserved: true,
+          silentPlatformVersion: true,
+          licensedAudioEmbedded: true,
+          selectedBeforeUpload: true,
+          externalAudioRequests: 0,
+        });
+        await context.close();
+      }
+      if (process.env.STUDIO_CHECK === "platform") {
         console.log(JSON.stringify({ evidence: work, results }, null, 2));
         return;
       }
@@ -1285,7 +1769,17 @@ async function main() {
           const whole = [sample(35), sample(325)];
           plan.project.clips[0].fit = "cover";
           await renderer.render(plan.project, 0.5);
-          return { whole, cropped: [sample(35), sample(325)] };
+          const corners = [
+            [1, 1],
+            [358, 1],
+            [1, 638],
+            [358, 638],
+          ].map(([horizontal, vertical]) =>
+            Array.from(
+              renderer.graphics.getImageData(horizontal, vertical, 1, 1).data,
+            ),
+          );
+          return { whole, cropped: [sample(35), sample(325)], corners };
         } finally {
           await renderer.close();
         }
@@ -1294,6 +1788,10 @@ async function main() {
       assert(framing.whole[1][1] > 200 && framing.whole[1][0] < 50);
       assert(
         framing.cropped.every((pixel) => pixel[0] > 180 && pixel[1] > 180),
+      );
+      assert(
+        framing.corners.every((pixel) => pixel[0] > 180 && pixel[1] > 180),
+        "Fill-frame rendering must reach every corner without blurred or dark borders",
       );
       const interrupted = await page.evaluate(async () => {
         const originalExport = VibeStudio.Renderer.prototype.export;
@@ -2749,4 +3247,4 @@ main()
     console.error("Evidence:", work);
     process.exitCode = 1;
   })
-  .finally(() => server.close());
+  .finally(() => server?.close());

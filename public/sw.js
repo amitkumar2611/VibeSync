@@ -1,4 +1,4 @@
-const version = "vibesync-v6-one-upload-20261230-11";
+const version = "vibesync-v7-cinematic-home-20261231-13";
 const assets = [
   "Beach.jpg",
   "City.jpg",
@@ -7,6 +7,29 @@ const assets = [
   "Sunset.jpg",
   "app.js",
   "auto.js",
+  "home.js",
+  "home.css",
+  "home/sources.json",
+  "home/rights.json",
+  "home/romantic-portrait.jpg",
+  ...[
+    "romantic",
+    "adventure",
+    "energetic",
+    "cinematic",
+    "emotional",
+    "celebration",
+    "dreamy",
+    "journey",
+    "ride",
+    "waterfall",
+    "portrait",
+    "friends",
+  ].flatMap((id) => [
+    `home/${id}.jpg`,
+    `home/${id}-small.jpg`,
+    `home/${id}.mp4`,
+  ]),
   "catalog.js",
   "director.js",
   "editor.js",
@@ -76,6 +99,8 @@ self.addEventListener("install", (e) =>
         "./",
         "app.js",
         "auto.js",
+        "home.js",
+        "home.css",
         "catalog.js",
         "director.js",
         "editor.js",
@@ -96,7 +121,20 @@ self.addEventListener("install", (e) =>
         await caches.delete(version);
         throw error;
       }
-      const optional = assets.filter((path) => !critical.includes(path));
+      const initialHome = new Set([
+        "home/sources.json",
+        "home/rights.json",
+        "home/romantic.jpg",
+        "home/romantic-small.jpg",
+        "home/romantic-portrait.jpg",
+        "home/romantic.mp4",
+        "home/adventure-small.jpg",
+      ]);
+      const optional = assets.filter(
+        (path) =>
+          !critical.includes(path) &&
+          (!path.startsWith("home/") || initialHome.has(path)),
+      );
       for (let index = 0; index < optional.length; index += 5)
         await Promise.allSettled(
           optional.slice(index, index + 5).map((path) => populate(cache, path)),

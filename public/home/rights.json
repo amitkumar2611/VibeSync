@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 1,
+  "sourcesSha256": "f91f8c3a688371891db63050b82b2ace3f1102128825e67ef1eb8a02df16bdd7",
+  "verifiedOn": "2026-12-31",
+  "photos": [
+    {
+      "id": "romantic",
+      "source": "https://images.unsplash.com/photo-1511285560929-80b456fea0bc",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "files": [
+        {
+          "file": "romantic.jpg",
+          "bytes": 273892,
+          "sha256": "49f3fe19a3b9502d4b9e54f0b8ac032101651b2cef1c25a11534cb1fa3b41d0d"
+        },
+        {
+          "file": "romantic-small.jpg",
+          "bytes": 75012,
+          "sha256": "ba246feb65e0da263d39100963b65944e1c89e75b9bf0c1ba33ea429b22b93e0"
+        },
+        {
+          "file": "romantic-portrait.jpg",
+          "bytes": 98118,
+          "sha256": "f4f352dcbead382e8fab4640f98ec1747a7fc3b51748c6e446cb9488920ec1c8"
+        },
+        {
+          "file": "romantic.mp4",
+          "bytes": 477837,
+          "sha256": "ac6059e7a97f7ea669c96dea6541b270ddd64c67c21a56859ea512b785edaf32"
+        }
+      ]
+    },
+    {
+      "id": "adventure",
+      "source": "https://images.unsplash.com/photo-1551632811-561732d1e306",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "files": [
+        {
+          "file": "adventure.jpg",
+          "bytes": 737772,
+          "sha256": "738a0913aa25c73f1ef0e9b0c49ad95c40a6756305f3898416e8f21926c9311a"
+        },
+        {
+          "file": "adventure-small.jpg",
+          "bytes": 141411,
+          "sha256": "c081a4fd7197fb7c4aaa8a2522fa7f9abf01cd600dba56b3f5da805d8ef78933"
+        },
+        {
+          "file": "adventure.mp4",
+          "bytes": 850321,
+          "sha256": "85a0a456ca9c9007da25411ceb65e61deb86bdad1266c09ff76732621866f0dc"
+        }
+      ]
+    },
+    {
+      "id": "energetic",
+      "source": "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "files": [
+        {
+          "file": "energetic.jpg",
+          "bytes": 175680,
+          "sha256": "9f1dfdfb4658e97500a773d43f446e3037b2aa5b5e80a3e3d605260973fe285e"
+        },
+        {
+          "file": "energetic-small.jpg",
+          "bytes": 40795,
+          "sha256": "314a6f2b32712bef0287b65d4c5396a7c220d9f1d76150616158c7e3908e62cd"
+        },
+        {
+          "file": "energetic.mp4",
+          "bytes": 219885,
+          "sha256": "8108579892c69177121aa2916302947d4d7f43ba791ff8b60fc7e09d22418b96"
+        }
+      ]
+    },
+    {
+      "id": "cinematic",
+      "source": "https://images.unsplash.com/photo-1519501025264-65ba15a82390",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "files": [
+        {
+          "file": "cinematic.jpg",
+          "bytes": 561906,
+          "sha256": "d29b23cd2227921b5bcee3f36969b226bf02954772afe20e2dfea29cf1f46da8"
+        },
+        {
+          "file": "cinematic-small.jpg",
+          "bytes": 136343,
+          "sha256": "82dcbc02923a29d044386ca3e810e48fa7554301a95468e80d12f23f19237115"
+        },
+        {
+          "file": "cinematic.mp4",
+          "bytes": 550927,
+          "sha256": "a013e0dcfc442a2bc8b68cbdcd00b90f29c84ff20de0092b15cb41079a2eae48"
+        }
+      ]
+    },
+    {
+      "id": "emotional",
+      "source": "https://images.unsplash.com/photo-1511895426328-dc8714191300",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "files": [
+        {
+          "file": "emotional.jpg",
+          "bytes": 305927,
+          "sha256": "926991e2a1a838e6a1a8fe165338bc5a4bfb03d977d0c1f1d260f2334f1ad69c"
+        },
+        {
+          "file": "emotional-small.jpg",
+          "bytes": 72258,
+          "sha256": "5ea8bfe81f89ebf6ff7754bc830428b2fb278ffea05d417a28743cb57bf9e6d1"
+        },
+        {
+          "file": "emotional.mp4",
+          "bytes": 438364,
+          "sha256": "40c6c33dd1b62cc39fe4a39ffeb4e7ea3a4ed29f09050d7d0c0c7a01522dc6a6"
+        }
+      ]
+    },
+    {
+      "id": "celebration",
+      "source": "https://images.unsplash.com/photo-1522673607200-164d1b6ce486",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "files": [
+        {
+          "file": "celebration.jpg",
+          "bytes": 545710,
+          "sha256": "63e8646620e1ca1ee3a7578ca9f086cb59fad11c4f54a9e248a12cc2cd0b7cc4"
+        },
+        {
+          "file": "celebration-small.jpg",
+          "bytes": 119346,
+          "sha256": "16e06a7d0b64d9184260f7116fa2c486b183880c9b1bf7174232a816e03526e4"
+        },
+        {
+          "file": "celebration.mp4",
+          "bytes": 647191,
+          "sha256": "b643832f5ce913173608c56e01ff0869d6a5eb92aed64d2fd0df56096d299d47"
+        }
+      ]
+    },
+    {
+      "id": "dreamy",
+      "source": "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "files": [
+        {
+          "file": "dreamy.jpg",
+          "bytes": 294708,
+          "sha256": "9b7c7af9767e91b6c4f834dc6bab30c912a99ecd8384abdfb880ed1748f89d6d"
+        },
+        {
+          "file": "dreamy-small.jpg",
+          "bytes": 50686,
+          "sha256": "9427f553233746bb04eb8d4ddf0ac8f13558da9efac0fe2052ed064d5268dcfa"
+        },
+        {
+          "file": "dreamy.mp4",
+          "bytes": 265653,
+          "sha256": "c3590cf0b7683ec25878f636f723b0c9277a115d73b46723ec64e33dd5226b3c"
+        }
+      ]
+    },
+    {
+      "id": "journey",
+      "source": "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "files": [
+        {
+          "file": "journey.jpg",
+          "bytes": 77425,
+          "sha256": "7730ff0f74013d4c3c730e20a6c73b31915890470a7373a7718a9012631386fb"
+        },
+        {
+          "file": "journey-small.jpg",
+          "bytes": 24298,
+          "sha256": "7eeb741adb8d6e1257f9f3a9ec55dfe6c8fb5b336ed4194e8db5ff9d32a7371e"
+        },
+        {
+          "file": "journey.mp4",
+          "bytes": 247451,
+          "sha256": "0b0618028321882143241bbb9e38aef64d68dac48bc33d42d5b21bba565e0ab5"
+        }
+      ]
+    },
+    {
+      "id": "ride",
+      "source": "https://images.unsplash.com/photo-1558981806-ec527fa84c39",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "files": [
+        {
+          "file": "ride.jpg",
+          "bytes": 179151,
+          "sha256": "a0ebcff9cadd5df7e8d72a12896dac9b56c752d37c68a60ee7e576c40bd4bf0b"
+        },
+        {
+          "file": "ride-small.jpg",
+          "bytes": 44542,
+          "sha256": "c28cd2dbc576362666c4a32b86e64243fc233ecf8ae0f5c8ca4985fbf9233331"
+        },
+        {
+          "file": "ride.mp4",
+          "bytes": 254698,
+          "sha256": "b20be7634c203749cfcad7049a2cd549d2fb3d216c7283ea754f8f6bd5bba3b0"
+        }
+      ]
+    },
+    {
+      "id": "waterfall",
+      "source": "https://images.unsplash.com/photo-1432405972618-c60b0225b8f9",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "files": [
+        {
+          "file": "waterfall.jpg",
+          "bytes": 778760,
+          "sha256": "7268197a631abbc7316c17c159a0b92f5999107992a9ffa936c41a874c9b1c86"
+        },
+        {
+          "file": "waterfall-small.jpg",
+          "bytes": 155230,
+          "sha256": "78fc675b15e1741e79832140826a6c569116d86f4427c52d7673fd47bda14285"
+        },
+        {
+          "file": "waterfall.mp4",
+          "bytes": 754240,
+          "sha256": "c0fc2938ce9e9882414784c2181114331b7e23d32162514ed3d7704fc47a85b0"
+        }
+      ]
+    },
+    {
+      "id": "portrait",
+      "source": "https://images.unsplash.com/photo-1524504388940-b1c1722653e1",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "files": [
+        {
+          "file": "portrait.jpg",
+          "bytes": 231441,
+          "sha256": "5b3c5ec46745eddbb938db97f8b3d09dc436c7b6fe13501dc1aa1a19cc951b2a"
+        },
+        {
+          "file": "portrait-small.jpg",
+          "bytes": 44886,
+          "sha256": "e3c93d247caa3ddb394976453ec03325161b8932ed764efd2709ae4525afdacd"
+        },
+        {
+          "file": "portrait.mp4",
+          "bytes": 181224,
+          "sha256": "eab5608e6fb95eb1284d08130e79806ed146e13d7ddbab0a87811f711e99a7db"
+        }
+      ]
+    },
+    {
+      "id": "friends",
+      "source": "https://images.unsplash.com/photo-1529156069898-49953e39b3ac",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "files": [
+        {
+          "file": "friends.jpg",
+          "bytes": 230709,
+          "sha256": "4c36f4ddbda8d792930a4170522afb57949c55ece48dd65bd3409c38ed536154"
+        },
+        {
+          "file": "friends-small.jpg",
+          "bytes": 54331,
+          "sha256": "e71d65980c8ae2e5cc467a5de2b5bd115802fd87ba7a0b0e8d36c1bcf0c68f2a"
+        },
+        {
+          "file": "friends.mp4",
+          "bytes": 433397,
+          "sha256": "aece06ccc6ceaa1e9ca2d6336557cf710b4c7596ab836825dfadcb74c7cc8931"
+        }
+      ]
+    }
+  ],
+  "icons": [
+    {
+      "file": "icon180.png",
+      "size": 180,
+      "sha256": "4352df77d0291bedfe971d85aa9de7c55d402a2d5f7c0d7f3ba6dcccdfde4293"
+    },
+    {
+      "file": "icon192.png",
+      "size": 192,
+      "sha256": "709d4771b2c34e9ecb1dc28eecb61ea88eedcad6d3d1c90c4320f3ede8743ddb"
+    },
+    {
+      "file": "icon512.png",
+      "size": 512,
+      "sha256": "6d99c73c8abfbb04959f74c86970c3d926fe786cf14b368a6c5566e770076caa"
+    },
+    {
+      "file": "mask.png",
+      "size": 512,
+      "sha256": "09bd5ef90139e6cc9524c24c22cb1ea2f7821afe10be2caf0d8912d188bcedf7"
+    }
+  ]
+}

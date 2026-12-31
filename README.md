@@ -47,6 +47,32 @@ changes. No React/Next.js migration or cloud service is necessary for this phase
 
 ## Create Automatically
 
+The cinematic home pairs twelve locally bundled photographic scenes with seven
+coordinated palettes, a clear upload action and real portrait-format Reel previews.
+Scenes crossfade slowly; only one preview plays at once. **Sound off** is the
+default. Enabling sound plays a verified original instrumental and a measured
+audio waveform, never a commercial recording. **Pause background motion** freezes
+the scenery and preview. Reduced-motion, data-saving and low-memory modes use a
+static image instead; hidden pages and navigation stop optional playback.
+
+**Try a Demo** runs the real on-device analysis/edit/render/quality pipeline for
+the current scene. The result is labeled Demo Reel and starts muted unless sound
+was explicitly enabled. The file still contains its verified soundtrack. The
+layered home previews are pre-rendered examples from that same renderer, not
+simulated processing progress or live generative video.
+
+Photo source URLs, terms and hashes are in [public/home/sources.json](public/home/sources.json)
+and [public/home/rights.json](public/home/rights.json). **Menu → Visual credits**
+exposes those records. No people or brands shown endorse VibeSync. The complete
+optional photo/preview set is about 10.8 MB; later scenes load as needed, and the
+PWA caches visited assets. The standalone offline file embeds the entire set.
+`npm run build:home` rebuilds compressed images/previews/icons;
+`npm run verify:home` checks their recorded integrity without network access.
+
+![Cinematic homepage on desktop](docs/screenshots/cinematic-home-desktop.png)
+
+[Phone screenshot](docs/screenshots/cinematic-home-phone.png)
+
 The home page is the whole workflow: **Upload → Create automatically → Download
 or share**.
 
@@ -88,12 +114,15 @@ still applies to the retry. Failed outputs are never presented as successful.
 Audio is initialized from the upload/regenerate gesture; a browser-blocked resume
 has a bounded, actionable error instead of an indefinite processing screen.
 
-Automatic framing keeps the complete image visible over a softened copy of the
-same image. Some photo styles use a subtle two-layer parallax effect, not generated
-3D depth. YuNet estimates probable face regions without identification; cleanup
-filters protect those regions and grading stays bounded. The entire source stays
-visible regardless of detector confidence. Manual Fill Frame still requires
-review. There is no facial reshaping, generative retouching or default watermark.
+New automatic Reels fill the output frame. Crops are positioned around detected
+faces where possible; a whole-image fallback is used if the detected faces cannot
+fit together. Cropping can remove edge content and still needs review. Choose
+whole-image framing in the manual studio when every edge matters. Existing exports
+are unchanged and must be recreated to change their framing. The result player
+matches the actual video aspect ratio and restores its cover after playback,
+instead of leaving the dark fade-out visible. Whole-image fallback styles can
+use a subtle two-layer parallax effect, not generated 3D depth. YuNet does not
+identify people; there is no facial reshaping or default watermark.
 No live trending feed exists; Trending Pace is a requested editing recipe.
 
 ## The Manual Studio
@@ -149,13 +178,24 @@ Search by title, artist, album, language, mood, Indian or Bollywood; the common
 spelling Ballywood is also recognized. Language/collection/query filters survive
 reload through the URL. **Choose for platform** remembers a catalog choice and
 updates an existing Reel's platform-song suggestion without changing its audio.
+The selected-song panel now provides the next action:
+
+1. **Prepare for platform song** makes a silent version while preserving the
+   current visual edit and original version. Without media, **Upload media for
+   this song** starts that flow directly.
+2. **Copy song name**, download/share the silent Reel, then add the song from
+   the destination app's licensed library. Availability depends on the account
+   and region; VibeSync cannot attach a commercial recording through a search link.
+3. **Use licensed recording** imports an audio file you have permission to embed.
+   This produces an audible version using that file, not a downloaded catalog recording.
+
 The Reel screen also exposes these collections and **Show all matching songs**,
 instead of limiting discovery to four mood matches.
 
 This is a small curated metadata catalog, not a streaming catalog, current chart
 or proof that a track is available in a particular country/account. Official
 Spotify, Apple Music and YouTube Music links are listening/search destinations.
-Commercial recordings are not downloaded or embedded; use the destination's
+Catalog recordings are not downloaded or embedded automatically; use the destination's
 authorized music library, the verified original instrumentals or Silent Version.
 
 The local MobileNetV2 model groups ImageNet outputs and combines them with light,
@@ -338,6 +378,11 @@ failures, model recovery, real exports, cancellation, and accessibility. The
 mobile suite hands an automatically created file to the simulated native bridge.
 Native bridge simulations and WebKit tests do not replace actual phone testing.
 
+`STUDIO_CHECK=home` covers all twelve previews, opt-in audio, actual demo creation,
+reduced motion and data-saving behavior, navigation cleanup, optional-media failure,
+visual credits and five phone/tablet/desktop viewport sizes. The local static server
+implements bounded byte-range responses required by Safari's video player.
+
 Focused studio runs use `STUDIO_CHECK=permission`, `enhancement`, `journeys`,
 `quality`, `audio`, `catalog`, `creation` or `manual`; `STUDIO_WIDTH=390` narrows
 the manual viewport. The complete suite has a twelve-minute watchdog. Enhancement
@@ -404,6 +449,8 @@ and deferred features remain documented in [STATUS.md](STATUS.md).
 
 ```mermaid
 flowchart LR
+   Home[Cinematic home\nlocal previews and opt-in sound] --> Media
+   Home -->|Try a Demo| Analysis
    Media[One local upload] --> Analysis[MobileNet and YuNet\nscene estimates, probable faces, light, motion]
   Analysis --> Director[Creative Director\nstyle ranking, curation, story order,\nlength, segments, grading, music, captions]
   Director --> Timeline[Versioned mixed-media timeline]
@@ -424,16 +471,17 @@ flowchart LR
    Choice --> Links[Official service and destination music-library links]
 ```
 
-| Module                                   | Role                                                                                                   |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| [public/vision.js](public/vision.js)     | On-device analysis: scene group, mood, pace, numeric metrics, duplicate signature, focus point.        |
-| [public/enhance.js](public/enhance.js)   | Integrity-checked YuNet inference, protected photo cleanup and robust translation estimation.          |
-| [public/director.js](public/director.js) | Pure, Node-testable Creative Director: styles, ranking, curation, planning, variants, QA, preferences. |
-| [public/auto.js](public/auto.js)         | Autonomous pipeline UI: stages, music engineering, export, quality review, delivery, regeneration.     |
-| [public/reel.js](public/reel.js)         | Timeline model shared by the director and the studio.                                                  |
-| [public/studio.js](public/studio.js)     | Renderer, export validation and IndexedDB drafts.                                                      |
-| [public/editor.js](public/editor.js)     | Manual Reel Studio, including the VibeSync Director mode.                                              |
-| [public/catalog.js](public/catalog.js)   | Bundled instrumentals and the multilingual commercial catalog metadata.                                |
+| Module                                   | Role                                                                                                                 |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| [public/vision.js](public/vision.js)     | On-device analysis: scene group, mood, pace, numeric metrics, duplicate signature, focus point.                      |
+| [public/home.js](public/home.js)         | Cinematic scene lifecycle, local preview playback, opt-in sound, accessibility/power controls and live-demo handoff. |
+| [public/enhance.js](public/enhance.js)   | Integrity-checked YuNet inference, protected photo cleanup and robust translation estimation.                        |
+| [public/director.js](public/director.js) | Pure, Node-testable Creative Director: styles, ranking, curation, planning, variants, QA, preferences.               |
+| [public/auto.js](public/auto.js)         | Autonomous pipeline UI: stages, music engineering, export, quality review, delivery, regeneration.                   |
+| [public/reel.js](public/reel.js)         | Timeline model shared by the director and the studio.                                                                |
+| [public/studio.js](public/studio.js)     | Renderer, export validation and IndexedDB drafts.                                                                    |
+| [public/editor.js](public/editor.js)     | Manual Reel Studio, including the VibeSync Director mode.                                                            |
+| [public/catalog.js](public/catalog.js)   | Bundled instrumentals and the multilingual commercial catalog metadata.                                              |
 
 - [API.md](API.md): browser/native interfaces, the project schema and the IndexedDB schema.
 - [STATUS.md](STATUS.md): implementation status, tests, limitations, operating costs and blockers.

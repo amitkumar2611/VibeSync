@@ -49,6 +49,8 @@ function toggleTheme() {
   document.querySelector('meta[name="theme-color"]').content = dark
     ? "#171d1b"
     : "#f6f8f7";
+  if (window.VibeHome?.state)
+    document.querySelector('meta[name="theme-color"]').content = "#181319";
 }
 let saved = trackPreference("saved"),
   recent = trackPreference("recent").slice(0, 20),
@@ -60,6 +62,7 @@ let saved = trackPreference("saved"),
   listKind = "saved",
   pendingReel = false,
   pendingAuto = false,
+  pendingPlatformMusic = null,
   lang = languages.find((v) => v === getPreference("language")) || languages[0],
   genre = genres.find((v) => v === getPreference("genre")) || genres[0],
   platform =
@@ -76,6 +79,7 @@ if (getPreference("dark") === "true") {
   document.querySelector('meta[name="theme-color"]').content = "#171d1b";
 }
 function nav(n) {
+  window.VibeHome?.stop();
   page = n;
   const menu = document.getElementById("appMenu");
   if (menu) {
@@ -136,9 +140,12 @@ function clearMedia() {
 function setCurrent(item) {
   current = item;
 }
-function startUpload(auto) {
+function startUpload(auto, songId = null) {
   pendingAuto = !!auto;
   pendingReel = false;
+  pendingPlatformMusic = tracks.some((track) => track.id === songId)
+    ? songId
+    : null;
   if (auto) VibeStudio.activateAudio();
   files.click();
 }
@@ -179,6 +186,37 @@ function selectPlatformSong(id) {
   setPreference("selectedPlatformSong", String(id));
   VibeAuto.selectSong(id);
 }
+function platformSongActions(id) {
+  const track = tracks.find((entry) => entry.id === id);
+  if (!track) return "";
+  const active = VibeAuto.session;
+  const ready = !!active?.output;
+  const silent = ready && active.output.project.audio.silent;
+  const custom = ready && !!active.output.project.audio.assetId;
+  return `<section class="song-handoff" aria-label="Selected platform song"><h2>${reelEscape(track.title)} <small>${reelEscape(track.artist)}</small></h2>
+    <p>${custom ? "Your imported audio is embedded in this version." : silent ? "Silent Reel ready. Add this song in your destination app's licensed music library." : "This song is not embedded. Prepare a silent Reel, then add the song in your destination app, or import a licensed recording."}</p>
+    <div class="row"><button id="preparePlatformSong" class="soft" onclick="preparePlatformSong(${track.id})">${icon("clapperboard")} ${silent ? "View prepared Reel" : ready ? "Prepare for platform song" : "Upload media for this song"}</button><button id="useLicensedSong" class="soft" ${ready ? "" : "disabled"} onclick="VibeAuto.useLicensedSong(${track.id})" aria-describedby="songAudioRights">${icon("upload")} Use licensed recording</button><button id="copyPlatformSong" class="soft" onclick="copyPlatformSong(${track.id})">${icon("copy")} Copy song name</button></div>
+    <small id="songAudioRights">${ready ? "Import only audio you have permission to include in exported videos." : "Selecting media confirms your permission to edit and share it. Audio import is available after creation."}</small><small id="songActionStatus" role="status"></small></section>`;
+}
+function preparePlatformSong(id) {
+  selectPlatformSong(id);
+  if (!VibeAuto.preparePlatformSong(id)) startUpload(true, id);
+}
+async function copyPlatformSong(id) {
+  const track = tracks.find((entry) => entry.id === id);
+  if (!track) return;
+  const text = `${track.title} - ${track.artist}`;
+  const status = document.getElementById("songActionStatus");
+  try {
+    await navigator.clipboard.writeText(text);
+    if (status?.isConnected)
+      status.textContent =
+        "Song name copied. Add it from your destination app's music library.";
+  } catch {
+    if (status?.isConnected)
+      status.textContent = `Could not copy automatically: ${text}`;
+  }
+}
 let musicFilters = {
   collection: "Indian",
   language: "All languages",
@@ -203,7 +241,7 @@ function browseMusic(initial = null, error = "") {
     ${error ? `<p role="alert">${reelEscape(error)}</p>` : ""}
     <div class="music-collections" role="group" aria-label="Song collection">${songCollections.map((collection) => `<button class="soft" data-collection="${collection}" aria-pressed="${collection === musicFilters.collection}">${reelEscape(collection)} <span>${browseTracks({ collection }).length}</span></button>`).join("")}</div>
     <div class="music-filters"><label>Search songs<input id="catalogSearch" type="search" maxlength="200" autocomplete="off" placeholder="Bollywood, Ilahi, Arijit Singh…" value="${reelEscape(musicFilters.query)}"></label><label>Song language<select id="catalogLanguage">${options(languages, musicFilters.language)}</select></label><button id="catalogReset" class="soft">Reset</button></div>
-    <p id="catalogSelection" class="music-selection" role="status"></p><p class="music-notice">Commercial songs: official listening links and platform-only selection. Recordings are not included in VibeSync exports.</p><p id="catalogCount" class="auto-fine" role="status"></p><div id="catalogSongs" class="catalog-songs"></div>
+    <p id="catalogSelection" class="music-selection" role="status"></p><div id="catalogHandoff"></div><p class="music-notice">Catalog links are recommendations, not audio files. Their recordings are not downloaded or embedded automatically.</p><p id="catalogCount" class="auto-fine" role="status"></p><div id="catalogSongs" class="catalog-songs"></div>
     <details class="music-match" open><summary>Media matching</summary>${current ? `<button class="soft" onclick="show(current)">Current media match</button>` : ""}<div class="examples">${["Sunset", "Peaks", "Live", "City"].map((name, index) => `<button class="example" style="--pic:url(${name}.jpg)" onclick="loadMedia(['${name}.jpg'])">${["Golden hour", "Adventure", "Live music", "City life"][index]} ${icon("arrow-up-right")}</button>`).join("")}</div></details></div>`;
   const render = () => {
     const found = browseTracks(musicFilters);
@@ -212,6 +250,8 @@ function browseMusic(initial = null, error = "") {
     document.getElementById("catalogSelection").textContent = chosen
       ? `Selected for platform music: ${chosen.title} · ${chosen.artist}`
       : "";
+    document.getElementById("catalogHandoff").innerHTML =
+      platformSongActions(selected);
     document.getElementById("catalogCount").textContent =
       `${found.length} songs · ${musicFilters.collection} collection`;
     document.getElementById("catalogSongs").innerHTML = found.length
@@ -276,19 +316,22 @@ function browseMusic(initial = null, error = "") {
 }
 function home(error = "") {
   VibeStudio.releaseAudio();
+  pendingPlatformMusic = null;
   clearMedia();
   nav(0);
-  app.innerHTML = `<section class="wrap upload-workspace inside" aria-labelledby="uploadHeading">
+  app.innerHTML = `<div class="home-backdrops" aria-hidden="true"><img id="homeBackdrop" class="home-backdrop" alt="" data-active="false"><img id="homeBackdropNext" class="home-backdrop" alt="" data-active="false"></div><section class="wrap upload-workspace inside" aria-labelledby="uploadHeading">
+    <div id="homeThemeName" class="home-theme-name" aria-hidden="true"></div>
+    <div class="home-reel-stage"><figure class="home-reel home-reel-original"><img id="homeOriginal" width="360" height="640" alt="Original demonstration photo"><figcaption>Original</figcaption></figure><figure class="home-reel home-reel-main"><video id="homeReel" width="360" height="640" muted autoplay loop playsinline preload="none" aria-label="Cinematic demonstration Reel"></video><figcaption>${icon("sparkles")} VibeSync edit</figcaption></figure><figure class="home-reel home-reel-next" aria-hidden="true"><img id="homeNext" width="360" height="640" alt=""><figcaption id="homeNextName"></figcaption></figure></div>
     <h1 id="uploadHeading" translate="no">VibeSync</h1>
     <p class="upload-tagline">You capture the moment. <em>AI creates the magic.</em></p>
-    <div class="upload-moments" aria-hidden="true"><img src="Sunset.jpg" width="144" height="176" alt=""><img src="Peaks.jpg" width="144" height="176" alt=""><img src="Beach.jpg" width="144" height="176" alt=""></div>
-    <div class="upload-command"><button class="primary" id="uploadMedia" aria-describedby="uploadNotice" onclick="startUpload(true)">${icon("upload")} Upload Photos &amp; Videos</button><p class="upload-drop">${window.deviceDelivery ? "Camera or gallery" : "or drop your moments here"}</p></div>
+    <div class="upload-command"><button class="primary" id="uploadMedia" aria-describedby="uploadNotice" onclick="startUpload(true)">${icon("upload")} Upload Photos &amp; Videos</button><p class="upload-drop">${window.deviceDelivery ? "Camera or gallery. Leave the rest to AI." : "Drop your moments here. Leave the rest to AI."}</p></div>
     <p id="uploadError" class="upload-error" role="status">${reelEscape(error)}</p>
     <small id="uploadNotice">By selecting or dropping media, you confirm you have permission to edit and share it.</small>
-    <button id="tryDemo" class="upload-demo" onclick="VibeStudio.activateAudio();pendingAuto=true;setRights(true);loadMedia(['Sunset.jpg','Beach.jpg'])">${icon("play")} Try a Demo</button>
-    <small class="privacy">${icon("lock-keyhole")} Your media stays on this device.</small>
+    <button id="tryDemo" class="upload-demo" onclick="VibeHome.demo()">${icon("play")} Try a Demo</button>
+    <div class="home-utilities"><small class="privacy">${icon("lock-keyhole")} Private, on-device processing</small><div class="home-playback"><canvas id="homeWave" width="100" height="28" aria-hidden="true"></canvas><button id="homeMotion" class="home-motion" type="button" aria-label="Pause background motion" title="Pause background motion">${icon("pause")}</button><button id="homeSound" class="home-sound" type="button" aria-describedby="homeSoundHint" aria-label="Sound off: enable demo sound" aria-pressed="false" title="Enable demo sound">${icon("volume-x")}<span>Sound off</span></button><span id="homeSoundHint" class="sr-only" role="status"></span></div></div><small id="homeStatus" role="status"></small>
   </section>`;
   draw();
+  window.VibeHome?.start();
 }
 function musicHome(error = "") {
   clearMedia();
@@ -301,6 +344,7 @@ files.onchange = () => {
 };
 files.oncancel = () => {
   VibeStudio.releaseAudio();
+  pendingPlatformMusic = null;
   pendingReel = false;
   pendingAuto = false;
 };
@@ -316,6 +360,7 @@ document.ondrop = (e) => {
   e.preventDefault();
   if (modal.open) return;
   pendingAuto = page === 0;
+  pendingPlatformMusic = null;
   if (pendingAuto && e.dataTransfer.files.length) VibeStudio.activateAudio();
   if (pendingAuto && e.dataTransfer.files.length) setRights(true);
   loadMedia([...e.dataTransfer.files]);
@@ -324,6 +369,10 @@ async function loadMedia(items, draft) {
   globalThis.VibeEnhance?.retry();
   const openEditor = pendingReel || !!draft;
   const autoCreate = pendingAuto && !draft;
+  const platformMusic = pendingPlatformMusic;
+  const demoOptions = window.VibeDemoOptions || {};
+  delete window.VibeDemoOptions;
+  pendingPlatformMusic = null;
   const fail = (message) => (autoCreate ? home(message) : musicHome(message));
   pendingReel = false;
   pendingAuto = false;
@@ -433,7 +482,9 @@ async function loadMedia(items, draft) {
         await VibeAuto.start(batch, {
           platform: VibeAuto.preferences().preferredPlatform() || platform,
           occasion,
-          platformSong: selectedPlatformSong(),
+          platformSong: platformMusic ?? selectedPlatformSong(),
+          silent: platformMusic !== null,
+          ...demoOptions,
         });
         return;
       }

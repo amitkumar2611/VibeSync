@@ -698,8 +698,7 @@
         denoise: metrics.light < 90 ? 0.16 : 0,
         sharpen: metrics.light >= 90 && metrics.sharpness < 0.4 ? 0.12 : 0,
       };
-    clip.stabilize =
-      clip.kind === "video" && clip.fit === "contain" && metrics.motion > 1;
+    clip.stabilize = clip.kind === "video" && metrics.motion > 1;
     if (
       item.focus &&
       Number.isFinite(item.focus.x) &&
@@ -709,6 +708,51 @@
       clip.panY = round(clamp((0.5 - item.focus.y) * 2, -1, 1));
     }
     return clip;
+  }
+
+  function fitSubject(clip, item, ratio) {
+    if (clip.fit !== "cover" || !(item.width > 0 && item.height > 0)) return;
+    const [frameWidth, frameHeight] = ratio.split(":").map(Number);
+    const relative = frameWidth / frameHeight / (item.width / item.height);
+    const visible = { x: Math.min(1, relative), y: Math.min(1, 1 / relative) };
+    const faces = (item.faces || []).filter((face) =>
+      [face.x, face.y, face.width, face.height].every(Number.isFinite),
+    );
+    if (faces.length) clip.animation = "none";
+    for (const [axis, dimension, property] of [
+      ["x", "width", "panX"],
+      ["y", "height", "panY"],
+    ]) {
+      const span = visible[axis];
+      if (span >= 0.9999) {
+        clip[property] = 0;
+        continue;
+      }
+      const start = faces.length
+        ? Math.max(0, Math.min(...faces.map((face) => face[axis])) - 0.025)
+        : 0;
+      const end = faces.length
+        ? Math.min(
+            1,
+            Math.max(...faces.map((face) => face[axis] + face[dimension])) +
+              0.025,
+          )
+        : 1;
+      if (faces.length && end - start > span) {
+        clip.fit = "contain";
+        clip.panX = clip.panY = 0;
+        return;
+      }
+      const centre = faces.length
+        ? (start + end) / 2
+        : Number.isFinite(item.focus?.[axis])
+          ? item.focus[axis]
+          : 0.5;
+      const lower = faces.length ? Math.max(0, end - span) : 0;
+      const upper = faces.length ? Math.min(start, 1 - span) : 1 - span;
+      const origin = clamp(centre - span / 2, lower, upper);
+      clip[property] = clamp(1 - (2 * origin) / (1 - span), -1, 1);
+    }
   }
 
   function chooseDuration(
@@ -1022,6 +1066,9 @@
     const style = styleById[options.style] || (eligible[0] || ranked[0]).style;
     const variation = Math.max(0, Math.trunc(Number(options.variation) || 0));
     const spec = platformSpec(options.platform);
+    const ratio = ["9:16", "16:9", "1:1", "4:5"].includes(options.ratio)
+      ? options.ratio
+      : spec.ratio;
     let ordered = order(curated.kept, style);
     if (variation && !style.chronological && ordered.length > 1) {
       const offset = 1 + ((variation - 1) % (ordered.length - 1));
@@ -1070,6 +1117,7 @@
           : style.transition;
       clip.transitionDuration = style.transitionDuration;
       enhance(clip, item, style);
+      fitSubject(clip, item, ratio);
       if (clip.kind === "video") {
         const available = clip.out - clip.in;
         const explicitLength = Number(options.seconds) > 0;
@@ -1133,10 +1181,15 @@
     project.mode = "director";
     project.style = style.id;
     project.platform = spec.name;
-    project.ratio = ["9:16", "16:9", "1:1", "4:5"].includes(options.ratio)
-      ? options.ratio
-      : spec.ratio;
+    project.ratio = ratio;
     project.framing = options.framing === "cover" ? "cover" : "contain";
+    if (
+      project.framing === "cover" &&
+      project.clips.some((clip) => clip.fit === "contain")
+    )
+      decisions.push(
+        "Whole-image framing retained where a portrait crop would cut out a detected face.",
+      );
     project.resolution = options.resolution || spec.resolution;
     project.fps = spec.fps;
     project.quality = options.quality || "standard";

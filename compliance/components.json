@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-30T17:56:06.093Z",
+  "generatedAt": "2026-12-31T04:25:49.545Z",
   "application": {
     "name": "vibesync",
     "version": "2.0.0-beta.1"
@@ -9,7 +9,7 @@
   "summary": {
     "auditAvailable": true,
     "approved": 125,
-    "reviewRequired": 44,
+    "reviewRequired": 45,
     "restrictedOrIncompatible": 0,
     "vulnerabilities": {
       "info": 0,
@@ -241,6 +241,11 @@
       "name": "Manrope and Instrument Serif",
       "status": "Review Required",
       "reason": "SIL OFL permits commercial use, subject to redistribution notices"
+    },
+    {
+      "name": "Cinematic homepage visuals",
+      "status": "Review Required",
+      "reason": "The source license permits app/commercial use. No endorsement is implied; identifiable-person, trademark and distribution restrictions still require review."
     }
   ],
   "components": [
@@ -2383,6 +2388,21 @@
         "notices/instrument-serif"
       ],
       "provenance": "Fontsource files and bundled notices"
+    },
+    {
+      "name": "Cinematic homepage visuals",
+      "version": "12 scenes",
+      "type": "image and edited preview",
+      "license": "Unsplash License",
+      "status": "Review Required",
+      "commercialUse": "The source license permits app/commercial use. No endorsement is implied; identifiable-person, trademark and distribution restrictions still require review.",
+      "direct": true,
+      "licenseFiles": [
+        "public/home/sources.json",
+        "public/home/rights.json",
+        "notices/home-visuals"
+      ],
+      "provenance": "Recorded Unsplash image URLs and license terms; locally compressed photos and VibeSync-rendered previews with SHA-256 integrity records."
     }
   ],
   "legalReviewRequired": true,

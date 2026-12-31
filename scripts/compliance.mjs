@@ -210,6 +210,49 @@ components.push({
   licenseFiles: ["notices/manrope", "notices/instrument-serif"],
   provenance: "Fontsource files and bundled notices",
 });
+let homeVerified = false;
+try {
+  const rights = JSON.parse(
+    readFileSync(join(root, "public/home/rights.json"), "utf8"),
+  );
+  homeVerified =
+    rights.schemaVersion === 1 &&
+    rights.photos.length === 12 &&
+    rights.sourcesSha256 ===
+      createHash("sha256")
+        .update(readFileSync(join(root, "public/home/sources.json")))
+        .digest("hex") &&
+    rights.photos.every(
+      (photo) =>
+        photo.license === "Unsplash License" &&
+        photo.source.startsWith("https://images.unsplash.com/photo-") &&
+        photo.files.some((file) => file.file.endsWith(".mp4")) &&
+        photo.files.every(
+          (file) =>
+            /^[a-z-]+\.(jpg|mp4)$/.test(file.file) &&
+            createHash("sha256")
+              .update(readFileSync(join(root, "public/home", file.file)))
+              .digest("hex") === file.sha256,
+        ),
+    );
+} catch {}
+components.push({
+  name: "Cinematic homepage visuals",
+  version: "12 scenes",
+  type: "image and edited preview",
+  license: homeVerified ? "Unsplash License" : "Unverified provenance",
+  status: homeVerified ? "Review Required" : "Restricted",
+  commercialUse:
+    "The source license permits app/commercial use. No endorsement is implied; identifiable-person, trademark and distribution restrictions still require review.",
+  direct: true,
+  licenseFiles: [
+    "public/home/sources.json",
+    "public/home/rights.json",
+    "notices/home-visuals",
+  ],
+  provenance:
+    "Recorded Unsplash image URLs and license terms; locally compressed photos and VibeSync-rendered previews with SHA-256 integrity records.",
+});
 
 const unique = new Map();
 for (const component of components)

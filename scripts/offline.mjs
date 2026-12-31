@@ -16,6 +16,9 @@ const media = Object.fromEntries(
   [
     ...["City", "Peaks", "Sunset", "Live", "Beach"].map((n) => n + ".jpg"),
     "face-detection.onnx",
+    ...JSON.parse(read("home/rights.json")).photos.flatMap((photo) =>
+      photo.files.map((file) => "home/" + file.file),
+    ),
     ...JSON.parse(read("music/rights.json")).tracks.map(
       (track) => "music/" + track.file,
     ),
@@ -29,11 +32,12 @@ function bytes(s){
  return a
 }
 function localURL(data,type){return URL.createObjectURL(new Blob([bytes(data)],{type}))}
-const bundled=Object.fromEntries(Object.entries(${JSON.stringify(media)}).map(([key,value])=>[key,localURL(value,key.endsWith('jpg')?'image/jpeg':key.endsWith('onnx')?'application/octet-stream':'audio/mpeg')]))
+const bundled=Object.fromEntries(Object.entries(${JSON.stringify(media)}).map(([key,value])=>[key,localURL(value,key.endsWith('jpg')?'image/jpeg':key.endsWith('onnx')?'application/octet-stream':key.endsWith('mp4')?'video/mp4':'audio/mpeg')]))
 globalThis.VibeAssets=bundled
 bundled["enhance-worker.js"]=localURL("${Buffer.from(workerRuntime).toString("base64")}","text/javascript")
 globalThis.VibeMusicRights=${read("music/rights.json")}
 globalThis.VibeCompliance=${read("compliance.json")}
+globalThis.VibeHomeRights=${read("home/rights.json")}
 const modelData=()=>bytes("${base64("model.onnx")}")
 const classLabels=${JSON.stringify(read("labels.txt").split("\n"))}
 const offlineWasm=bytes("${base64(moduleName + ".wasm")}")
@@ -77,6 +81,7 @@ const code = {
   "app.js": app,
   "editor.js": read("editor.js"),
   "auto.js": read("auto.js"),
+  "home.js": read("home.js"),
 };
 const html = read("index.html")
   .replace(/<link rel="(?:manifest|apple-touch-icon)" [^>]*>/g, "")
@@ -93,6 +98,10 @@ const html = read("index.html")
   .replace(
     '<link rel="stylesheet" href="studio.css" />',
     () => "<style>" + read("studio.css") + "</style>",
+  )
+  .replace(
+    '<link rel="stylesheet" href="home.css" />',
+    () => "<style>" + read("home.css") + "</style>",
   )
   .replace(/<script src="([^"]+)"><\/script>/g, (_, name) => {
     if (!code[name]) throw new Error("Unbundled script: " + name);

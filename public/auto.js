@@ -130,6 +130,8 @@
       name: item.name,
       video: item.video,
       duration: item.video ? item.el.duration : undefined,
+      width: item.el.videoWidth || item.el.naturalWidth,
+      height: item.el.videoHeight || item.el.naturalHeight,
       scene: item.scene,
       mood: item.mood,
       autoMood: item.autoMood,
@@ -260,7 +262,7 @@
     }
   }
 
-  function createMeter(renderer) {
+  function createMeter(renderer, soundEnabled = true) {
     const analyser = renderer.context.createAnalyser();
     analyser.fftSize = 2048;
     const data = new Float32Array(analyser.fftSize);
@@ -271,7 +273,7 @@
       connected = false,
       monitoring = false;
     const monitorWanted = () =>
-      document.getElementById("autoMonitor")?.checked !== false;
+      soundEnabled && document.getElementById("autoMonitor")?.checked !== false;
     const poll = () => {
       if (!connected && renderer.recording) {
         try {
@@ -587,7 +589,10 @@
     const cover = renderer.canvas.toDataURL("image/jpeg", 0.85);
     renderer.resize(project);
     document.getElementById("autoProgress").hidden = false;
-    const meter = createMeter(renderer);
+    const meter = createMeter(
+      renderer,
+      !active.options.demo || active.options.demoSound,
+    );
     const exporting = renderer.export(project, "auto");
     meter.start();
     let result,
@@ -741,7 +746,9 @@
         customAudioId: options.customAudioId || null,
         silent: options.silent === true,
         ratio: options.ratio || null,
-        framing: options.framing === "cover" ? "cover" : "contain",
+        framing: options.framing === "contain" ? "contain" : "cover",
+        demo: options.demo === true,
+        demoSound: options.demoSound === true,
       },
       captionDraft: options.captionDraft,
       platformSong: tracks.some((track) => track.id === options.platformSong)
@@ -1014,7 +1021,7 @@
         .join("")}</ul></details>
       <div class="row"><button type="button" id="autoOwnAudio" class="soft" aria-describedby="audioRightsNotice">${icon("upload")} Use licensed audio</button><button type="button" id="autoSilent" class="soft" ${silent ? "disabled" : ""}>${icon("volume-x")} Silent version</button></div><small id="audioRightsNotice">Selecting your own audio confirms your permission to include it in exported videos.</small>
       <h3 id="autoSongHeading">Indian & Bollywood songs</h3><div class="paired-fields"><label>Song collection<select id="autoSongCollection">${songCollections.map((collection) => `<option ${collection === (active.songCollection || "Indian") ? "selected" : ""}>${collection}</option>`).join("")}</select></label><label>Song language<select id="autoSongLanguage">${languages.map((name) => `<option ${name === lang ? "selected" : ""}>${escape(name)}</option>`).join("")}</select></label></div><label>Search songs<input id="autoSongQuery" type="search" autocomplete="off" placeholder="Bollywood, title or artist…"></label><p id="autoSongSelection" class="auto-fine" role="status"></p><div id="autoSongResults"></div><button class="soft" type="button" onclick="browseMusic({collection:'Bollywood'})">Browse Bollywood catalog</button>
-      <small class="auto-fine">Platform-only songs; not embedded in this file. Availability and permitted uses depend on the destination account and region.</small>
+      <small class="auto-fine">Catalog links do not include audio. Availability and permitted uses depend on the destination account and region.</small>
     </section>`;
   }
 
@@ -1052,14 +1059,15 @@
       active.urls.push(active.customAudioUrl);
     }
     const app = document.getElementById("app");
-    app.innerHTML = `<div class="wrap wide auto-view autonomous-result"><h1 class="auto-heading">Your Reel</h1>
+    app.innerHTML = `<div class="wrap wide auto-view autonomous-result"><h1 class="auto-heading">${active.options.demo ? "Demo Reel" : "Your Reel"}</h1>
     <div class="auto-result">
       <section id="autoDelivery" class="auto-player"><span class="auto-pick">${icon(plan.pick && active.options.bed === null && !active.options.customAudio ? "award" : "sliders-horizontal")} ${plan.pick && active.options.bed === null && !active.options.customAudio ? "VibeSync Pick" : "Your version"} · ${escape(plan.style.label)}</span>
-        <video id="autoVideo" controls playsinline preload="metadata" src="${output.url}" poster="${output.cover}" aria-label="Your finished reel"></video>
+        <video id="autoVideo" controls playsinline preload="metadata" style="--reel-ratio:${output.metadata.width / output.metadata.height}" src="${output.url}" poster="${output.cover}" aria-label="Your finished reel"></video>
         <p class="auto-meta">${output.metadata.duration.toFixed(1)}s · ${project.resolution >= 1080 ? "Full HD" : "HD"} · ${project.audio.silent ? "No soundtrack" : escape(active.options.customAudio?.name || beds[project.audio.bed][0])}</p>
         <p class="auto-quality ${output.review.passed ? "pass" : "fail"}">${icon(output.review.passed ? "shield-check" : "shield-alert")} ${output.review.passed ? `${output.review.checks.filter((check) => check.status === "pass").length} checks passed${output.review.warnings.length ? ` · ${output.review.warnings.length} need review` : ""}` : "Quality check found problems"}${output.attempts > 1 ? " · corrected automatically once" : ""}</p>
         <div class="row auto-actions"><a id="downloadMix" class="primary" href="${output.url}" download="${escape(output.file.name)}">${icon("download")} Download</a><button id="shareMix" class="soft">${icon("share-2")} Share</button><button id="autoRegenerate" class="soft">${icon("refresh-cw")} Regenerate</button><button id="autoReset" class="soft">${icon("plus")} Create Another</button></div>
-        <div class="auto-version-picker" ${active.versions.length < 2 ? "hidden" : ""}><label>Version<select id="autoVersion">${active.versions.map((version, index) => `<option value="${version.id}" ${version.id === active.versionId ? "selected" : ""}>${index + 1} · ${escape(version.plan.style.label)} · ${escape(version.options.customAudio?.name || beds[version.output.project.audio.bed][0])}</option>`).join("")}</select></label><button id="autoRemoveVersion" class="soft icon-button" aria-label="Remove current version" title="Remove current version">${icon("trash-2")}</button></div>
+        <div id="autoSongHandoff">${platformSongActions(active.platformSong)}</div>
+        <div class="auto-version-picker" ${active.versions.length < 2 ? "hidden" : ""}><label>Version<select id="autoVersion">${active.versions.map((version, index) => `<option value="${version.id}" ${version.id === active.versionId ? "selected" : ""}>${index + 1} · ${escape(version.plan.style.label)} · ${escape(version.output.project.audio.silent ? "Silent" : version.options.customAudio?.name || beds[version.output.project.audio.bed][0])}</option>`).join("")}</select></label><button id="autoRemoveVersion" class="soft icon-button" aria-label="Remove current version" title="Remove current version">${icon("trash-2")}</button></div>
         <p id="shareStatus" role="status"></p>
         <details id="autoMore" class="auto-details"><summary>Details &amp; extras</summary><div class="row"><a id="autoCoverLink" class="soft" href="${output.cover}" download="VibeSync-cover.jpg">${icon("image-down")} Cover</a><button id="autoOpenStudio" class="soft">${icon("sliders-horizontal")} Open studio</button><button type="button" id="autoSaveProject" class="soft">${icon("save")} Save project</button><span id="autoSaveStatus" role="status" class="auto-fine"></span></div><small id="instructions"></small>
         <div class="row">${["Instagram", "Facebook", "WhatsApp Status", "YouTube Shorts"].map((name) => `<button class="soft" data-destination="${name}">${name}</button>`).join("")}</div>
@@ -1084,7 +1092,10 @@
     const status = document.getElementById("shareStatus");
     const video = document.getElementById("autoVideo");
     video.volume = 1;
-    video.muted = false;
+    video.muted = active.options.demo && !active.options.demoSound;
+    video.onended = () => {
+      if (session === active && video.isConnected) video.load();
+    };
     // Starts with sound when the browser allows it; the controls remain otherwise.
     video.play().catch(() => {
       status.textContent = "Press play to watch your Reel with its soundtrack.";
@@ -1237,6 +1248,7 @@
         returnVersionId: active.versionId,
       });
     };
+    active.regenerate = regenerate;
     document.getElementById("autoVersion").onchange = (event) =>
       restoreVersion(active, event.target.value);
     document.getElementById("autoRemoveVersion").onclick = () => {
@@ -1410,8 +1422,10 @@
       );
       const chosen = tracks.find((track) => track.id === active.platformSong);
       document.getElementById("autoSongSelection").textContent = chosen
-        ? `For ${project.platform}: ${chosen.title} · ${chosen.artist}. Not embedded in this video.`
+        ? `Platform selection: ${chosen.title} · ${chosen.artist}. The current file's soundtrack is listed above.`
         : "";
+      document.getElementById("autoSongHandoff").innerHTML =
+        platformSongActions(active.platformSong);
       songResults.querySelectorAll("[data-song]").forEach((button) => {
         button.onclick = () => {
           active.platformSong = Number(button.dataset.song);
@@ -1451,6 +1465,31 @@
       if (session && tracks.some((track) => track.id === id))
         session.platformSong = id;
     },
+    preparePlatformSong(id) {
+      if (!session?.output || !tracks.some((track) => track.id === id))
+        return false;
+      session.platformSong = id;
+      const active = session;
+      this.resume();
+      if (!active.output.project.audio.silent)
+        active.regenerate({
+          silent: true,
+          customAudio: null,
+          customAudioId: null,
+          bed: null,
+          style: active.plan.style.id,
+          musicOnly: true,
+        });
+      return true;
+    },
+    useLicensedSong(id) {
+      if (!session?.output || !tracks.some((track) => track.id === id))
+        return false;
+      session.platformSong = id;
+      this.resume();
+      document.getElementById("autoOwnAudio").click();
+      return true;
+    },
     resume() {
       if (!session?.output) return false;
       suspend();
@@ -1473,6 +1512,7 @@
             output: session.output,
             options: session.options,
             summary: session.summary,
+            platformSong: session.platformSong,
             versionId: session.versionId,
             versions: session.versions.map((version) => ({
               id: version.id,

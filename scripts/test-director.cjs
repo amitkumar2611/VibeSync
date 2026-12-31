@@ -8,6 +8,31 @@ const catalog = vm.runInNewContext(
   fs.readFileSync(require.resolve("../public/catalog.js"), "utf8") +
     "\n({ beds })",
 );
+test("cinematic themes have complete local photo and real-preview assets", () => {
+  const home = vm.runInNewContext(
+    fs.readFileSync(require.resolve("../public/home.js"), "utf8") +
+      "\nVibeHome.scenes",
+  );
+  const sources = JSON.parse(
+    fs.readFileSync(require.resolve("../public/home/sources.json"), "utf8"),
+  );
+  const rights = JSON.parse(
+    fs.readFileSync(require.resolve("../public/home/rights.json"), "utf8"),
+  );
+  assert.equal(home.length, 12);
+  assert.equal(new Set(home.map((scene) => scene.label)).size, 7);
+  assert.deepEqual(
+    Array.from(home, (scene) => scene.id),
+    sources.photos.map((photo) => photo.id),
+  );
+  for (const scene of home) {
+    assert(scene.bed >= 0 && scene.bed < catalog.beds.length);
+    const record = rights.photos.find((photo) => photo.id === scene.id);
+    assert(record.files.some((file) => file.file === `${scene.id}.mp4`));
+    for (const file of record.files)
+      assert(fs.existsSync(require.resolve("../public/home/" + file.file)));
+  }
+});
 
 const photo = (id, overrides = {}) => ({
   id,
@@ -118,6 +143,42 @@ test("explicit occasions, requested lengths and destinations change the plan", (
     reduced.project.clips.every(
       (clip) => clip.animation === "none" && clip.transition === "cut",
     ),
+  );
+});
+
+test("fill-frame crops retain detected faces or preserve the full image when they cannot fit", () => {
+  const portrait = photo("portrait", {
+    width: 1200,
+    height: 1600,
+    faces: [{ x: 0.1, y: 0.2, width: 0.25, height: 0.3 }],
+  });
+  const filled = director.plan([portrait], {
+    beds: catalog.beds,
+    framing: "cover",
+  });
+  const clip = filled.project.clips[0];
+  assert.equal(clip.fit, "cover");
+  assert.equal(clip.animation, "none");
+  const visible = 9 / 16 / (1200 / 1600);
+  const left = ((1 - clip.panX) * (1 - visible)) / 2;
+  assert(left <= 0.1 && left + visible >= 0.35);
+  const group = director.plan(
+    [
+      photo("group", {
+        width: 1600,
+        height: 900,
+        faces: [
+          { x: 0.02, y: 0.2, width: 0.2, height: 0.3 },
+          { x: 0.75, y: 0.2, width: 0.2, height: 0.3 },
+        ],
+      }),
+    ],
+    { beds: catalog.beds, framing: "cover" },
+  );
+  assert.equal(group.project.clips[0].fit, "contain");
+  assert.equal(
+    director.plan([portrait], { framing: "contain" }).project.clips[0].fit,
+    "contain",
   );
 });
 

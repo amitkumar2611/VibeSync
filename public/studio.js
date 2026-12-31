@@ -839,6 +839,7 @@
             ? 1.09 - 0.09 * progress
             : 1);
       if (contain) zoom = Math.min(1, 0.94 * zoom);
+      else if (!original && clip.stabilization?.length) zoom *= 1.06;
       const scale =
         (original || contain ? Math.min : Math.max)(
           boxWidth / sourceWidth,
@@ -879,32 +880,32 @@
       }
       if (!original)
         graphics.filter = `brightness(${clip.brightness}) contrast(${clip.contrast}) saturate(${clip.saturation})`;
-      if (contain && clip.stabilization?.length) {
+      let shiftX =
+        containedPan + (panX * Math.max(0, drawnWidth - boxWidth)) / 2;
+      let shiftY =
+        ((original ? 0 : clip.panY) * Math.max(0, drawnHeight - boxHeight)) / 2;
+      if (!original && clip.stabilization?.length) {
         const correction = root.VibeEnhance.offset(
           clip.stabilization,
           clip.in + progress * clip.duration * clip.speed,
         );
-        graphics.translate(
-          model.clamp(
-            correction.x * drawnWidth,
-            -(boxWidth - drawnWidth) / 2,
-            (boxWidth - drawnWidth) / 2,
-          ),
-          model.clamp(
-            correction.y * drawnHeight,
-            -(boxHeight - drawnHeight) / 2,
-            (boxHeight - drawnHeight) / 2,
-          ),
+        const marginX = Math.abs(boxWidth - drawnWidth) / 2;
+        const marginY = Math.abs(boxHeight - drawnHeight) / 2;
+        shiftX = model.clamp(
+          shiftX + correction.x * drawnWidth,
+          -marginX,
+          marginX,
+        );
+        shiftY = model.clamp(
+          shiftY + correction.y * drawnHeight,
+          -marginY,
+          marginY,
         );
       }
       graphics.drawImage(
         element,
-        -drawnWidth / 2 +
-          containedPan +
-          (panX * Math.max(0, drawnWidth - boxWidth)) / 2,
-        -drawnHeight / 2 +
-          ((original ? 0 : clip.panY) * Math.max(0, drawnHeight - boxHeight)) /
-            2,
+        -drawnWidth / 2 + shiftX,
+        -drawnHeight / 2 + shiftY,
         drawnWidth,
         drawnHeight,
       );

@@ -59,25 +59,63 @@ export function createStaticServer(directory = join(root, "public")) {
         pathname.endsWith("/") ? "index.html" : "",
       );
       const location = relative(base, await realpath(file));
+      const details = await stat(file);
       if (
         location.startsWith(".." + sep) ||
         isAbsolute(location) ||
-        !(await stat(file)).isFile()
+        !details.isFile()
       ) {
         response.writeHead(404);
         response.end();
         return;
       }
-      response.writeHead(200, {
+      const headers = {
         "Content-Type": types[extname(file)] || "application/octet-stream",
+        "Accept-Ranges": "bytes",
+        "Content-Length": details.size,
         "Cache-Control": "no-cache",
         "X-Content-Type-Options": "nosniff",
         "Referrer-Policy": "no-referrer",
         "Content-Security-Policy": contentSecurityPolicy(pathname),
-      });
-      if (request.method === "HEAD") response.end();
+      };
+      let start = 0;
+      let end = details.size - 1;
+      let statusCode = 200;
+      if (request.headers.range) {
+        const match = /^bytes=(\d*)-(\d*)$/.exec(request.headers.range.trim());
+        const suffix = match && !match[1] ? Number(match[2]) : 0;
+        start = match?.[1]
+          ? Number(match[1])
+          : Math.max(0, details.size - suffix);
+        end =
+          match?.[1] && match[2]
+            ? Math.min(Number(match[2]), details.size - 1)
+            : details.size - 1;
+        if (
+          !match ||
+          (!match[1] && (!Number.isSafeInteger(suffix) || suffix <= 0)) ||
+          !Number.isSafeInteger(start) ||
+          !Number.isSafeInteger(end) ||
+          start > end ||
+          start >= details.size ||
+          !details.size
+        ) {
+          response.writeHead(416, {
+            ...headers,
+            "Content-Length": 0,
+            "Content-Range": `bytes */${details.size}`,
+          });
+          response.end();
+          return;
+        }
+        statusCode = 206;
+        headers["Content-Range"] = `bytes ${start}-${end}/${details.size}`;
+        headers["Content-Length"] = end - start + 1;
+      }
+      response.writeHead(statusCode, headers);
+      if (request.method === "HEAD" || !details.size) response.end();
       else
-        createReadStream(file)
+        createReadStream(file, { start, end })
           .on("error", () => response.destroy())
           .pipe(response);
     } catch (error) {

@@ -22,6 +22,10 @@ checking its licence text and distribution obligations.
 
 ## Assets
 
+- Cinematic homepage photographs: Unsplash License; source URLs, acquisition date
+  and hashes in `public/home/sources.json` and `public/home/rights.json`, with usage
+  qualifications in `notices/home-visuals`. Previews are VibeSync-rendered examples
+  using original ISC instrumentals. No person or brand endorses VibeSync.
 - Lucide icons and Feather-derived portions: `notices/lucide`.
 - Manrope: `notices/manrope`.
 - Instrument Serif: `notices/instrument-serif`.

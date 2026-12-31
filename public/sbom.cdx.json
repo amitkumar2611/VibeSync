@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:6cd3939d-63e2-4f65-9000-858d3858d52e",
+  "serialNumber": "urn:uuid:9e40adac-64f1-4a77-bf13-cb87c981f98b",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-30T17:56:06.093Z",
+    "timestamp": "2026-12-31T04:25:49.545Z",
     "component": {
       "type": "application",
       "name": "vibesync",
@@ -5497,6 +5497,46 @@
           },
           {
             "location": "notices/instrument-serif"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "Cinematic homepage visuals@12 scenes",
+      "type": "library",
+      "name": "Cinematic homepage visuals",
+      "version": "12 scenes",
+      "properties": [
+        {
+          "name": "vibesync:type",
+          "value": "image and edited preview"
+        },
+        {
+          "name": "vibesync:status",
+          "value": "Review Required"
+        },
+        {
+          "name": "vibesync:commercial-use",
+          "value": "The source license permits app/commercial use. No endorsement is implied; identifiable-person, trademark and distribution restrictions still require review."
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Unsplash License"
+          }
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "public/home/sources.json"
+          },
+          {
+            "location": "public/home/rights.json"
+          },
+          {
+            "location": "notices/home-visuals"
           }
         ]
       }

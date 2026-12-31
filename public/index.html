@@ -12,6 +12,7 @@
     <title>VibeSync · You capture the moment. AI creates the magic.</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="studio.css" />
+    <link rel="stylesheet" href="home.css" />
   </head>
   <body>
     <a class="skip-link" href="#app">Skip to content</a>
@@ -36,6 +37,9 @@
           <button class="menu-preferences" onclick="go(4)">
             <i data-lucide="sliders-horizontal" aria-hidden="true"></i
             >Preferences
+          </button>
+          <button class="menu-preferences" onclick="VibeHome.credits()">
+            <i data-lucide="image" aria-hidden="true"></i>Visual credits
           </button>
           <div class="tools">
             <button class="soft" id="installApp" onclick="installHelp()">
@@ -73,6 +77,7 @@
     <script src="studio.js"></script>
     <script src="editor.js"></script>
     <script src="auto.js"></script>
+    <script src="home.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

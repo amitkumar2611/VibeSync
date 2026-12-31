@@ -1,0 +1,19 @@
+Cinematic Homepage Visuals
+
+The twelve photographic scenes are provided under the Unsplash License:
+https://unsplash.com/license
+
+That license permits downloading, copying, modifying, distributing and using
+the photographs, including commercial use. It does not permit selling unmodified
+copies or compiling a competing image service. Additional rights concerning
+identifiable people, properties and trademarks may apply. No person, photographer
+or place shown is represented as endorsing VibeSync.
+
+Exact source image URLs, acquisition date, curated input information and file
+hashes are recorded in public/home/sources.json and public/home/rights.json.
+The small video previews are locally rendered edits produced with VibeSync's
+existing planner/renderer and its original ISC-licensed instrumental recordings.
+They are demonstrations, not customer media, live generative video or user uploads.
+
+The homepage serves only local bundled files. Opening an explicit source or
+license link is the only action that visits the image provider.

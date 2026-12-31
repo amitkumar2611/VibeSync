@@ -1,1 +1,21 @@
-{"id":"./","name":"VibeSync","short_name":"VibeSync","description":"Match photos and videos with background music and share your edit.","display":"standalone","start_url":"./","scope":"./","background_color":"#faf9ff","theme_color":"#7039e6","icons":[{"src":"icon192.png","sizes":"192x192","type":"image/png"},{"src":"icon512.png","sizes":"512x512","type":"image/png"},{"src":"mask.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
+{
+  "id": "./",
+  "name": "VibeSync",
+  "short_name": "VibeSync",
+  "description": "Upload a moment. Create a cinematic Reel on your device.",
+  "display": "standalone",
+  "start_url": "./",
+  "scope": "./",
+  "background_color": "#181319",
+  "theme_color": "#181319",
+  "icons": [
+    { "src": "icon192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "mask.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
