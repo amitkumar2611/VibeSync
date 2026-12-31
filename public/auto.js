@@ -91,6 +91,18 @@
       .querySelectorAll("#autoVideo, #autoListen, #listen")
       .forEach((element) => element.pause());
   }
+  function pause() {
+    suspend();
+    if (!session?.processing) return;
+    const active = session;
+    active.token++;
+    active.confirmation?.(false);
+    active.renderer?.stop(new Error("Creation paused."));
+    active.renderer?.close().catch(() => {});
+    active.renderer = null;
+    active.processing = false;
+    active.paused = true;
+  }
 
   function rememberVersion(active) {
     const version = active.versions.find(
@@ -114,6 +126,7 @@
     active.renderer?.close().catch(() => {});
     active.renderer = null;
     active.processing = false;
+    active.paused = false;
     active.customAudioUrl = null;
     active.pendingAudio = null;
     Object.assign(active, version, { versionId: version.id });
@@ -712,11 +725,9 @@
   }
 
   function openStudio(media, project, customAudio) {
-    dispose();
+    root.VibeAuto.suspend();
     current = media[0];
     edit(project, customAudio);
-    if (modal.open)
-      modal.addEventListener("close", () => home(), { once: true });
   }
 
   async function start(media, options = {}, retained = null) {
@@ -724,7 +735,7 @@
     const retainedUrls = versions.map((version) => version.output.url);
     dispose(retainedUrls);
     if (!media?.length) throw new Error("Choose photos or videos first.");
-    nav(0);
+    nav(0, "processing");
     const app = document.getElementById("app");
     app.innerHTML = stageView(media);
     draw();
@@ -780,8 +791,7 @@
         );
         return;
       }
-      dispose();
-      home();
+      VibeNavigation.back();
     };
     try {
       if (!(await confirmRights(active)) || session !== active) return;
@@ -1026,6 +1036,10 @@
   }
 
   function result(active) {
+    nav(0, "reel", { version: active.versionId });
+    const version = active.versions.find(
+      (entry) => entry.id === active.versionId,
+    );
     const { output, plan, summary } = active;
     const project = output.project;
     const spec = director.platformSpec(project.platform);
@@ -1114,6 +1128,7 @@
         " Add a commercial song from the platform’s library if you want one. Confirm your audience before posting.";
     };
     const accepted = () => {
+      version.delivered = true;
       if (active.recordedAcceptance) return;
       active.recordedAcceptance = prefs().record({
         type: "accepted",
@@ -1171,6 +1186,8 @@
     };
     document.getElementById("autoCaption").oninput = (event) => {
       active.captionDraft = event.target.value;
+      version.saved = false;
+      version.captionDirty = true;
     };
     document.getElementById("autoOpenStudio").onclick = () => {
       project.postCaption = document.getElementById("autoCaption").value;
@@ -1182,9 +1199,12 @@
       const saveStatus = document.getElementById("autoSaveStatus");
       button.disabled = true;
       saveStatus.textContent = "Saving locally…";
+      const savedCaption = document.getElementById("autoCaption").value;
+      const savedAudio = active.options.customAudio;
       try {
-        project.postCaption = document.getElementById("autoCaption").value;
+        project.postCaption = savedCaption;
         project.platformSong = active.platformSong;
+        const savedProject = model.copy(project);
         const image = new Image();
         image.src = output.cover;
         await image.decode();
@@ -1197,12 +1217,21 @@
           .getContext("2d")
           .drawImage(image, 0, 0, canvas.width, canvas.height);
         await VibeStudio.drafts.save(
-          project,
+          savedProject,
           active.media,
-          active.options.customAudio,
+          savedAudio,
           canvas.toDataURL("image/jpeg", 0.65),
         );
         saveStatus.textContent = "Saved in Projects on this device";
+        for (const entry of active.versions) {
+          if (entry.output.project.id === savedProject.id) entry.saved = false;
+        }
+        const currentCaption =
+          active.versionId === version.id
+            ? active.captionDraft
+            : version.captionDraft;
+        version.saved = (currentCaption ?? captionText) === savedCaption;
+        if (version.saved) version.captionDirty = false;
       } catch (error) {
         saveStatus.textContent = `Not saved: ${error.message}`;
       } finally {
@@ -1210,6 +1239,13 @@
       }
     };
     document.getElementById("autoReset").onclick = () => {
+      if (
+        root.VibeAuto.hasUnsaved &&
+        !confirm(
+          "Create another Reel and discard these unsaved versions? Download or save them first to keep a copy.",
+        )
+      )
+        return;
       dispose();
       home();
     };
@@ -1461,6 +1497,28 @@
     start,
     dispose,
     suspend,
+    pause,
+    continue() {
+      if (!session?.paused) return this.resume();
+      const active = session;
+      VibeStudio.activateAudio();
+      const options = {
+        ...active.options,
+        captionDraft: active.captionDraft,
+        platformSong: active.platformSong,
+      };
+      if (active.plan)
+        Object.assign(options, {
+          project: active.plan.project,
+          style: active.plan.style.id,
+          bed: active.plan.project.audio.bed,
+        });
+      return start(active.media, options, {
+        versions: active.versions,
+        generation: active.generation,
+        returnVersionId: active.returnVersionId,
+      });
+    },
     selectSong(id) {
       if (session && tracks.some((track) => track.id === id))
         session.platformSong = id;
@@ -1490,10 +1548,30 @@
       document.getElementById("autoOwnAudio").click();
       return true;
     },
-    resume() {
-      if (!session?.output) return false;
+    resume(versionId) {
+      if (!session) return false;
+      if (
+        versionId &&
+        !session.versions.some((version) => version.id === versionId)
+      )
+        return false;
+      if (!session.output && session.versions.length) {
+        restoreVersion(
+          session,
+          session.returnVersionId || session.versions.at(-1).id,
+        );
+        return true;
+      }
+      if (!session.output) return false;
       suspend();
-      nav(0);
+      if (
+        versionId &&
+        session.versions.some((version) => version.id === versionId) &&
+        versionId !== session.versionId
+      ) {
+        restoreVersion(session, versionId);
+        return true;
+      }
       result(session);
       return true;
     },
@@ -1504,6 +1582,13 @@
     get rights() {
       return rightsConfirmed;
     },
+    get hasUnsaved() {
+      if (!session) return false;
+      return session.versions.some(
+        (version) =>
+          (!version.delivered && !version.saved) || version.captionDirty,
+      );
+    },
     get session() {
       return session
         ? {
@@ -1513,6 +1598,8 @@
             options: session.options,
             summary: session.summary,
             platformSong: session.platformSong,
+            processing: session.processing,
+            paused: !!session.paused,
             versionId: session.versionId,
             versions: session.versions.map((version) => ({
               id: version.id,

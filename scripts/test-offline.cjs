@@ -41,6 +41,9 @@ const { chromium } = require("playwright");
     await page.waitForSelector("#homeCreditsBody li");
     assert.equal(await page.locator("#homeCreditsBody li").count(), 12);
     await page.click("#homeCreditsClose");
+    await page.waitForFunction(
+      () => !document.getElementById("installInfo").open,
+    );
     assert.equal(await page.locator("#app input, #app select").count(), 0);
     await page.click("#uploadMedia");
     await page.setInputFiles("#files", path.resolve("public/Peaks.jpg"));
@@ -68,10 +71,26 @@ const { chromium } = require("playwright");
     );
     assert.equal(result.passed, true, "quality review");
     assert(result.bytes > 10000);
+    const originalURL = await page.locator("#downloadMix").getAttribute("href");
+    await page.locator(".brand").click();
+    await page.waitForSelector("#resumeReel");
+    await page.click("#resumeReel");
+    assert.equal(
+      await page.locator("#downloadMix").getAttribute("href"),
+      originalURL,
+    );
     await menu("Music");
     await page.locator('[data-collection="Bollywood"]').click();
     assert.equal(await page.locator("[data-catalog-id]").count(), 6);
     await page.fill("#catalogSearch", "Ilahi");
+    await menu("Projects");
+    await page.click("#appBack");
+    await page.waitForSelector("#catalogSearch");
+    assert.equal(await page.locator("#catalogSearch").inputValue(), "Ilahi");
+    page.once("dialog", (dialog) => {
+      assert.equal(dialog.type(), "beforeunload");
+      return dialog.accept();
+    });
     await page.reload();
     assert.equal(await page.locator("[data-catalog-id]").count(), 1);
     assert.match(await page.locator("#catalogSongs").innerText(), /Ilahi/);

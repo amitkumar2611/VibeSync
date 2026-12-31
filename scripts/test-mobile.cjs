@@ -56,7 +56,12 @@ async function run() {
         window.Capacitor = {
           getPlatform: () => platform,
           Plugins: {
-            App: { addListener: (_, callback) => (window.onBack = callback) },
+            App: {
+              addListener: (_, callback) => (window.onBack = callback),
+              minimizeApp: () => {
+                state.minimized = true;
+              },
+            },
             Share: { share: async (data) => state.calls.push(data) },
             StudioExport: {
               begin: ({ size }) => {
@@ -117,8 +122,27 @@ async function run() {
         await p.waitForSelector("#modal", { state: "hidden" });
       } else await p.keyboard.press("Escape");
       await p.waitForSelector("#modal", { state: "hidden" });
+      await p.waitForFunction(() => VibeNavigation.current.view === "match");
+      assert.equal(
+        await p.evaluate(() => VibeNavigation.current.view),
+        "match",
+      );
+      await menu("Music");
+      await menu("Projects");
+      if (platform === "android") await p.evaluate(() => window.onBack());
+      else await p.click("#appBack");
+      await p.waitForSelector("#catalogSearch");
+      assert.equal(
+        await p.evaluate(() => VibeNavigation.current.view),
+        "music",
+      );
       // Autonomous creation hands the finished file to the same native bridge.
-      await menu("Create");
+      await p.locator(".brand").click();
+      if (platform === "android") {
+        await p.evaluate(() => window.onBack());
+        assert.equal(await p.evaluate(() => testState.minimized), true);
+        assert.equal(await p.evaluate(() => batch.length), 1);
+      }
       await p.click("#tryDemo");
       await p.waitForSelector("#autoVideo", { timeout: 90000 });
       await p.waitForSelector('#autoDelivery #downloadMix[href="#"]');

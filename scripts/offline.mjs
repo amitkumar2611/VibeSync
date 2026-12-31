@@ -43,8 +43,12 @@ const classLabels=${JSON.stringify(read("labels.txt").split("\n"))}
 const offlineWasm=bytes("${base64(moduleName + ".wasm")}")
 ort.env.wasm.wasmPaths={wasm:URL.createObjectURL(new Blob([offlineWasm],{type:"application/wasm"})),mjs:localURL("${base64(moduleName + ".mjs")}","text/javascript")}
 function installHelp(){
- installInfo.innerHTML='<h2>VibeSync Offline</h2><p>Photo and video analysis, background music, editing and export run on this device. External listening links and social posting need internet access.</p><button class=soft onclick="installInfo.close()">Close</button>'
+ VibeNavigation.openDialog('install')
+ document.getElementById('appMenu').open=false
+ installInfo.setAttribute('aria-label','VibeSync Offline')
+ installInfo.innerHTML='<div class="dialog-navigation"><button class="header-back" onclick="VibeNavigation.back()">'+icon('arrow-left')+' Back</button><a href="#view=home" onclick="goHome(); return false" aria-label="VibeSync home">VibeSync</a></div><h2>VibeSync Offline</h2><p>Photo and video analysis, background music, editing and export run on this device. External listening links and social posting need internet access.</p>'
  installInfo.showModal()
+ draw()
 }
 `;
 const analysis = read("vision.js")
@@ -82,6 +86,7 @@ const code = {
   "editor.js": read("editor.js"),
   "auto.js": read("auto.js"),
   "home.js": read("home.js"),
+  "navigation.js": read("navigation.js"),
 };
 const html = read("index.html")
   .replace(/<link rel="(?:manifest|apple-touch-icon)" [^>]*>/g, "")

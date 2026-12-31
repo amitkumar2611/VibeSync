@@ -12,7 +12,8 @@ window.addEventListener("beforeinstallprompt", (e) => {
 });
 window.addEventListener("appinstalled", () => {
   pendingInstall = null;
-  installInfo.close();
+  if (installInfo.open && VibeNavigation.current.dialog === "install")
+    VibeNavigation.back();
   updateInstall();
 });
 updateInstall();
@@ -44,13 +45,16 @@ navigator.serviceWorker?.addEventListener("controllerchange", () =>
 );
 
 async function installHelp() {
-  if (pendingInstall && !standalone()) {
+  if (pendingInstall && !standalone() && !VibeNavigation.restoring) {
     const prompt = pendingInstall;
     pendingInstall = null;
     await prompt.prompt();
     if ((await prompt.userChoice).outcome === "accepted") return;
   }
-  installInfo.innerHTML = `<button style="float:right" onclick="installInfo.close()">Close</button><h2>VibeSync</h2>
+  VibeNavigation.openDialog("install");
+  document.getElementById("appMenu").open = false;
+  installInfo.setAttribute("aria-label", "Install VibeSync");
+  installInfo.innerHTML = `<div class="dialog-navigation"><button class="header-back" onclick="VibeNavigation.back()">${icon("arrow-left")} Back</button><a href="#view=home" onclick="goHome(); return false" aria-label="VibeSync home">VibeSync</a></div><h2>VibeSync</h2>
  <p>Open this link in your regular browser outside Instagram or WhatsApp.</p>
  <p><b>iPhone or iPad</b><br>In Safari, tap Share, then Add to Home Screen. Enable Open as Web App if shown and tap Add.</p>
  <p><b>Android</b><br>In Chrome, open the menu and choose Install app or Add to Home screen.</p>
@@ -71,5 +75,6 @@ async function installHelp() {
     }
   };
   installInfo.showModal();
+  draw();
   checkOffline(navigator.serviceWorker?.controller);
 }

@@ -17,9 +17,29 @@
   <body>
     <a class="skip-link" href="#app">Skip to content</a>
     <header>
-      <button class="brand" onclick="go(0)" aria-label="VibeSync home">
-        <b><i data-lucide="audio-lines" aria-hidden="true"></i></b>VibeSync
-      </button>
+      <div class="header-navigation">
+        <button
+          id="appBack"
+          class="header-back"
+          type="button"
+          hidden
+          aria-label="Back"
+          title="Back"
+        >
+          <i data-lucide="arrow-left" aria-hidden="true"></i><span>Back</span>
+        </button>
+        <a
+          class="brand"
+          href="#view=home"
+          onclick="
+            goHome();
+            return false;
+          "
+          aria-label="VibeSync home"
+        >
+          <b><i data-lucide="audio-lines" aria-hidden="true"></i></b>VibeSync
+        </a>
+      </div>
       <details class="app-menu" id="appMenu">
         <summary aria-label="Menu" title="Menu">
           <i data-lucide="menu" aria-hidden="true"></i>
@@ -78,6 +98,7 @@
     <script src="editor.js"></script>
     <script src="auto.js"></script>
     <script src="home.js"></script>
+    <script src="navigation.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

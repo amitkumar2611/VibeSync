@@ -199,6 +199,8 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 8px;
+  text-decoration: none;
+  min-height: 44px;
   color: var(--p);
   margin-right: 12px;
   white-space: nowrap;
@@ -570,7 +572,8 @@ button:disabled {
 .studio-delivery {
   position: absolute;
   z-index: 10;
-  top: 68px;
+  grid-row: 2 / 4;
+  top: 8px;
   right: 12px;
   bottom: 12px;
   width: min(430px, calc(100% - 24px));
@@ -696,6 +699,8 @@ button:disabled {
     font-size: 14px;
   }
   .studio-topbar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) repeat(3, 40px);
     padding: max(6px, env(safe-area-inset-top)) 6px 6px;
     gap: 3px;
   }
@@ -705,14 +710,27 @@ button:disabled {
     min-width: 40px;
     padding: 8px;
   }
-  .studio-topbar .studio-brand,
   #draftStatus {
     display: none;
   }
+  .studio-topbar .studio-brand {
+    display: flex;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .studio-topbar .studio-brand b {
+    display: inline;
+  }
   #projectName {
+    grid-row: 2;
+    grid-column: 1 / 4;
     flex: 1;
-    width: 60px;
+    width: 100%;
     padding: 7px 4px;
+  }
+  #renderMix {
+    grid-row: 2;
+    grid-column: 4 / -1;
   }
   .studio-topbar .primary {
     padding: 9px 8px;
@@ -862,7 +880,7 @@ button:disabled {
     min-height: 14px;
   }
   .studio-delivery {
-    top: max(60px, env(safe-area-inset-top));
+    top: 8px;
     right: 8px;
     bottom: 8px;
     width: calc(100% - 16px);
@@ -1143,6 +1161,53 @@ button:disabled {
 }
 .preferences-view h1 {
   font-size: 32px;
+}
+.header-navigation {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+.header-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.header-back[hidden] {
+  display: none;
+}
+.dialog-navigation {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.dialog-navigation a {
+  font-weight: 800;
+  color: var(--ink);
+}
+.brand {
+  cursor: pointer;
+}
+.brand:hover {
+  color: var(--p);
+}
+@media (max-width: 480px) {
+  .header-navigation {
+    gap: 10px;
+  }
+  .header-back {
+    padding: 8px;
+    font-size: 12px;
+  }
+  header .brand {
+    font-size: 20px;
+  }
 }
 .autonomous-result {
   max-width: 800px;

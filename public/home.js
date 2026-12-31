@@ -442,6 +442,7 @@
     loadMedia([theme.original || `home/${theme.id}.jpg`]);
   }
   async function credits() {
+    VibeNavigation.openDialog("credits");
     const state = active;
     const paused = state?.paused;
     if (state) {
@@ -453,8 +454,9 @@
     const dialog = document.getElementById("installInfo");
     dialog.classList.add("home-credits");
     dialog.setAttribute("aria-labelledby", "homeCreditsTitle");
-    dialog.innerHTML = `<h2 id="homeCreditsTitle">Visual credits</h2><div id="homeCreditsBody" role="status">Loading credits...</div><button id="homeCreditsClose" class="soft">Close</button>`;
-    document.getElementById("homeCreditsClose").onclick = () => dialog.close();
+    dialog.innerHTML = `<div class="dialog-navigation"><button id="homeCreditsClose" class="header-back">${icon("arrow-left")} Back</button><a href="#view=home" onclick="goHome(); return false" aria-label="VibeSync home">VibeSync</a></div><h2 id="homeCreditsTitle">Visual credits</h2><div id="homeCreditsBody" role="status">Loading credits...</div>`;
+    document.getElementById("homeCreditsClose").onclick = () =>
+      VibeNavigation.back();
     dialog.addEventListener(
       "close",
       () => {

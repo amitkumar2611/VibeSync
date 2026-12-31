@@ -88,7 +88,8 @@ or share**.
    not a simulated countdown. Cancel remains available.
 3. Watch the result, copy its caption/hashtags, then **Download** or **Share**.
    **Regenerate** creates another suitable version; **Create Another** releases
-   the current media and returns to upload. Nothing posts automatically.
+   the current media and returns to upload, with confirmation if unsaved versions
+   would be lost. Nothing posts automatically.
 
 **Customize (optional)** is closed by default and contains only Music (AI
 Recommended), Creative Style (AI Recommended) and Duration (Automatic). Its music
@@ -104,7 +105,41 @@ versions are retained; new generation is blocked when that count or the 192 MiB
 retained-output threshold is reached, rather than silently discarding an output.
 Download and explicitly remove a version to continue. Cancellation/failure keeps
 the selected previous result recoverable. Reloading or closing the page still
-discards unsaved versions.
+discards unsaved versions; the browser is asked to warn before leaving unsaved work.
+
+## Navigation And Returning To Work
+
+The visible **Back** control returns to the previous screen. Browser Back/Forward
+and Android Back follow the same history; a direct link without an earlier app
+screen returns Home. The VibeSync logo always opens the actual homepage, including
+inside the editor and help dialogs. **Menu → Create** resumes the current creation;
+it is deliberately different from Home.
+
+Home and ordinary navigation retain uploaded media, analysis, music choices,
+captions and completed versions in the current tab. **Return to your Reel** reopens
+the retained result. Leaving analysis or rendering pauses creation; returning offers
+**Continue creating**, retaining inputs and finished analysis. Interrupted rendering
+restarts from the retained plan, not from a resumable encoder checkpoint. Completed
+processing entries are replaced by their result so Back does not open a stale spinner.
+
+The editor's **Back** saves the draft and returns to its originating screen, keeping
+the automatic result intact. Forward restores the editor's timeline, selected clip,
+playhead, controls and completed export. Up to four editor views are retained for
+the current media selection. A failed save asks before discarding changes; declining
+keeps the editor and its history entry open. Credits and install help also close
+through Back or Escape without losing the underlying view.
+
+Replacing unsaved work, removing it, or starting another Reel requires confirmation.
+Normal Home/Back navigation does not. A browser reload or closed tab cannot retain
+in-memory files; browser unload warnings are best-effort and may be suppressed by
+the operating system. Save a project or download important results first. Projects
+remain in the existing device-local database; no migration or reset is performed.
+Expired temporary-view links recover to Home with a message, while catalog filters
+remain reloadable in the URL. Private media and captions are never written into URLs.
+
+Navigation screenshots: [phone catalog](docs/screenshots/navigation-music-phone.png),
+[phone editor](docs/screenshots/navigation-editor-phone.png), and
+[desktop projects](docs/screenshots/navigation-projects-desktop.png).
 
 Default HD/Full HD rendering is real time: a 15-second Reel takes about 15 seconds and the tab must
 stay visible; operating systems do not guarantee background MediaRecorder work.
@@ -389,6 +424,12 @@ the manual viewport. The complete suite has a twelve-minute watchdog. Enhancemen
 tests use a public-domain NASA portrait and deterministic synthetic video/audio,
 with actual encoded-file decoding, not customer media.
 
+`STUDIO_CHECK=navigation` covers Home/logo/Back/Forward, paused analysis, regeneration,
+editor save failure, byte-identical restored exports, captions, catalog filters,
+dialogs, deep links, reloads, delayed project loads and accessibility. Editor headers
+are checked at 320, 390, 768, 1024 and 1440 px. Native bridge and standalone offline
+tests cover the same navigation controller.
+
 ## Compliance and legal review
 
 Before public commercial use, run:
@@ -471,17 +512,18 @@ flowchart LR
    Choice --> Links[Official service and destination music-library links]
 ```
 
-| Module                                   | Role                                                                                                                 |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| [public/vision.js](public/vision.js)     | On-device analysis: scene group, mood, pace, numeric metrics, duplicate signature, focus point.                      |
-| [public/home.js](public/home.js)         | Cinematic scene lifecycle, local preview playback, opt-in sound, accessibility/power controls and live-demo handoff. |
-| [public/enhance.js](public/enhance.js)   | Integrity-checked YuNet inference, protected photo cleanup and robust translation estimation.                        |
-| [public/director.js](public/director.js) | Pure, Node-testable Creative Director: styles, ranking, curation, planning, variants, QA, preferences.               |
-| [public/auto.js](public/auto.js)         | Autonomous pipeline UI: stages, music engineering, export, quality review, delivery, regeneration.                   |
-| [public/reel.js](public/reel.js)         | Timeline model shared by the director and the studio.                                                                |
-| [public/studio.js](public/studio.js)     | Renderer, export validation and IndexedDB drafts.                                                                    |
-| [public/editor.js](public/editor.js)     | Manual Reel Studio, including the VibeSync Director mode.                                                            |
-| [public/catalog.js](public/catalog.js)   | Bundled instrumentals and the multilingual commercial catalog metadata.                                              |
+| Module                                       | Role                                                                                                                 |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| [public/vision.js](public/vision.js)         | On-device analysis: scene group, mood, pace, numeric metrics, duplicate signature, focus point.                      |
+| [public/home.js](public/home.js)             | Cinematic scene lifecycle, local preview playback, opt-in sound, accessibility/power controls and live-demo handoff. |
+| [public/navigation.js](public/navigation.js) | Hash/history routing, Back/Forward, guarded editor exits, dialogs and bounded view snapshots.                        |
+| [public/enhance.js](public/enhance.js)       | Integrity-checked YuNet inference, protected photo cleanup and robust translation estimation.                        |
+| [public/director.js](public/director.js)     | Pure, Node-testable Creative Director: styles, ranking, curation, planning, variants, QA, preferences.               |
+| [public/auto.js](public/auto.js)             | Autonomous pipeline UI: stages, music engineering, export, quality review, delivery, regeneration.                   |
+| [public/reel.js](public/reel.js)             | Timeline model shared by the director and the studio.                                                                |
+| [public/studio.js](public/studio.js)         | Renderer, export validation and IndexedDB drafts.                                                                    |
+| [public/editor.js](public/editor.js)         | Manual Reel Studio, including the VibeSync Director mode.                                                            |
+| [public/catalog.js](public/catalog.js)       | Bundled instrumentals and the multilingual commercial catalog metadata.                                              |
 
 - [API.md](API.md): browser/native interfaces, the project schema and the IndexedDB schema.
 - [STATUS.md](STATUS.md): implementation status, tests, limitations, operating costs and blockers.

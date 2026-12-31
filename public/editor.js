@@ -123,19 +123,44 @@ function showProjects() {
   renderProjects(document.getElementById("projectList"));
 }
 
+let openingProject = 0;
 async function openProject(projectId) {
+  const request = ++openingProject;
+  const revision = VibeNavigation.revision;
   try {
     const draft = await VibeStudio.drafts.load(projectId);
+    if (request !== openingProject || revision !== VibeNavigation.revision)
+      return;
     await loadMedia(
       draft.media.map((item) => item.file),
       draft,
     );
   } catch (error) {
-    home(`Could not open this draft: ${error.message}`);
+    if (request === openingProject && revision === VibeNavigation.revision)
+      home(`Could not open this draft: ${error.message}`, true);
   }
 }
 
-async function edit(restored, restoredAudio) {
+const studioViews = new Map();
+window.VibeEditor = {
+  resume(projectId) {
+    const state = studioViews.get(projectId);
+    if (
+      !state ||
+      !state.project.clips.every((clip) =>
+        batch.some((item) => item.id === clip.mediaId),
+      )
+    )
+      return false;
+    edit(state.project, state.audio, state);
+    return true;
+  },
+  clear() {
+    studioViews.clear();
+  },
+};
+
+async function edit(restored, restoredAudio, retained = null) {
   if (!batch.length || !current) return createReel();
   current.el.pause?.();
   document.getElementById("listen")?.pause();
@@ -177,21 +202,23 @@ async function edit(restored, restoredAudio) {
     alert(error.message);
     return;
   }
-  const history = new model.History(project);
-  let selectedId = project.clips[0].id;
+  const history = retained?.history || new model.History(project);
+  nav(0, "studio", { project: project.id });
+  let selectedId = retained?.selectedId || project.clips[0].id;
   let exported,
     exportURL,
     saveTimer,
     saveQueue = Promise.resolve(),
     closed = false,
     closing = false,
+    closeRequest = null,
     busy = false,
     nativePreparing = false,
     exportToken = 0,
     sorting,
     lastSaved = "",
     musicToken = 0;
-  const audioFiles = new Map();
+  const audioFiles = new Map(retained?.audioFiles || []);
   if (restoredAudio && project.audio.assetId)
     audioFiles.set(project.audio.assetId, restoredAudio);
   const optionList = (entries, selected) =>
@@ -206,7 +233,7 @@ async function edit(restored, restoredAudio) {
   modal.classList.add("reel-studio");
   modal.setAttribute("aria-label", "VibeSync Reel Studio");
   modal.innerHTML = `<div class="studio-shell" data-panel="project">
-    <div class="studio-topbar">${tool("closeStudio", "arrow-left", "Close editor")}<span class="studio-brand">${icon("clapperboard")} <b>VibeSync</b></span><input id="projectName" aria-label="Project name" maxlength="80" value="${reelEscape(project.name)}"><span id="draftStatus" role="status">Local draft</span>${tool("undoEdit", "undo-2", "Undo")}${tool("redoEdit", "redo-2", "Redo")}${tool("saveProject", "save", "Save draft")}<button id="renderMix" class="primary" disabled>${icon("download")} Export</button></div>
+    <div class="studio-topbar"><button type="button" id="closeStudio" class="header-back" aria-label="Back" title="Back">${icon("arrow-left")} Back</button><a class="studio-brand" href="#view=home" onclick="goHome(); return false" aria-label="VibeSync home">${icon("clapperboard")} <b>VibeSync</b></a><input id="projectName" aria-label="Project name" maxlength="80" value="${reelEscape(project.name)}"><span id="draftStatus" role="status">Local draft</span>${tool("undoEdit", "undo-2", "Undo")}${tool("redoEdit", "redo-2", "Redo")}${tool("saveProject", "save", "Save draft")}<button id="renderMix" class="primary" disabled>${icon("download")} Export</button></div>
     <div class="studio-workspace">
       <aside class="studio-project studio-panel"><h2>Reel</h2><label>Creative mode<select id="creationMode">${optionList(
         [
@@ -913,24 +940,62 @@ async function edit(restored, restoredAudio) {
   renderer.onState = controls;
   find("rights").onchange = controls;
   async function closeEditor() {
-    if (closing || closed) return;
-    closing = true;
-    exportToken++;
-    renderer.stop(busy ? new Error("Export cancelled.") : undefined);
-    const saved = await saveDraft();
-    if (
-      saved ||
-      confirm(
-        "This draft could not be saved. Close the editor and discard these unsaved changes?",
+    if (closed) return true;
+    if (closeRequest) return closeRequest;
+    closeRequest = (async () => {
+      closing = true;
+      if (modal.contains(document.activeElement)) document.activeElement.blur();
+      exportToken++;
+      find("exportPreview").pause();
+      renderer.stop(busy ? new Error("Export cancelled.") : undefined);
+      const saved = await saveDraft();
+      if (
+        !saved &&
+        !confirm(
+          "This draft could not be saved. Close the editor and discard these unsaved changes?",
+        )
       )
-    )
+        return false;
+      if (saved) {
+        studioViews.set(project.id, {
+          project: model.copy(project),
+          audio: audioFiles.get(project.audio.assetId),
+          audioFiles,
+          history,
+          selectedId,
+          time: renderer.time,
+          panel: shell.dataset.panel,
+          advanced: find("advancedMode").checked,
+          rights: find("rights").checked,
+          exported,
+          delivery: {
+            hidden: find("delivery").hidden,
+            caption: find("exportCaption").value,
+            status: find("shareStatus").textContent,
+            instructions: find("instructions").textContent,
+          },
+        });
+        while (studioViews.size > 4)
+          studioViews.delete(studioViews.keys().next().value);
+      }
+      const finished = new Promise((resolve) =>
+        modal.addEventListener("close", resolve, { once: true }),
+      );
       modal.close();
-    closing = false;
+      await finished;
+      return true;
+    })();
+    try {
+      return await closeRequest;
+    } finally {
+      closing = false;
+      closeRequest = null;
+    }
   }
-  find("closeStudio").onclick = closeEditor;
+  find("closeStudio").onclick = () => VibeNavigation.back();
   modal.oncancel = (event) => {
     event.preventDefault();
-    closeEditor();
+    VibeNavigation.back();
   };
   find("saveProject").onclick = saveDraft;
   find("projectName").onchange = () =>
@@ -1289,6 +1354,10 @@ async function edit(restored, restoredAudio) {
       find("shareStatus").textContent = "Select and copy the caption.";
     }
   };
+  find("exportCaption").oninput = () => {
+    project.postCaption = find("exportCaption").value;
+    scheduleSave();
+  };
   find("closeDelivery").onclick = () => {
     find("exportPreview").pause();
     find("delivery").hidden = true;
@@ -1411,8 +1480,29 @@ async function edit(restored, restoredAudio) {
   };
   refresh();
   try {
-    await renderer.render(project, 0);
+    if (retained) {
+      shell.dataset.panel = retained.panel;
+      find("advancedMode").checked = retained.advanced;
+      find("advancedMode").dispatchEvent(new Event("change"));
+      find("rights").checked = retained.rights;
+    }
+    await renderer.render(project, retained?.time || 0);
     await loadMusic();
+    if (retained?.exported && !closed) {
+      exported = retained.exported;
+      exportURL = URL.createObjectURL(exported);
+      find("delivery").hidden = retained.delivery.hidden;
+      find("exportPreview").src = exportURL;
+      find("exportCaption").value = retained.delivery.caption;
+      find("shareStatus").textContent = retained.delivery.status;
+      find("instructions").textContent = retained.delivery.instructions;
+      if (window.deviceDelivery)
+        await window.deviceDelivery(exported, find("delivery"));
+      else {
+        find("downloadMix").href = exportURL;
+        find("downloadMix").download = exported.name;
+      }
+    }
     scheduleSave();
   } catch (error) {
     notify(error.message);

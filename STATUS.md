@@ -7,6 +7,41 @@ or store release is complete. The web release is hosted on
 main-branch Deploy Website workflow. Native-build limitations
 and deferred capabilities are tracked separately below.
 
+## Navigation And State Preservation
+
+The December 31 navigation update separates **Home** from **Resume/Create** and
+adds visible Back controls to normal views, the editor and help dialogs. Browser
+Back/Forward and Android Back use the same session history. No uploaded media,
+private caption or project content is serialized into a URL.
+
+Home retains the current media and result. Analysis/rendering pauses when leaving;
+Continue retains inputs, source IDs, completed analyses and the current creative
+plan. A new encoder run is required after interruption. Completed processing entries
+are replaced by their result. Legacy music-match captions and choices are retained.
+Saved-project reads are rejected if navigation changes before they complete.
+
+Editor Back saves and returns to the originating screen instead of deleting the
+automatic result. Forward restores the editor and completed export. Save failures
+keep the editor open when discard is declined, including the correct history entry.
+Create Another and media replacement warn only for unsaved work; ordinary Home and
+Back do not. Browser unload protection is best-effort, not durable storage. Reloads
+still require a saved project or downloaded file; temporary links recover gracefully.
+The IndexedDB schema and existing saved projects are unchanged.
+
+The complete `npm run verify` and full WebKit studio suite pass, including all
+30 unit tests, PWA update/recovery, real automatic and 4K manual exports, offline
+creation, and Android/iOS browser bridge simulations. Navigation checks cover
+editor headers at 320/390/768/1024/1440 px, WCAG A/AA checks, actual exported-byte
+preservation, declined loss prompts, dialogs, deep links and stale-load races.
+Screenshots are retained under `docs/screenshots`. Hosted publication is verified
+separately against the exact commit's Pages and Regression Tests runs.
+Two older full-suite assertions expected destructive navigation and were updated
+to explicitly confirm replacement and require preservation of the original Reel.
+WebKit's metadata-only preload does not guarantee a decoded export preview; the
+regression exercises real playback before checking its frame. Leaving the editor
+explicitly pauses this preview. No encoder, media-format or quality assertion was
+removed to qualify the navigation change.
+
 ## Cinematic Homepage
 
 The December 31 redesign keeps one upload action and the existing creation

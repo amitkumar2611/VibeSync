@@ -1,4 +1,4 @@
-const version = "vibesync-v7-cinematic-home-20261231-13";
+const version = "vibesync-v8-navigation-20261231-14";
 const assets = [
   "Beach.jpg",
   "City.jpg",
@@ -8,6 +8,7 @@ const assets = [
   "app.js",
   "auto.js",
   "home.js",
+  "navigation.js",
   "home.css",
   "home/sources.json",
   "home/rights.json",
@@ -100,6 +101,7 @@ self.addEventListener("install", (e) =>
         "app.js",
         "auto.js",
         "home.js",
+        "navigation.js",
         "home.css",
         "catalog.js",
         "director.js",

@@ -11,16 +11,18 @@ const publicLink = "https://amitkumar2611.github.io/VibeSync/";
 document.body.classList.add("packaged");
 if (androidDevice)
   nativeApp.addListener("backButton", () => {
-    if (installInfo.open) installInfo.close();
+    if (installInfo.open) VibeNavigation.back();
     else if (modal.open) {
-      if (window.reelEditor?.close) window.reelEditor.close();
+      if (window.reelEditor?.close) VibeNavigation.back();
       else modal.close();
-    } else if (page !== 0) go(0);
-    else if (current || batch.length) home();
+    } else if (VibeNavigation.current.view !== "home") VibeNavigation.back();
     else nativeApp.minimizeApp();
   });
 function installHelp() {
-  installInfo.innerHTML = `<button style="float:right" onclick="installInfo.close()">Close</button>
+  VibeNavigation.openDialog("install");
+  document.getElementById("appMenu").open = false;
+  installInfo.setAttribute("aria-label", "VibeSync app");
+  installInfo.innerHTML = `<div class="dialog-navigation"><button class="header-back" onclick="VibeNavigation.back()">${icon("arrow-left")} Back</button><a href="#view=home" onclick="goHome(); return false" aria-label="VibeSync home">VibeSync</a></div>
  <h2>VibeSync · 2.0 beta</h2><p>Your photos, videos and song matching stay on this device. Listening links open other services and send the song search terms.</p>
  <p>Clear favourites and recent matches from Saved and History. Delete local drafts and their stored media from Projects. Choose Remove media to release your current selection.</p>
  <p>Save keeps a copy in ${androidDevice ? "Movies/VibeSync" : "Photos"}. Share opens the system app chooser. Temporary exports older than a day are removed at the next app launch.</p>
@@ -33,6 +35,7 @@ function installHelp() {
     }
   };
   installInfo.showModal();
+  draw();
 }
 function chunkData(blob) {
   return new Promise((resolve, reject) => {

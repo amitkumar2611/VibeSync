@@ -122,6 +122,18 @@ async function musicOptions(page) {
   await openDetails(page, "autoAdjust");
   await openDetails(page, "autoMusicOptions");
 }
+async function createAnother(page) {
+  const accept = (dialog) => {
+    assert.match(dialog.message(), /^Create another Reel and discard/);
+    return dialog.accept();
+  };
+  page.once("dialog", accept);
+  try {
+    await page.click("#autoReset");
+  } finally {
+    page.removeListener("dialog", accept);
+  }
+}
 
 async function main() {
   const { createStaticServer } = await import("./serve.mjs");
@@ -148,6 +160,443 @@ async function main() {
     browser.close().catch(() => {});
   }, 12 * 60000);
   try {
+    if (
+      !process.env.STUDIO_CHECK ||
+      process.env.STUDIO_CHECK === "navigation"
+    ) {
+      checking("logo returns home without discarding the Reel");
+      for (const width of [1440, 390]) {
+        const context = await browser.newContext({
+          viewport: { width, height: 960 },
+          serviceWorkers: "block",
+        });
+        const page = await context.newPage();
+        const errors = [];
+        page.on("pageerror", (error) => errors.push(error.message));
+        const checkNavigation = async (label) => {
+          assert.equal(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth > innerWidth,
+            ),
+            false,
+            label + " overflow",
+          );
+          const accessibility = await new AxeBuilder({ page })
+            .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+            .analyze();
+          assert.deepEqual(
+            accessibility.violations.map((issue) => ({
+              id: issue.id,
+              nodes: issue.nodes.map((node) => node.target),
+            })),
+            [],
+            label + " accessibility",
+          );
+        };
+        await page.goto(base);
+        assert.equal(await page.locator("#appBack").isVisible(), false);
+        await page.evaluate(() => {
+          const original = analyze;
+          window.heldAnalysis = false;
+          analyze = async (...args) => {
+            window.heldAnalysis = true;
+            await new Promise((resolve) => {
+              window.releaseNavigationAnalysis = resolve;
+            });
+            analyze = original;
+            return original(...args);
+          };
+        });
+        await page.click("#uploadMedia");
+        await page.setInputFiles("#files", path.join(publicRoot, "Peaks.jpg"));
+        await page.waitForFunction(() => window.heldAnalysis);
+        await clickMenu(page, "Create");
+        assert.equal(await page.locator("#analysisProgress").isVisible(), true);
+        assert.equal(await page.evaluate(() => pendingWork.running), true);
+        await page.click("#appBack");
+        await page.waitForSelector("#uploadMedia");
+        assert.equal(await page.evaluate(() => pendingWork.items.length), 1);
+        const heldId = await page.evaluate(() => batch[0].id);
+        await page.evaluate(() => window.releaseNavigationAnalysis());
+        await page.goForward();
+        await page.waitForSelector("#resumeProcessing");
+        await page.click("#resumeProcessing");
+        await waitForCreation(page);
+        assert.equal(await page.locator(".auto-error").count(), 0);
+        await page.fill("#autoCaption", "My retained navigation caption");
+        const original = await page.evaluate(() => ({
+          url: VibeAuto.session.output.url,
+          version: VibeAuto.session.versionId,
+          media: batch[0].id,
+        }));
+        assert.equal(original.media, heldId);
+        await page.locator(".brand").click();
+        await page.waitForSelector("#uploadMedia");
+        assert(await page.evaluate(() => !!VibeHome.state));
+        assert.deepEqual(
+          await page.evaluate(() => ({
+            url: VibeAuto.session.output.url,
+            version: VibeAuto.session.versionId,
+            media: batch[0].id,
+          })),
+          original,
+        );
+        await page.click("#resumeReel");
+        await page.waitForSelector("#autoVideo");
+        assert.equal(
+          await page.locator("#autoCaption").inputValue(),
+          "My retained navigation caption",
+        );
+        assert.equal(
+          await page.locator("#downloadMix").getAttribute("href"),
+          original.url,
+        );
+        assert.equal(await page.locator("#appBack").isVisible(), true);
+        await clickMenu(page, "Music");
+        await page.fill("#catalogSearch", "Ilahi");
+        await clickMenu(page, "Projects");
+        await page.click("#appBack");
+        await page.waitForSelector("#catalogSearch");
+        assert.equal(
+          await page.locator("#catalogSearch").inputValue(),
+          "Ilahi",
+        );
+        await page.goBack();
+        await page.waitForSelector("#autoVideo");
+        assert.equal(
+          await page.locator("#downloadMix").getAttribute("href"),
+          original.url,
+        );
+        assert.equal(
+          await page.locator("#autoCaption").inputValue(),
+          "My retained navigation caption",
+        );
+        await page.goForward();
+        await page.waitForSelector("#catalogSearch");
+        assert.equal(
+          await page.locator("#catalogSearch").inputValue(),
+          "Ilahi",
+        );
+        await clickMenu(page, "Create");
+        const decline = page
+          .waitForEvent("dialog")
+          .then((dialog) => dialog.dismiss());
+        await page.click("#autoReset");
+        await decline;
+        assert.equal(
+          await page.locator("#downloadMix").getAttribute("href"),
+          original.url,
+        );
+        await page.locator(".brand").click();
+        const declinedUpload = page
+          .waitForEvent("dialog")
+          .then((dialog) => dialog.dismiss());
+        await page.click("#uploadMedia");
+        await page.setInputFiles("#files", path.join(publicRoot, "Beach.jpg"));
+        await declinedUpload;
+        assert.equal(
+          await page.evaluate(() => VibeAuto.session.output.url),
+          original.url,
+        );
+        await page.click("#resumeReel");
+        await page.evaluate(() =>
+          document.getElementById("autoOpenStudio").click(),
+        );
+        await page.waitForFunction(() => !!window.reelEditor?.renderer.audio);
+        await page.locator("#projectName").fill("Navigation draft");
+        await page.locator("#projectName").press("Tab");
+        const editorProject = await page.evaluate(() => reelEditor.project.id);
+        await page.check("#rights");
+        await page.locator("#seconds").fill("2");
+        await page.locator("#seconds").press("Tab");
+        const editorDownload = page.waitForEvent("download");
+        await page.click("#renderMix");
+        const editorBytes = fs.readFileSync(
+          await (await editorDownload).path(),
+        );
+        await page
+          .locator("#exportCaption")
+          .fill("Retained editor export caption");
+        await page.evaluate(() => {
+          window.navigationPreview = document.getElementById("exportPreview");
+          navigationPreview.muted = true;
+          return navigationPreview.play();
+        });
+        await page.waitForFunction(() => navigationPreview.currentTime > 0.05);
+        await page.goBack();
+        await page.waitForFunction(
+          () => !document.getElementById("modal").open,
+        );
+        assert.equal(
+          await page.locator("#downloadMix").getAttribute("href"),
+          original.url,
+        );
+        assert.equal(await page.evaluate(() => navigationPreview.paused), true);
+        await page.goForward();
+        await page.waitForFunction(() => !!window.reelEditor?.renderer.audio);
+        assert.equal(
+          await page.locator("#projectName").inputValue(),
+          "Navigation draft",
+        );
+        assert.equal(
+          await page.evaluate(() => reelEditor.project.id),
+          editorProject,
+        );
+        await page.waitForSelector("#delivery:not([hidden])");
+        assert.equal(
+          await page.locator("#exportCaption").inputValue(),
+          "Retained editor export caption",
+        );
+        const restoredDownload = page.waitForEvent("download");
+        await page.locator("#modal #downloadMix").click();
+        assert.deepEqual(
+          fs.readFileSync(await (await restoredDownload).path()),
+          editorBytes,
+        );
+        await page.evaluate(() => {
+          const video = document.getElementById("exportPreview");
+          video.muted = true;
+          return video.play();
+        });
+        await page.waitForFunction(
+          () => document.getElementById("exportPreview").readyState >= 2,
+        );
+        await page.evaluate(async () => {
+          const video = document.getElementById("exportPreview");
+          await VibeStudio.mediaReady(video, "seeked", () => {
+            video.currentTime = 1;
+          });
+          video.pause();
+        });
+        for (const viewportWidth of width === 390
+          ? [320, 390, 768]
+          : [1024, 1440]) {
+          await page.setViewportSize({ width: viewportWidth, height: 960 });
+          await page.evaluate(
+            () =>
+              new Promise((resolve) =>
+                requestAnimationFrame(() => requestAnimationFrame(resolve)),
+              ),
+          );
+          assert.equal(await page.locator("#closeStudio").isVisible(), true);
+          assert.equal(await page.locator(".studio-brand").isVisible(), true);
+          assert.equal(
+            await page.evaluate(
+              () =>
+                document.getElementById("delivery").getBoundingClientRect()
+                  .top >=
+                document.querySelector(".studio-topbar").getBoundingClientRect()
+                  .bottom,
+            ),
+            true,
+          );
+          await checkNavigation(`editor ${viewportWidth}`);
+          await page.screenshot({
+            path: path.join(work, `navigation-editor-${viewportWidth}.png`),
+          });
+        }
+        await page.setViewportSize({ width, height: 960 });
+        await page.evaluate(() => {
+          window.originalDraftSave = VibeStudio.drafts.save;
+          VibeStudio.drafts.save = async () => {
+            throw new Error("Test storage unavailable");
+          };
+        });
+        await page.locator("#projectName").fill("Unsaved navigation draft");
+        await page.locator("#projectName").press("Tab");
+        const declinedBack = page
+          .waitForEvent("dialog")
+          .then((dialog) => dialog.dismiss());
+        await page.goBack();
+        await declinedBack;
+        await page.waitForFunction(
+          () =>
+            location.hash === "#view=studio" &&
+            document.getElementById("modal").open,
+        );
+        assert.equal(
+          await page.locator("#projectName").inputValue(),
+          "Unsaved navigation draft",
+        );
+        await page.evaluate(() => {
+          VibeStudio.drafts.save = window.originalDraftSave;
+        });
+        await page.locator(".studio-brand").click();
+        await page.waitForSelector("#resumeReel");
+        assert.equal(await page.locator("#modal").isVisible(), false);
+        await page.click("#resumeReel");
+        await page.click("#autoRegenerate");
+        await page.waitForSelector("#autoStages");
+        await page.click("#appBack");
+        await page.waitForSelector("#autoVideo");
+        assert.equal(
+          await page.locator("#downloadMix").getAttribute("href"),
+          original.url,
+        );
+        await page.locator(".brand").click();
+        await page.click("#resumeReel");
+        await page.waitForSelector("#autoVideo");
+        assert.equal(
+          await page.locator("#downloadMix").getAttribute("href"),
+          original.url,
+        );
+        await createAnother(page);
+        await page.waitForSelector("#uploadMedia");
+        assert.equal(await page.evaluate(() => VibeAuto.session), null);
+        await clickMenu(page, "Music");
+        await page.click(".example:nth-child(2)");
+        await page.waitForSelector("#copyText");
+        await page.locator("#styleChoice").selectOption("Emotional");
+        await page.locator("#place").fill("Mountain trail");
+        await page.locator("#copyText").fill("My retained match caption");
+        await page.locator("#query").fill("Unsubmitted music search");
+        const matchId = await page.evaluate(() => current.id);
+        await clickMenu(page, "Projects");
+        await page.click("#appBack");
+        await page.waitForSelector("#copyText");
+        assert.equal(await page.evaluate(() => current.id), matchId);
+        assert.equal(
+          await page.locator("#copyText").inputValue(),
+          "My retained match caption",
+        );
+        assert.equal(
+          await page.locator("#place").inputValue(),
+          "Mountain trail",
+        );
+        assert.equal(
+          await page.locator("#styleChoice").inputValue(),
+          "Emotional",
+        );
+        assert.equal(
+          await page.locator("#query").inputValue(),
+          "Unsubmitted music search",
+        );
+        const matchRoute = await page.evaluate(() => VibeNavigation.current);
+        await page.locator('a[href="#app"]').focus();
+        await page.keyboard.press("Enter");
+        assert.deepEqual(
+          await page.evaluate(() => VibeNavigation.current),
+          matchRoute,
+        );
+        await clickMenu(page, "Visual credits");
+        await page.waitForSelector("#homeCreditsTitle");
+        await page.goBack();
+        await page.waitForFunction(
+          () => !document.getElementById("installInfo").open,
+        );
+        assert.equal(
+          await page.locator("#copyText").inputValue(),
+          "My retained match caption",
+        );
+        await page.goForward();
+        await page.waitForSelector("#homeCreditsTitle");
+        await page.keyboard.press("Escape");
+        await page.waitForFunction(
+          () => !document.getElementById("installInfo").open,
+        );
+        await clickMenu(page, "Install app");
+        await page.waitForSelector("#appAddress");
+        await page
+          .locator('#installInfo a[aria-label="VibeSync home"]')
+          .click();
+        await page.waitForSelector("#resumeReel");
+        assert.equal(await page.locator("#installInfo").isVisible(), false);
+        for (const [label, route] of [
+          ["Projects", "projects"],
+          ["Preferences", "preferences"],
+          ["Compliance", "compliance"],
+          ["Music", "music"],
+        ]) {
+          await clickMenu(page, label);
+          await page.waitForFunction(
+            (view) => VibeNavigation.current.view === view,
+            route,
+          );
+          if (route === "compliance")
+            await page.waitForSelector(".compliance-list");
+          assert.equal(await page.locator("#appBack").isVisible(), true);
+          await checkNavigation(`${label} ${width}`);
+          await page.screenshot({
+            path: path.join(work, `navigation-${route}-${width}.png`),
+            fullPage: true,
+          });
+          await page.click("#appBack");
+          await page.waitForSelector("#resumeReel");
+          assert.equal(await page.locator("#appBack").isVisible(), false);
+        }
+        await clickMenu(page, "Music");
+        for (const name of ["Saved songs", "History"]) {
+          await page.getByRole("button", { name, exact: true }).click();
+          await page.waitForSelector("#songList");
+          await checkNavigation(`${name} ${width}`);
+          await page.click("#appBack");
+          await page.waitForSelector("#catalogSearch");
+        }
+        assert.deepEqual(errors, []);
+        await clickMenu(page, "Projects");
+        await page.waitForSelector("[data-project]");
+        await page.evaluate(() => {
+          const load = VibeStudio.drafts.load;
+          VibeStudio.drafts.load = async (id) => {
+            await new Promise((resolve) => {
+              window.releaseProjectLoad = resolve;
+            });
+            const draft = await load(id);
+            window.projectLoadFinished = true;
+            return draft;
+          };
+        });
+        await page.locator("[data-project]").first().click();
+        await page.waitForFunction(() => !!window.releaseProjectLoad);
+        await page.locator(".brand").click();
+        await page.evaluate(() => window.releaseProjectLoad());
+        await page.waitForFunction(() => window.projectLoadFinished);
+        assert.equal(await page.locator("#uploadMedia").isVisible(), true);
+        assert.equal(await page.locator("#modal").isVisible(), false);
+        await context.close();
+        results.push({
+          navigationWidth: width,
+          logoHome: true,
+          reelPreserved: true,
+        });
+      }
+      const links = await browser.newContext({ serviceWorkers: "block" });
+      const linked = await links.newPage();
+      await linked.goto(base + "#view=music&collection=Bollywood&query=Ilahi");
+      await linked.waitForSelector("#catalogSearch");
+      assert.equal(
+        await linked.locator("#catalogSearch").inputValue(),
+        "Ilahi",
+      );
+      await linked.reload();
+      assert.equal(
+        await linked.locator("#catalogSearch").inputValue(),
+        "Ilahi",
+      );
+      await linked.click("#appBack");
+      await linked.waitForSelector("#uploadMedia");
+      for (const fragment of [
+        "#view=reel",
+        "#view=studio",
+        "#view=unknown",
+        "#view=home&dialog=install",
+      ]) {
+        await linked.goto(base + fragment);
+        await linked.reload();
+        if (fragment.includes("dialog")) {
+          await linked.waitForSelector("#appAddress");
+          await linked.locator("#installInfo .header-back").click();
+          await linked.waitForFunction(
+            () => !document.getElementById("installInfo").open,
+          );
+        } else await linked.waitForSelector("#uploadMedia");
+      }
+      await links.close();
+      if (process.env.STUDIO_CHECK === "navigation") {
+        console.log(JSON.stringify({ evidence: work, results }, null, 2));
+        return;
+      }
+    }
     if (!process.env.STUDIO_CHECK || process.env.STUDIO_CHECK === "home") {
       checking("cinematic home lifecycle and reduced motion");
       for (const [reducedMotion, economy] of [
@@ -506,7 +955,7 @@ async function main() {
       );
       assert.equal(verifiedTracks.length, 20);
       assert(verifiedTracks.every((track) => track.verified));
-      await page.click("#autoReset");
+      await createAnother(page);
       await page.click("#uploadMedia");
       await page.setInputFiles("#files", shakyVideoFile);
       await waitForCreation(page);
@@ -808,7 +1257,7 @@ async function main() {
           fullPage: true,
         });
         {
-          await page.click("#autoReset");
+          await createAnother(page);
           assert.equal(await page.locator("#homeRights").count(), 0);
           const nextChooser = page.waitForEvent("filechooser");
           await page.click("#uploadMedia");
@@ -1101,7 +1550,7 @@ async function main() {
             await page.locator("#downloadMix").getAttribute("href"),
             retained,
           );
-          await page.click("#autoReset");
+          await createAnother(page);
           assert.equal(
             await page.evaluate(async () => {
               const image = new Image();
@@ -1222,7 +1671,7 @@ async function main() {
           await page.locator("#downloadMix").getAttribute("href"),
           original.url,
         );
-        await page.click("#autoReset");
+        await createAnother(page);
         await clickMenu(page, "Music");
         assert.match(
           await page.locator("#preparePlatformSong").innerText(),
@@ -1859,6 +2308,10 @@ async function main() {
         await page.evaluate(() => getPreference("draftRetention") || "0"),
         retained,
       );
+      page.once("dialog", (dialog) => {
+        assert.match(dialog.message(), /^Replace the current unsaved/);
+        return dialog.accept();
+      });
       await page.evaluate(() => {
         const originalAnalyze = analyze;
         window.analysisHeld = false;
@@ -1882,6 +2335,11 @@ async function main() {
         window.restoreAnalysis();
       });
       assert.equal(await page.locator("#app h1").innerText(), "Projects");
+      assert.equal(await page.evaluate(() => pendingWork.items.length), 1);
+      page.once("dialog", (dialog) => {
+        assert.match(dialog.message(), /^Replace the current unsaved/);
+        return dialog.accept();
+      });
       await page.evaluate(() => {
         const originalAnalyze = analyze;
         window.analysisHeld = false;
@@ -1916,7 +2374,7 @@ async function main() {
       const complianceRequest = page.waitForRequest("**/compliance.json");
       await clickMenu(page, "Compliance");
       await complianceRequest;
-      await clickMenu(page, "Create");
+      await page.locator(".brand").click();
       const complianceResponse = page.waitForResponse("**/compliance.json");
       releaseCompliance();
       await complianceResponse;
@@ -2623,6 +3081,9 @@ async function main() {
       assert.equal(regenerated.passed, true);
       assert.equal(regenerated.preferences.rejected, 1);
       assert.notEqual(regenerated.style, previousStyle);
+      const beforeStudio = await page.evaluate(
+        () => VibeAuto.session.output.url,
+      );
       await openDetails(page, "autoMore");
       await page.click("#autoOpenStudio");
       await page.waitForFunction(() => !!window.reelEditor?.renderer.audio);
@@ -2636,8 +3097,11 @@ async function main() {
       );
       await page.click("#closeStudio");
       await page.waitForSelector("#modal", { state: "hidden" });
-      await page.waitForSelector("#uploadMedia");
-      assert.equal(await page.evaluate(() => VibeAuto.session), null);
+      await page.waitForSelector("#autoVideo");
+      assert.equal(
+        await page.evaluate(() => VibeAuto.session.output.url),
+        beforeStudio,
+      );
       await clickMenu(page, "Preferences");
       await page.uncheck("#homeLearn");
       assert.equal(

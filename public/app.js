@@ -63,6 +63,7 @@ let saved = trackPreference("saved"),
   pendingReel = false,
   pendingAuto = false,
   pendingPlatformMusic = null,
+  pendingWork = null,
   lang = languages.find((v) => v === getPreference("language")) || languages[0],
   genre = genres.find((v) => v === getPreference("genre")) || genres[0],
   platform =
@@ -78,7 +79,13 @@ if (getPreference("dark") === "true") {
   document.documentElement.style.colorScheme = "dark";
   document.querySelector('meta[name="theme-color"]').content = "#171d1b";
 }
-function nav(n) {
+function nav(
+  n,
+  view = ["home", "music", "projects", "compliance", "preferences"][n],
+  params = {},
+  options = {},
+) {
+  window.VibeNavigation?.enter(view, params, options);
   window.VibeHome?.stop();
   page = n;
   const menu = document.getElementById("appMenu");
@@ -87,11 +94,6 @@ function nav(n) {
       app.focus({ preventScroll: true });
     menu.open = false;
   }
-  if (
-    n !== 1 &&
-    new URLSearchParams(location.hash.slice(1)).get("view") === "music"
-  )
-    history.replaceState(null, "", location.pathname + location.search);
   document.querySelectorAll("nav button").forEach((button, index) => {
     button.classList.toggle("active", index === n);
     button.setAttribute("aria-current", index === n ? "page" : "false");
@@ -123,6 +125,8 @@ async function showCompliance() {
   }
 }
 function clearMedia() {
+  pendingWork = null;
+  window.VibeEditor?.clear();
   epoch++;
   analysisController?.abort();
   VibeAuto.dispose();
@@ -286,11 +290,7 @@ function browseMusic(initial = null, error = "") {
       language: musicFilters.language,
     });
     if (musicFilters.query) route.set("query", musicFilters.query);
-    history.replaceState(
-      null,
-      "",
-      `${location.pathname}${location.search}#${route}`,
-    );
+    VibeNavigation.update(Object.fromEntries(route));
     draw();
   };
   app.querySelectorAll("[data-collection]").forEach((button) => {
@@ -314,10 +314,42 @@ function browseMusic(initial = null, error = "") {
   render();
   window.scrollTo(0, 0);
 }
-function home(error = "") {
+function pauseWork() {
+  if (pendingWork?.running) {
+    epoch++;
+    analysisController?.abort();
+    pendingWork.running = false;
+  }
+  for (const item of batch) item.el.pause?.();
+  VibeAuto.pause();
+}
+function resumeCreation() {
+  if (pendingWork && !pendingWork.running) {
+    VibeStudio.activateAudio();
+    const work = pendingWork;
+    return loadMedia(work.items, work.draft, work);
+  }
+  if (VibeAuto.session?.paused) return VibeAuto.continue();
+  if (VibeAuto.resume()) return;
+  if (current && batch.length) return show(current);
+  return goHome();
+}
+function showPausedWork() {
+  nav(0, "processing");
+  app.innerHTML = `<section class="wrap analysis-view"><h1>Creation paused</h1><p>${pendingWork?.items.length || batch.length} selected file${(pendingWork?.items.length || batch.length) === 1 ? "" : "s"} retained on this device.</p><button id="resumeProcessing" class="primary" onclick="resumeCreation()">${icon("play")} Continue creating</button></section>`;
+  draw();
+}
+function goHome() {
+  if ((window.reelEditor && modal.open) || installInfo.open)
+    return VibeNavigation.request("home");
+  pauseWork();
+  return home("", !!batch.length || !!VibeAuto.session || !!pendingWork);
+}
+function home(error = "", preserve = false) {
   VibeStudio.releaseAudio();
   pendingPlatformMusic = null;
-  clearMedia();
+  if (preserve) VibeAuto.suspend();
+  else clearMedia();
   nav(0);
   app.innerHTML = `<div class="home-backdrops" aria-hidden="true"><img id="homeBackdrop" class="home-backdrop" alt="" data-active="false"><img id="homeBackdropNext" class="home-backdrop" alt="" data-active="false"></div><section class="wrap upload-workspace inside" aria-labelledby="uploadHeading">
     <div id="homeThemeName" class="home-theme-name" aria-hidden="true"></div>
@@ -328,14 +360,31 @@ function home(error = "") {
     <p id="uploadError" class="upload-error" role="status">${reelEscape(error)}</p>
     <small id="uploadNotice">By selecting or dropping media, you confirm you have permission to edit and share it.</small>
     <button id="tryDemo" class="upload-demo" onclick="VibeHome.demo()">${icon("play")} Try a Demo</button>
+    ${preserve && (batch.length || pendingWork) ? `<button id="resumeReel" class="soft" onclick="resumeCreation()">${icon("film")} ${VibeAuto.session?.output ? "Return to your Reel" : pendingWork || VibeAuto.session?.paused ? "Resume creation" : "Return to your media"}</button>` : ""}
     <div class="home-utilities"><small class="privacy">${icon("lock-keyhole")} Private, on-device processing</small><div class="home-playback"><canvas id="homeWave" width="100" height="28" aria-hidden="true"></canvas><button id="homeMotion" class="home-motion" type="button" aria-label="Pause background motion" title="Pause background motion">${icon("pause")}</button><button id="homeSound" class="home-sound" type="button" aria-describedby="homeSoundHint" aria-label="Sound off: enable demo sound" aria-pressed="false" title="Enable demo sound">${icon("volume-x")}<span>Sound off</span></button><span id="homeSoundHint" class="sr-only" role="status"></span></div></div><small id="homeStatus" role="status"></small>
   </section>`;
   draw();
   window.VibeHome?.start();
 }
 function musicHome(error = "") {
+  if (
+    !error &&
+    hasUnsavedWork() &&
+    !confirm(
+      "Remove the current media and unsaved work? Save or download it first to keep a copy.",
+    )
+  )
+    return;
   clearMedia();
   browseMusic(null, error);
+}
+function hasUnsavedWork() {
+  return (
+    VibeAuto.hasUnsaved ||
+    !!pendingWork ||
+    !!VibeAuto.session?.paused ||
+    batch.some((item) => item.unsavedChanges)
+  );
 }
 files.onchange = () => {
   if (page === 0 && !pendingReel) pendingAuto = true;
@@ -365,19 +414,45 @@ document.ondrop = (e) => {
   if (pendingAuto && e.dataTransfer.files.length) setRights(true);
   loadMedia([...e.dataTransfer.files]);
 };
-async function loadMedia(items, draft) {
+async function loadMedia(items, draft, continuation = null) {
+  if (!items?.length) return;
+  if (
+    !continuation &&
+    hasUnsavedWork() &&
+    !confirm(
+      "Replace the current unsaved Reel and its versions? Download or save them first to keep a copy.",
+    )
+  ) {
+    files.value = "";
+    pendingAuto = pendingReel = false;
+    pendingPlatformMusic = null;
+    delete window.VibeDemoOptions;
+    return;
+  }
   globalThis.VibeEnhance?.retry();
-  const openEditor = pendingReel || !!draft;
-  const autoCreate = pendingAuto && !draft;
-  const platformMusic = pendingPlatformMusic;
-  const demoOptions = window.VibeDemoOptions || {};
+  const openEditor = continuation?.openEditor ?? (pendingReel || !!draft);
+  const autoCreate = continuation?.autoCreate ?? (pendingAuto && !draft);
+  const platformMusic = continuation?.platformMusic ?? pendingPlatformMusic;
+  const demoOptions = continuation?.demoOptions || window.VibeDemoOptions || {};
   delete window.VibeDemoOptions;
   pendingPlatformMusic = null;
   const fail = (message) => (autoCreate ? home(message) : musicHome(message));
   pendingReel = false;
   pendingAuto = false;
   clearMedia();
-  nav(autoCreate ? 0 : 1);
+  const work = {
+    items,
+    draft,
+    openEditor,
+    autoCreate,
+    platformMusic,
+    demoOptions,
+    analyses: continuation?.analyses || [],
+    ids: continuation?.ids || [],
+    running: true,
+  };
+  pendingWork = work;
+  nav(autoCreate ? 0 : 1, "processing");
   analysisController = new AbortController();
   const signal = analysisController.signal;
   let token = epoch;
@@ -387,7 +462,7 @@ async function loadMedia(items, draft) {
   try {
     for (const [index, file] of items.entries()) {
       if (token !== epoch) return;
-      app.innerHTML = `<section class="wrap analysis-view"><h1>${autoCreate ? "Understanding your moments" : "Analyzing media"}</h1><div id="analysisPreview" class="analysis-frame"></div><p role="status">${index + 1} of ${items.length}</p><progress id="analysisProgress" value="${index}" max="${items.length}" aria-label="Media analyzed"></progress><button class="soft" onclick="${autoCreate ? "home()" : "musicHome()"}">Cancel</button></section>`;
+      app.innerHTML = `<section class="wrap analysis-view"><h1>${autoCreate ? "Understanding your moments" : "Analyzing media"}</h1><div id="analysisPreview" class="analysis-frame"></div><p role="status">${index + 1} of ${items.length}</p><progress id="analysisProgress" value="${index}" max="${items.length}" aria-label="Media analyzed"></progress><button class="soft" onclick="VibeNavigation.back()">Cancel</button></section>`;
       draw();
       const sample = typeof file === "string";
       if (
@@ -409,10 +484,11 @@ async function loadMedia(items, draft) {
         video,
         file: sample ? null : file,
         name: sample ? file.replace(/\.jpg$/i, "") : file.name,
-        id: draft?.media[index]?.id || VibeReel.id(),
+        id: draft?.media[index]?.id || work.ids[index] || VibeReel.id(),
         captured: sample ? index : file.lastModified,
       };
       batch.push(item);
+      work.ids[index] = item.id;
       el.controls = !autoCreate;
       el.playsInline = true;
       if (video) el.setAttribute("aria-label", "Selected video");
@@ -469,14 +545,19 @@ async function loadMedia(items, draft) {
       if (autoCreate) document.getElementById("analysisPreview").append(el);
       if (video && (!Number.isFinite(el.duration) || !el.duration))
         throw Error();
-      Object.assign(
-        item,
-        draft?.media[index]?.analysis || (await analyze(el, signal)),
-      );
+      const analysis =
+        draft?.media[index]?.analysis ||
+        work.analyses[index] ||
+        (await analyze(el, signal));
+      if (token !== epoch) return;
+      Object.assign(item, analysis);
+      work.analyses[index] = analysis;
       if (token === epoch)
         document.getElementById("analysisProgress").value = index + 1;
     }
     if (token === epoch) {
+      work.running = false;
+      pendingWork = null;
       if (autoCreate) {
         current = batch[0];
         await VibeAuto.start(batch, {
@@ -499,19 +580,16 @@ async function loadMedia(items, draft) {
 }
 function go(n) {
   if (!n) {
-    if (new URLSearchParams(location.hash.slice(1)).get("view") === "music")
-      history.replaceState(null, "", location.pathname + location.search);
     current?.el.pause?.();
+    if (pendingWork?.running || VibeAuto.session?.processing) return;
+    if (pendingWork || VibeAuto.session?.paused) return showPausedWork();
     if (VibeAuto.resume()) return;
+    if (current && batch.length) return show(current);
     return home();
   }
-  if (!current && batch.length) {
-    clearMedia();
-    VibeStudio.releaseAudio();
-  }
+  pauseWork();
   current?.el.pause?.();
-  if (VibeAuto.session?.output) VibeAuto.suspend();
-  else VibeAuto.dispose();
+  VibeAuto.suspend();
   if (n === 1) return browseMusic();
   if (n === 2) return showProjects();
   if (n === 3) return showCompliance();
@@ -520,8 +598,7 @@ function go(n) {
 function showList(kind) {
   current?.el.pause?.();
   if (VibeAuto.session?.output) VibeAuto.suspend();
-  else if (!current && batch.length) clearMedia();
-  nav(1);
+  nav(1, kind === "recent" ? "recent" : "saved");
   listKind = kind;
   let ids = kind === "saved" ? saved : recent;
   app.innerHTML = `<div class=wrap id="songList"><h1>${kind === "saved" ? "Saved" : "History"}</h1><p>${kind === "saved" ? "Tracks you’ve liked" : "Recent top matches"} on this device</p>${ids.length ? ids.map((i) => card(tracks[i])).join("") : "<p>No songs here yet.</p>"}<button class=soft onclick="go(1)">Back to Music</button> ${ids.length ? '<button onclick="clearList()">Clear list</button>' : ""}</div>`;
@@ -559,7 +636,7 @@ function card(t, concise = false) {
    .join("")}</div></article>`;
 }
 function show(item) {
-  nav(1);
+  nav(1, "match", { media: item.id });
   current?.el.pause?.();
   current = item;
   app.innerHTML = `<div class="wrap wide"><div class=row style="margin-bottom:18px"><button class=soft onclick="musicHome()">${icon("arrow-left")} Remove media</button>${batch.length > 1 ? batch.map((t, i) => `<button class="${t === item ? "active" : ""}" onclick="show(batch[${i}])">${i + 1}</button>`).join("") : ""}</div>
@@ -573,9 +650,9 @@ function show(item) {
 <audio controls preload=none id=listen></audio>
 <select aria-label=Platform class=full onchange="platform=this.value;setPreference('platform',platform);caption()">${options(VibeDirector.platforms, platform)}</select>
  <p id=tip></p><button class="primary full" onclick="VibeAuto.start(batch,{platform,occasion:current.occasion,bed:current.track,platformSong:selectedPlatformSong()})">${icon("wand-sparkles")} Create automatically</button><button class="soft full" onclick="edit()">${icon("clapperboard")} Open studio</button>
- <h2>Caption studio</h2><select id=styleChoice aria-label="Caption style" onchange="caption()">${options(["Cinematic", "Minimal", "Professional", "Emotional", "Humorous", "Romantic"])}</select>
- <input class=full id=place aria-label="Location" placeholder="Location (optional)" oninput="caption()"><textarea rows=5 id=copyText aria-label="Caption"></textarea><button onclick="copyCaption(this)">${icon("copy")} Copy caption</button></section>
- <section><h2 style="margin-top:0">Your soundtrack</h2><form onsubmit="ask(event)"><input id=query aria-label="Music search" placeholder="Title, artist, album, language or mood…" value="${reelEscape(item.search || "")}"><button class=soft>Ask ${icon("sparkles")}</button></form>
+ <h2>Caption studio</h2><select id=styleChoice aria-label="Caption style" onchange="caption(true)">${options(["Cinematic", "Minimal", "Professional", "Emotional", "Humorous", "Romantic"], item.captionStyle)}</select>
+ <input class=full id=place aria-label="Location" placeholder="Location (optional)" value="${reelEscape(item.captionPlace || "")}" oninput="caption(true)"><textarea rows=5 id=copyText aria-label="Caption" oninput="current.captionDraft=this.value;current.unsavedChanges=true"></textarea><button onclick="copyCaption(this)">${icon("copy")} Copy caption</button></section>
+ <section><h2 style="margin-top:0">Your soundtrack</h2><form onsubmit="ask(event)"><input id=query aria-label="Music search" placeholder="Title, artist, album, language or mood…" value="${reelEscape(item.queryDraft ?? item.search ?? "")}" oninput="current.queryDraft=this.value"><button class=soft>Ask ${icon("sparkles")}</button></form>
  <div class=row><select aria-label=Language onchange="lang=this.value;refresh()">${options(languages, lang)}</select><select aria-label=Genre onchange="genre=this.value;refresh()">${options(genres, genre)}</select><button onclick="resetFilters()">Reset</button></div>
  <p id=answer style="font-size:14px;margin:10px 0"></p><small style="margin:12px 0">Song scores use mood, pace and saved artists. Language and genre apply to these suggestions only. Open a service to listen. Check availability and add the song in your social app.</small><div id=results></div></section></div></div>`;
   viewer.append(item.el);
@@ -656,7 +733,13 @@ function ask(e) {
         ? "Showing " + [current.mood, lang, genre].join(" · ")
         : "Try naming a mood, language or genre.");
 }
-function caption() {
+function caption(reset = false) {
+  current.captionStyle = styleChoice.value;
+  current.captionPlace = place.value;
+  if (reset) {
+    delete current.captionDraft;
+    current.unsavedChanges = true;
+  }
   let m = current.mood,
     d = current.video
       ? Math.min(60, Math.ceil(current.el.duration))
@@ -684,6 +767,7 @@ function caption() {
     Emotional: "Wish I could keep this moment",
   }[m];
   copyText.value =
+    current.captionDraft ??
     [
       line + ".",
       "Just this.",
@@ -692,13 +776,13 @@ function caption() {
       "My camera roll called. It wants more of this.",
       "With you, even time slows down.",
     ][styleChoice.selectedIndex] +
-    (place.value ? " 📍 " + place.value : "") +
-    "\n\n#" +
-    m +
-    " #" +
-    current.tone.split(" · ")[0].replace(" ", "") +
-    " #" +
-    platform.replaceAll(" ", "");
+      (place.value ? " 📍 " + place.value : "") +
+      "\n\n#" +
+      m +
+      " #" +
+      current.tone.split(" · ")[0].replace(" ", "") +
+      " #" +
+      platform.replaceAll(" ", "");
 }
 async function copyCaption(b) {
   try {
@@ -709,10 +793,78 @@ async function copyCaption(b) {
     b.textContent = "Select and copy";
   }
 }
-const musicRoute = new URLSearchParams(location.hash.slice(1));
-if (musicRoute.get("view") === "music")
-  browseMusic(Object.fromEntries(musicRoute));
-else home();
+function renderRoute(route) {
+  current?.el.pause?.();
+  VibeAuto.suspend();
+  if (route.view === "music") return browseMusic(route);
+  if (route.view === "projects") return showProjects();
+  if (route.view === "preferences") return showPreferences();
+  if (route.view === "compliance") return showCompliance();
+  if (route.view === "saved" || route.view === "recent")
+    return showList(route.view);
+  if (route.view === "studio" && window.VibeEditor?.resume(route.project))
+    return;
+  if (route.view === "reel" && VibeAuto.resume(route.version)) return;
+  if (route.view === "processing" && (pendingWork || VibeAuto.session?.paused))
+    return showPausedWork();
+  if (route.view === "match" && batch.some((item) => item.id === route.media))
+    return show(batch.find((item) => item.id === route.media));
+  if (route.view !== "home") {
+    VibeNavigation.update({ view: "home" });
+    return home(
+      "That view is no longer available in this session. Open a saved project or continue your current work.",
+      true,
+    );
+  }
+  return goHome();
+}
+VibeNavigation.init(
+  (route) => {
+    renderRoute(route);
+    if (route.dialog === "credits") VibeHome.credits();
+    if (route.dialog === "install") {
+      if (typeof installHelp === "function") installHelp();
+      else
+        addEventListener(
+          "DOMContentLoaded",
+          () => {
+            if (VibeNavigation.current.dialog === "install") installHelp();
+          },
+          { once: true },
+        );
+    }
+  },
+  (next, fromHistory) => {
+    if (
+      fromHistory ||
+      next.dialog ||
+      !["processing", "reel", "match", "studio"].includes(next.view)
+    )
+      pauseWork();
+  },
+  async (next) => {
+    if (installInfo.open) {
+      const closed = new Promise((resolve) =>
+        installInfo.addEventListener("close", resolve, { once: true }),
+      );
+      installInfo.close();
+      await closed;
+    }
+    if (
+      window.reelEditor &&
+      modal.open &&
+      (next.view !== "studio" || next.project !== reelEditor.project.id)
+    )
+      return reelEditor.close();
+    return true;
+  },
+);
+addEventListener("beforeunload", (event) => {
+  if (hasUnsavedWork() || VibeAuto.session?.processing) {
+    event.preventDefault();
+    event.returnValue = "";
+  }
+});
 
 function updateBed() {
   const i = background(current);

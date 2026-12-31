@@ -6,6 +6,27 @@ and production nginx container serve static files using GET and HEAD.
 
 ## Browser Modules
 
+`VibeNavigation.init(render, beforeLeave, guard)` owns session-scoped history.
+`enter(view, params)` records an imperative screen change; `request(view, params)`
+awaits the exit guard and renders the destination. `back()` follows browser history
+or returns Home when the app has no preceding entry. `update(params)` replaces
+filter state; `openDialog(name)` records credits/install overlays. `current`,
+`restoring` and `revision` support view restoration and stale-load rejection.
+Routes allow only known screens and bounded string fields. URLs contain view and
+catalog filters, never media bytes, filenames, project content or captions. Private
+version/media/project references live only in session history state. Scroll and
+disclosure snapshots are capped at 60 entries, and a new history branch drops
+forward snapshots. Form values are restored from their owning application state,
+not stale generic DOM snapshots.
+
+The editor exit guard awaits its existing draft save. A rejected discard prompt
+restores the previous browser history position without unmounting the editor.
+`VibeEditor.resume(projectId)` restores a retained editor view only while its source
+media still exists; `clear()` releases retained views when media is explicitly
+replaced. Four views retain timeline history, selection, audio, playhead and any
+completed export. Reload recovery uses existing IndexedDB projects instead;
+there is no schema change or automatic persistence of default automatic outputs.
+
 `VibeHome.start()`/`stop()` own the homepage's timers, image transitions, video
 decoder, Web Audio nodes and visibility listeners. `advance()` chooses the next
 curated scene only while visible and motion is permitted. `state` exposes bounded
@@ -63,6 +84,16 @@ integration, not a security boundary or immutable public API. `VibeAuto.start`
 accepts `silent`, `ratio`, `framing`, `captionDraft` and `platformSong` options.
 Music-only regeneration reuses the current timeline and trims rather than
 replanning its visual edit.
+
+`VibeAuto.pause()` cancels active encoder work but retains the plan, input media,
+options and completed versions. `continue()` starts a new render from that retained
+plan after an explicit gesture; it does not resume partially encoded bytes.
+`session.processing` and `session.paused` describe this state. App-level analysis
+retains original inputs, source IDs and completed analyses across cancellation.
+`hasUnsaved` uses per-version delivery/save/caption state, independent of opt-in
+preference learning. In-app Home is non-destructive; replacement and Create Another
+confirm genuine loss. A best-effort `beforeunload` guard covers unsaved automatic
+work and the editor retains its existing unsaved-draft guard.
 
 Automatic UI creation now defaults to `framing: "cover"`; explicit `contain`
 remains supported. Source dimensions and probable-face bounds guide the crop,
